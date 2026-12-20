@@ -670,6 +670,11 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let title = NSTextField(labelWithString: "")
         title.font = .systemFont(ofSize: 13, weight: .semibold)
         title.textColor = .labelColor
+        title.lineBreakMode = .byTruncatingTail
+        // Let the header compress on narrow windows instead of imposing a
+        // ~1200pt minimum window width (which made the window feel
+        // non-resizable horizontally).
+        title.setContentCompressionResistancePriority(.init(600), for: .horizontal)
         title.translatesAutoresizingMaskIntoConstraints = false
         docTitleLabel = title
 
@@ -677,6 +682,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         path.font = .systemFont(ofSize: 11)
         path.textColor = .secondaryLabelColor
         path.lineBreakMode = .byTruncatingMiddle
+        path.setContentCompressionResistancePriority(.init(300), for: .horizontal)
         path.translatesAutoresizingMaskIntoConstraints = false
         docPathLabel = path
 
@@ -770,6 +776,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             openBtn.widthAnchor.constraint(greaterThanOrEqualToConstant: 82),
             title.leadingAnchor.constraint(equalTo: openBtn.trailingAnchor, constant: 12),
             title.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
+            { let c = title.widthAnchor.constraint(greaterThanOrEqualToConstant: 44); c.priority = .init(500); return c }(),
             path.leadingAnchor.constraint(equalTo: title.trailingAnchor, constant: 8),
             path.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
             path.trailingAnchor.constraint(lessThanOrEqualTo: mode.leadingAnchor, constant: -12),
