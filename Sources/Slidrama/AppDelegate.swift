@@ -49,6 +49,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
         }
 
         installDebugProbes()
+        if SettingsStore.autoCheckUpdate &&
+            !ProcessInfo.processInfo.environment.keys.contains(where: { $0.hasPrefix("SD_SMOKE") }) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                AppModel.shared.checkForUpdates()
+            }
+        }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -590,8 +596,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
     /// Lightweight update check: no Sparkle yet (needs a Developer ID and a
     /// hosted appcast), so this points at the release page.
     @objc func checkUpdates() {
-        guard let url = URL(string: "https://github.com/zlizpro/slidrama/releases") else { return }
-        NSWorkspace.shared.open(url)
+        AppModel.shared.showAboutSettings()
+        AppModel.shared.checkForUpdates()
     }
 
     @objc func showWelcomeAction() { AppModel.shared.showWelcome() }

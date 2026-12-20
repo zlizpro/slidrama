@@ -44,6 +44,7 @@
 - **语义语法与内容**：12 种 `layout:` 语义布局；代码 fence 属性 `maxHeight/lineNumbers/src/group/title` 与代码分组标签页；22 个离线图标 `:icon-name:`；全局层 `globalTop/globalBottom`（支持 `{{page}}/{{total}}`）；块级 YAML frontmatter；Auto-Animate id/restart、背景切换 6 值与 19 种 fragment 效果
 - **手机遥控**：支持演讲前提前开启/配对，手机显示等待态与「开始演讲」按钮；新增 Clicker 大按钮模式
 - **数据与导出**：Markdown/PDF 均支持 `.slidrama` 数据包；页码范围 PDF / 当前页 PNG；预检新增图片 alt 与缺少演讲备注提示；设置中心补齐打字机/跨页淡入开关（SettingsStore 单一来源）
+- **设置 → 关于**：应用图标与版本信息、GitHub 链接、检查更新（GitHub Releases，语义版本比较，支持打开发布页）与启动时自动检查开关
 - **舞台状态**：`StageState` 统一 normal/black/white/frozen/break，进入特殊状态自动收起白画布
 
 ### 历史版本更新（v0.11.x）
@@ -152,7 +153,7 @@
 
 ## 安装（DMG）
 
-1. 从 [Releases](https://github.com/zlizpro/slidrama/releases) 下载最新 `Slidrama-0.35.1-arm64.dmg`
+1. 从 [Releases](https://github.com/zlizpro/muyan/releases) 下载最新 `Slidrama-0.35.1-arm64.dmg`
 2. 打开 DMG，把 **Slidrama.app** 拖入 **Applications**
 3. 首次启动若被 Gatekeeper 拦截（本应用为 ad-hoc 签名、未做 Apple 公证），在「应用程序」里**右键 → 打开**，或执行：
 

@@ -8,6 +8,8 @@
 
 ## 快照
 
+> 未发布（v0.35.1 之后）：设置新增「关于」页（图标/版本/GitHub/检查更新/启动自动检查/MIT 许可）；UpdateChecker 走 GitHub Releases 302 + API 兜底。
+
 > 未发布（v0.35.1 之后）：Muyan → Slidrama 技术标识彻底重命名完成；Bundle ID dev.slidrama.app，旧语法/数据包/旁车/偏好自动兼容迁移。
 
 > 未发布（v0.35.1 之后）：英文品牌确定为 **Slidrama**（中文幕演），构建产物 /Applications/Slidrama.app；`slidrama:` 语法、Bundle ID 等保留兼容。
@@ -334,7 +336,7 @@
 | 源码规模 | ~10.7k 行（Sources 10.3k + Tests 0.35k，27 个 Swift 文件） |
 | 构建 | `swift build -c release` ✅ · `swift test` ✅ |
 | 交付物 | `/Applications/Slidrama.app`（ad-hoc 签名，arm64；中文系统显示「幕演」） |
-| 仓库 | https://github.com/zlizpro/slidrama |
+| 仓库 | https://github.com/zlizpro/muyan |
 
 ## 里程碑进度
 

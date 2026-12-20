@@ -44,6 +44,7 @@ A **local-first macOS presentation app** with a built-in Markdown editor, live R
 - **Semantic syntax & content**: 12 `layout:` presets; code fence attributes `maxHeight/lineNumbers/src/group/title` with tabbed code groups; 22 offline icons `:icon-name:`; global layers `globalTop/globalBottom` with `{{page}}/{{total}}`; block YAML frontmatter; Auto-Animate id/restart, 6 background transitions, 19 fragment effects
 - **Phone remote**: configure/pair before the talk starts with a waiting state and Start button; Clicker mode
 - **Data & export**: `.slidrama` packages for both Markdown and PDF; PDF slide-range export and current-slide PNG; preflight image-alt and missing-notes hints; SettingsStore centralizes typewriter/crossfade with Settings UI
+- **Settings → About**: app icon and version info, GitHub link, Check for Updates (GitHub Releases with semantic version comparison and a release-page button), plus an auto-check-at-launch toggle
 - **Stage state**: unified `StageState` (normal/black/white/frozen/break), white canvas auto-collapses on special states
 
 ### Historical updates (v0.11.x)
@@ -149,7 +150,7 @@ The app makes **no external network requests at runtime** (except background ifr
 
 ## Install (DMG)
 
-1. Download `Slidrama-0.35.1-arm64.dmg` from [Releases](https://github.com/zlizpro/slidrama/releases)
+1. Download `Slidrama-0.35.1-arm64.dmg` from [Releases](https://github.com/zlizpro/muyan/releases)
 2. Open the DMG and drag **Slidrama.app** into **Applications**
 3. If Gatekeeper blocks the first launch (the app is ad-hoc signed and not notarized), right-click **Slidrama.app → Open** in Applications, or run:
 

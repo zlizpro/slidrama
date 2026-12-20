@@ -112,6 +112,58 @@ final class AppModel {
 
     var document: Document?
     var editorWindow: EditorWindowController?
+    // About tab update-check state (not persisted; re-checked on demand/launch).
+    var updateState: UpdateCheckState = .idle
+    var updateChecking: Bool {
+        if case .checking = updateState { return true }
+        return false
+    }
+    var updateReleaseURL: URL? {
+        if case .available(_, _, let url) = updateState { return url }
+        return nil
+    }
+    func updateStatusText() -> String? {
+        switch updateState {
+        case .idle:
+            return nil
+        case .checking:
+            return L10n.t("正在检查更新…", "Checking for updates…")
+        case .upToDate(let current):
+            return L10n.t("已是最新版本（\(current)）", "You're up to date (\(current))")
+        case .available(let latest, let current, _):
+            return L10n.t("发现新版本 \(latest)（当前 \(current)）", "New version \(latest) available (current \(current))")
+        case .failed(let detail):
+            return L10n.t("检查更新失败：\(detail)", "Update check failed: \(detail)")
+        }
+    }
+    func checkForUpdates() {
+        guard !updateChecking else { return }
+        updateState = .checking
+        NotificationCenter.default.post(name: .slidramaUpdateStateChanged, object: nil)
+        Task { [weak self] in
+            do {
+                let outcome = try await UpdateChecker.latestRelease()
+                guard let self else { return }
+                if outcome.hasUpdate {
+                    self.updateState = .available(latest: outcome.latestVersion,
+                                                  current: outcome.currentVersion,
+                                                  releaseURL: outcome.releaseURL)
+                } else {
+                    self.updateState = .upToDate(current: outcome.currentVersion)
+                }
+            } catch {
+                guard let self else { return }
+                let detail: String
+                if error is URLError {
+                    detail = L10n.t("网络不可用", "network unavailable")
+                } else {
+                    detail = error.localizedDescription
+                }
+                self.updateState = .failed(detail)
+            }
+            NotificationCenter.default.post(name: .slidramaUpdateStateChanged, object: nil)
+        }
+    }
     private var newDeckSheet: NewDeckSheet?
     private var themeSheet: ThemeSheet?
     private var settingsWindow: SettingsWindowController?
@@ -339,6 +391,17 @@ final class AppModel {
             settingsWindow = SettingsWindowController()
         }
         settingsWindow?.showWindow(nil)
+        NSApplication.shared.activate(ignoringOtherApps: true)
+    }
+
+    func debugSettingsWindow() -> SettingsWindowController? { settingsWindow }
+
+    func showAboutSettings() {
+        if settingsWindow == nil {
+            settingsWindow = SettingsWindowController()
+        }
+        settingsWindow?.showWindow(nil)
+        settingsWindow?.selectAboutTab()
         NSApplication.shared.activate(ignoringOtherApps: true)
     }
 

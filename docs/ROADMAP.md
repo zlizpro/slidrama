@@ -10,7 +10,7 @@
 - [~] **M4** 分发：arm64 签名、Sparkle 自动更新、首启引导
   - [x] 首启引导：欢迎页（新建 / 打开文件夹 / 内置示例 + 不再显示）
   - [x] arm64 构建与签名审计：ad-hoc 签名；本机 `security find-identity` = 0 个 Developer ID（正式签名需证书）
-  - [x] 版本号 0.4.0 + 「检查更新…」入口（打开 releases 页）
+  - [x] 设置 → 关于页 + 「检查更新」（GitHub Releases `/releases/latest` 302 主路径 + REST API 兜底，语义版本比较；「前往下载」按钮；启动时自动检查可选） + 应用菜单「检查更新…」直达关于页并立即检查
   - [ ] Sparkle 自动更新 —— 阻塞：需 Developer ID 证书 + 公开 appcast 托管
 
 ## 编辑器增强 · 第一梯队（~半天）

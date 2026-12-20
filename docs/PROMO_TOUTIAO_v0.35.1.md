@@ -6,7 +6,7 @@
 
 它的目标很简单：把 Markdown 编辑器、演示预览、演讲者控制台和观众窗口放进同一个本地应用里。资源全部内嵌，不依赖 Node，不需要浏览器，首次打开就能离线使用。
 
-项目地址：github.com/zlizpro/slidrama
+项目地址：github.com/zlizpro/muyan
 
 ## 写的时候就是演示
 
@@ -46,7 +46,7 @@ HUD 里有计时器、倒计时、演讲备注、下一页缩略图、页码跳�
 
 GitHub Releases 可下载最新 DMG：
 
-github.com/zlizpro/slidrama/releases
+github.com/zlizpro/muyan/releases
 
 当前版本 v0.35.1。应用是 ad-hoc 签名、未做 Apple 公证，首次打开需要在“应用程序”里右键选择“打开”，或者执行：
 

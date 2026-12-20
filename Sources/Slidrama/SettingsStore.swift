@@ -22,6 +22,13 @@ enum SettingsStore {
         static let sidebarVisible = "slidrama.sidebarVisible"
         static let presentationSidebarVisible = "slidrama.presentationSidebarVisible"
         static let foldDirectiveBlocks = "slidrama.foldDirectiveBlocks"
+        static let autoCheckUpdate = "slidrama.autoCheckUpdate"
+    }
+
+    /// Check GitHub Releases for a newer version at launch.
+    static var autoCheckUpdate: Bool {
+        get { defaults.object(forKey: Key.autoCheckUpdate) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: Key.autoCheckUpdate) }
     }
 
     /// "system" | "light" | "dark" — app-wide day/night mode.

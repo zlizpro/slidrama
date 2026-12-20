@@ -12,6 +12,15 @@ final class SettingsWindowController: NSWindowController {
     private var themePreviewSwatch: ThemeSwatchView?
     private var themePreviewLabel: NSTextField?
     private var libraryPathLabel: NSTextField?
+    private var aboutVersionLabel: NSTextField?
+    private var aboutStatusLabel: NSTextField?
+    private var aboutCheckButton: NSButton?
+    private var aboutLinkButton: NSButton?
+    private var aboutDownloadButton: NSButton?
+    private var aboutAutoCheck: NSButton?
+    private var aboutDivider: NSBox?
+    private var aboutLicenseLabel: NSTextField?
+    private var aboutLicenseLinkButton: NSButton?
     private var themes: [(id: String, title: String, builtin: Bool)] = []
 
     init() {
@@ -56,8 +65,19 @@ final class SettingsWindowController: NSWindowController {
         dataItem.view = makeDataView()
         tabView.addTabViewItem(dataItem)
 
+        let aboutItem = NSTabViewItem(identifier: "about")
+        aboutItem.label = L10n.t("关于", "About")
+        aboutItem.view = makeAboutView()
+        tabView.addTabViewItem(aboutItem)
+
         window.contentView = tabView
         reloadThemes()
+        NotificationCenter.default.addObserver(self, selector: #selector(updateStateChanged(_:)),
+                                               name: .slidramaUpdateStateChanged, object: nil)
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     @available(*, unavailable)
@@ -193,6 +213,231 @@ final class SettingsWindowController: NSWindowController {
         default:
             return []
         }
+    }
+
+    // MARK: - About tab
+
+    private func makeAboutView() -> NSView {
+        let v = NSView(frame: NSRect(x: 0, y: 0, width: 700, height: 500))
+
+        let icon = NSImageView(frame: NSRect(x: 314, y: 368, width: 72, height: 72))
+        icon.image = NSApp.applicationIconImage ?? NSImage(named: NSImage.applicationIconName)
+        icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.setAccessibilityLabel(L10n.t("幕演", "Slidrama"))
+        v.addSubview(icon)
+
+        let name = NSTextField(labelWithString: L10n.t("幕演", "Slidrama"))
+        name.font = .systemFont(ofSize: 20, weight: .bold)
+        name.alignment = .center
+        name.frame = NSRect(x: 60, y: 330, width: 580, height: 28)
+        v.addSubview(name)
+
+        let version = NSTextField(labelWithString: L10n.t(
+            "版本 \(UpdateChecker.currentVersion()) · 本地优先的 Markdown 演示工具",
+            "Version \(UpdateChecker.currentVersion()) · local-first Markdown presentations"))
+        version.font = .systemFont(ofSize: 12)
+        version.textColor = .secondaryLabelColor
+        version.alignment = .center
+        version.lineBreakMode = .byTruncatingTail
+        version.frame = NSRect(x: 40, y: 304, width: 620, height: 18)
+        version.toolTip = version.stringValue
+        version.identifier = NSUserInterfaceItemIdentifier("aboutVersionLabel")
+        aboutVersionLabel = version
+        v.addSubview(version)
+
+        let link = NSButton(title: "GitHub · zlizpro", target: self, action: #selector(openGitHubRepo))
+        link.isBordered = false
+        link.font = .systemFont(ofSize: 12)
+        link.attributedTitle = NSAttributedString(
+            string: "GitHub · zlizpro",
+            attributes: [.font: NSFont.systemFont(ofSize: 12), .foregroundColor: NSColor.linkColor])
+        link.identifier = NSUserInterfaceItemIdentifier("aboutGitHubLink")
+        link.sizeToFit()
+        aboutLinkButton = link
+        v.addSubview(link)
+
+        let check = NSButton(title: L10n.t("检查更新", "Check for updates"),
+                             target: self, action: #selector(checkForUpdatesFromAbout))
+        check.bezelStyle = .rounded
+        check.font = .systemFont(ofSize: 12)
+        check.identifier = NSUserInterfaceItemIdentifier("aboutCheckButton")
+        check.sizeToFit()
+        aboutCheckButton = check
+        v.addSubview(check)
+
+        let status = NSTextField(wrappingLabelWithString: "")
+        status.font = .systemFont(ofSize: 11)
+        status.textColor = .secondaryLabelColor
+        status.alignment = .center
+        status.maximumNumberOfLines = 2
+        status.lineBreakMode = .byWordWrapping
+        status.frame = NSRect(x: 70, y: 212, width: 560, height: 34)
+        status.isHidden = true
+        status.identifier = NSUserInterfaceItemIdentifier("aboutStatusLabel")
+        aboutStatusLabel = status
+        v.addSubview(status)
+
+        let download = NSButton(title: L10n.t("前往下载", "Download release"),
+                                target: self, action: #selector(openReleasePage))
+        download.bezelStyle = .rounded
+        download.font = .systemFont(ofSize: 12)
+        download.identifier = NSUserInterfaceItemIdentifier("aboutDownloadButton")
+        download.isHidden = true
+        download.sizeToFit()
+        aboutDownloadButton = download
+        v.addSubview(download)
+
+        let auto = NSButton(checkboxWithTitle: L10n.t("启动时自动检查更新", "Check for updates at launch"),
+                            target: self, action: #selector(autoCheckChanged(_:)))
+        auto.font = .systemFont(ofSize: 11)
+        auto.state = SettingsStore.autoCheckUpdate ? .on : .off
+        auto.identifier = NSUserInterfaceItemIdentifier("aboutAutoCheck")
+        auto.sizeToFit()
+        aboutAutoCheck = auto
+        v.addSubview(auto)
+
+        let sep = NSBox()
+        sep.boxType = .separator
+        sep.frame = NSRect(x: 210, y: 126, width: 280, height: 1)
+        aboutDivider = sep
+        v.addSubview(sep)
+
+        let license = NSTextField(wrappingLabelWithString: L10n.t(
+            "开源许可：MIT · 基于 Reveal.js 等开源组件构建\n第三方许可见应用内 THIRD_PARTY_NOTICES.md",
+            "License: MIT · Built with Reveal.js and other open-source components\nSee THIRD_PARTY_NOTICES.md for third-party licenses"))
+        license.font = .systemFont(ofSize: 10.5)
+        license.textColor = .secondaryLabelColor
+        license.alignment = .center
+        license.maximumNumberOfLines = 2
+        license.frame = NSRect(x: 40, y: 86, width: 620, height: 32)
+        license.identifier = NSUserInterfaceItemIdentifier("aboutLicenseLabel")
+        aboutLicenseLabel = license
+        v.addSubview(license)
+
+        let licenseLink = NSButton(title: "MIT License", target: self, action: #selector(openLicense))
+        licenseLink.isBordered = false
+        licenseLink.attributedTitle = NSAttributedString(
+            string: "MIT License",
+            attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.linkColor])
+        licenseLink.identifier = NSUserInterfaceItemIdentifier("aboutLicenseLink")
+        licenseLink.sizeToFit()
+        aboutLicenseLinkButton = licenseLink
+        v.addSubview(licenseLink)
+
+        layoutAboutControls()
+        refreshAboutState()
+        return v
+    }
+
+    private func layoutAboutControls() {
+        guard let link = aboutLinkButton, let check = aboutCheckButton else { return }
+        link.sizeToFit()
+        check.sizeToFit()
+        let gap: CGFloat = 12
+        let rowH: CGFloat = 26
+        let total = link.frame.width + gap + check.frame.width
+        let startX = max(20, (700 - total) / 2)
+        let rowY: CGFloat = 254
+        link.frame = NSRect(x: startX, y: rowY + (rowH - link.frame.height) / 2,
+                            width: link.frame.width, height: link.frame.height)
+        check.frame = NSRect(x: startX + link.frame.width + gap, y: rowY,
+                             width: check.frame.width, height: rowH)
+        // Stack the lower controls top-down like Macast's About VStack; hidden
+        // status/download rows collapse instead of leaving a large empty hole.
+        var cursor: CGFloat = rowY - 10
+        if let status = aboutStatusLabel, !status.isHidden {
+            let h: CGFloat = 34
+            status.frame = NSRect(x: 70, y: cursor - h, width: 560, height: h)
+            cursor -= h + 8
+        }
+        if let download = aboutDownloadButton, !download.isHidden {
+            download.sizeToFit()
+            let h: CGFloat = 26
+            download.frame = NSRect(x: (700 - download.frame.width) / 2, y: cursor - h,
+                                    width: download.frame.width, height: h)
+            cursor -= h + 8
+        }
+        if let auto = aboutAutoCheck {
+            auto.sizeToFit()
+            auto.frame = NSRect(x: (700 - auto.frame.width) / 2, y: cursor - auto.frame.height,
+                                width: auto.frame.width, height: auto.frame.height)
+            cursor -= auto.frame.height + 12
+        }
+        if let sep = aboutDivider {
+            sep.frame = NSRect(x: 210, y: cursor, width: 280, height: 1)
+            cursor -= 1 + 14
+        }
+        if let license = aboutLicenseLabel {
+            let h: CGFloat = 32
+            license.frame = NSRect(x: 40, y: cursor - h, width: 620, height: h)
+            cursor -= h + 6
+        }
+        if let licenseLink = aboutLicenseLinkButton {
+            licenseLink.sizeToFit()
+            licenseLink.frame = NSRect(x: (700 - licenseLink.frame.width) / 2, y: cursor - licenseLink.frame.height,
+                                       width: licenseLink.frame.width, height: licenseLink.frame.height)
+        }
+    }
+
+    private func refreshAboutState() {
+        let checking = AppModel.shared.updateChecking
+        aboutCheckButton?.title = checking ? L10n.t("检查中…", "Checking…") : L10n.t("检查更新", "Check for updates")
+        aboutCheckButton?.isEnabled = !checking
+        if let text = AppModel.shared.updateStatusText() {
+            aboutStatusLabel?.stringValue = text
+            aboutStatusLabel?.isHidden = false
+            aboutStatusLabel?.toolTip = text
+        } else {
+            aboutStatusLabel?.stringValue = ""
+            aboutStatusLabel?.isHidden = true
+        }
+        aboutDownloadButton?.isHidden = AppModel.shared.updateReleaseURL == nil
+        aboutAutoCheck?.state = SettingsStore.autoCheckUpdate ? .on : .off
+        layoutAboutControls()
+    }
+
+    @objc private func updateStateChanged(_ notification: Notification) {
+        refreshAboutState()
+    }
+
+    @objc private func checkForUpdatesFromAbout() {
+        AppModel.shared.checkForUpdates()
+    }
+
+    @objc private func openGitHubRepo() {
+        NSWorkspace.shared.open(UpdateChecker.repoURL)
+    }
+
+    @objc private func openReleasePage() {
+        NSWorkspace.shared.open(AppModel.shared.updateReleaseURL ?? UpdateChecker.releasesURL)
+    }
+
+    @objc private func openLicense() {
+        NSWorkspace.shared.open(UpdateChecker.licenseURL)
+    }
+
+    @objc private func autoCheckChanged(_ sender: NSButton) {
+        SettingsStore.autoCheckUpdate = sender.state == .on
+    }
+
+    func selectAboutTab() {
+        for item in tabView.tabViewItems where (item.identifier as? String) == "about" {
+            tabView.selectTabViewItem(item)
+            break
+        }
+    }
+
+    func debugSelectAboutTab() { selectAboutTab() }
+
+    func debugAboutInfo() -> String {
+        let selected = (tabView.selectedTabViewItem?.identifier as? String) ?? ""
+        let status = aboutStatusLabel?.stringValue ?? ""
+        let vis = aboutStatusLabel?.isHidden == false
+        return "tabs=\(tabView.tabViewItems.count) selected=\(selected) version=\(aboutVersionLabel?.stringValue ?? "") checkTitle=\(aboutCheckButton?.title ?? "") checkEnabled=\(aboutCheckButton?.isEnabled ?? false) status=\(status) statusVisible=\(vis) downloadHidden=\(aboutDownloadButton?.isHidden ?? true) autoCheck=\(aboutAutoCheck?.state == .on)"
+    }
+
+    func debugClickAboutCheck() {
+        aboutCheckButton?.performClick(nil)
     }
 
     func selectThemeTab() {

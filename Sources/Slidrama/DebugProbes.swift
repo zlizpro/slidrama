@@ -6753,5 +6753,38 @@ extension AppDelegate {
                 }
             }
         }
+        if ProcessInfo.processInfo.environment["SD_SMOKE_ABOUT"] == "1" {
+            setvbuf(stdout, nil, _IONBF, 0)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+                MainActor.assumeIsolated {
+                    AppModel.shared.showAboutSettings()
+                    guard let sw = AppModel.shared.debugSettingsWindow() else {
+                        print("ABOUT_OK: false reason=no-settings-window")
+                        exit(0)
+                    }
+                    sw.debugSelectAboutTab()
+                    let ui = sw.debugAboutInfo()
+                    print("ABOUT_UI: \(ui)")
+                    let uiOK = ui.contains("tabs=7") && ui.contains("selected=about")
+                        && ui.contains("version=版本 0.35.1") && ui.contains("checkTitle=检查更新")
+                        && ui.contains("autoCheck=")
+                    sw.debugClickAboutCheck()
+                    Task { @MainActor in
+                        for _ in 0..<30 {
+                            if !AppModel.shared.updateChecking { break }
+                            try? await Task.sleep(nanoseconds: 400_000_000)
+                        }
+                        let status = AppModel.shared.updateStatusText() ?? ""
+                        let info = sw.debugAboutInfo()
+                        print("ABOUT_RESULT: \(info)")
+                        let statusOK = !status.isEmpty && (status.contains("最新") || status.contains("新版本") || status.contains("失败"))
+                        let ok = uiOK && statusOK && info.contains("statusVisible=true")
+                        print("ABOUT_OK: \(ok) ui=\(uiOK) status=\(status)")
+                        exit(0)
+                    }
+                }
+            }
+        }
+
     }
 }

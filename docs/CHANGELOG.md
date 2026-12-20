@@ -1,5 +1,15 @@
 ## 2026-12-20
 
+### 未发布 · 设置新增「关于」页与检查更新
+- 设置窗口新增「关于」页签（第 7 个 tab）：应用图标、名称、版本与简介、GitHub 链接、检查更新按钮、状态文案、启动时自动检查更新开关、MIT 许可与第三方许可说明
+- 新增 `UpdateChecker`：优先请求 `https://github.com/zlizpro/muyan/releases/latest` 跟随 302 取 tag，失败回退 GitHub REST API；语义化版本比较，仅严格更新版本判为有更新
+- 检查中禁用按钮并显示「检查中…」；已是最新 / 发现新版本 / 检查失败状态文案；发现新版本时显示「前往下载」打开对应 release 页
+- 新偏好 `slidrama.autoCheckUpdate`（默认开启）；启动后后台自动检查（smoke probe 环境跳过）；应用菜单「检查更新…」改为打开设置关于页并立即检查
+- 修复重命名后 GitHub 链接误指向 `zlizpro/slidrama`，恢复为真实仓库 `zlizpro/muyan`
+- 验证：`swift test`（含 UpdateCheckerTests 4 项）、`SD_SMOKE_ABOUT` 真实访问 GitHub Releases 返回「已是最新版本（0.35.1）」、构建 `/Applications/Slidrama.app`
+
+## 2026-12-20
+
 ### 未发布 · 技术标识彻底重命名：Muyan → Slidrama（带兼容迁移）
 - SwiftPM/Target/模块/源码目录/Tests：`Slidrama`、`SlidramaCore`、`SlidramaTests`、`SlidramaCoreTests`；源码目录 `Sources/Slidrama`；可执行文件 `Slidrama`；Bundle ID `dev.slidrama.app`
 - 语法统一为 `slidrama:` frontmatter 与 ```slidrama 页面块；模板、设置、斜杠菜单、示例、CLI 帮助全部写新语法
@@ -2537,7 +2547,7 @@
 
 ### 文档体系
 - 建立 `docs/`（Wiki 索引 / 架构 / 路线图 / 进度 / 维护规则 / 本文件）
-- 仓库创建：https://github.com/zlizpro/slidrama（private，main）
+- 仓库创建：https://github.com/zlizpro/muyan（private，main）
 
 ### UI 可读性
 - 页码格式下拉改为说明式（3/6 · 当前页/总页数 等）+ tooltip（验证：GENERAL_POPUPS）
