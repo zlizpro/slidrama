@@ -61,8 +61,8 @@ final class MarkdownTextView: NSTextView, NSTextViewDelegate {
     private func addMuyanContextMenu(to menu: NSMenu) {
         if menu.items.last?.isSeparatorItem == false { menu.addItem(.separator()) }
         menu.addItem(makeArrangeItem())
-        let root = NSMenuItem(title: L10n.t("Muyan 指令 ▸", "Muyan Directives ▸"), action: nil, keyEquivalent: "")
-        let sub = NSMenu(title: L10n.t("Muyan 指令", "Muyan Directives"))
+        let root = NSMenuItem(title: L10n.t("幕演指令 ▸", "Slidrama Directives ▸"), action: nil, keyEquivalent: "")
+        let sub = NSMenu(title: L10n.t("幕演指令", "Slidrama Directives"))
         func addChoice(_ title: String, key: String, values: [String]) {
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
             let m = NSMenu(title: title)

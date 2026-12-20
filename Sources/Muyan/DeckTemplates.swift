@@ -325,8 +325,8 @@ enum DeckTemplates {
     /// Canonical Muyan syntax starter (markdown-first, concise directives).
     private static let muyanKitTemplate = Template(
         id: "muyan-kit",
-        title: L10n.t("幕演原生语法", "Muyan Native Syntax"),
-        subtitle: L10n.t("一套简洁的 muyan 指令：布局、背景、动画、备注", "One concise Muyan syntax: layout, backgrounds, animation, notes")
+        title: L10n.t("幕演原生语法", "Slidrama Native Syntax"),
+        subtitle: L10n.t("一套简洁的 muyan 指令：布局、背景、动画、备注", "One concise Slidrama syntax: layout, backgrounds, animation, notes")
     ) { theme, tr in
         """
         ---
@@ -336,7 +336,7 @@ enum DeckTemplates {
           transition: \(tr)
           slideNumber: c/t
           globalLayers:
-            top: "**幕演 Muyan** · 原生语法"
+            top: "**幕演 Slidrama** · 原生语法"
         ---
 
         ```muyan

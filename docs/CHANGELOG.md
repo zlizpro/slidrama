@@ -1,5 +1,14 @@
 ## 2026-12-20
 
+### 未发布 · 英文品牌重命名为 Slidrama
+- 英文产品名 Muyan → **Slidrama**（中文名仍为「幕演」）
+- App bundle/DMG/可执行文件改为 `Slidrama.app` / `Slidrama-<version>-arm64.dmg`；英文界面「About / Welcome / Window titles / Directives / Native Syntax / data package」等用户可见文案改为 Slidrama；中文界面仍为幕演
+- README 中英文标题、下载与构建路径、品牌说明更新；`muyan:` 指令语法、`.muyan` 数据包、`dev.muyan.app` Bundle ID、源码目录和 UserDefaults 路径保留兼容旧文件与设置
+- 重新构建并安装 `/Applications/Slidrama.app`（版本仍 0.35.1）；旧 `/Applications/Muyan.app` 移入废纸篓
+- swift test 93/93 + 4/4 通过；未推送、未发布
+
+## 2026-12-20
+
 ### 未发布 · 精简手机遥控页面
 - 移除「上一子页 / 下一子页」独立按钮（上一步/下一步已按 Reveal 顺序覆盖）
 - 首屏收口：只保留舞台预览、跳页、上一步/下一步、上一页/下一页/Clicker、黑屏/白屏/冻结快捷行

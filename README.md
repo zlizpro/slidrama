@@ -1,10 +1,12 @@
-# 幕演（Muyan）
+# 幕演（Slidrama）
 
 [English](README.en.md) | 简体中文
 
 **本地优先的 macOS 演示 App**：内置 Markdown 编辑器 + Reveal.js 实时预览 + 集成演讲者界面 + 观众窗，同时支持把 **PDF 直接作为演示文稿** 播放。纯 Swift 实现，零 Node、零浏览器依赖，资源全部内嵌，首次启动即可完全离线使用。
 
 > 当前版本：**v0.35.1**（macOS 14+ · Apple Silicon arm64）；main 分支持续增加功能，最新能力见下方功能说明。
+>
+> 英文品牌名：**Slidrama**（原名 Muyan；内部模块名、`dev.muyan.app` Bundle ID、`muyan:` 指令语法、`.muyan` 数据包和旧设置目录保留以兼容现有文件与设置）。
 
 > **本项目使用 Hermes + deepseek-flash 编程工具开发（Hermes Agent + DeepSeek Flash）。** 欢迎感兴趣的朋友一起来增加新的功能、完善程序——欢迎提交 Issue 和 Pull Request！
 
@@ -150,12 +152,12 @@
 
 ## 安装（DMG）
 
-1. 从 [Releases](https://github.com/zlizpro/muyan/releases) 下载最新 `Muyan-0.35.1-arm64.dmg`
-2. 打开 DMG，把 **Muyan.app** 拖入 **Applications**
+1. 从 [Releases](https://github.com/zlizpro/muyan/releases) 下载最新 `Slidrama-0.35.1-arm64.dmg`
+2. 打开 DMG，把 **Slidrama.app** 拖入 **Applications**
 3. 首次启动若被 Gatekeeper 拦截（本应用为 ad-hoc 签名、未做 Apple 公证），在「应用程序」里**右键 → 打开**，或执行：
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/Muyan.app
+xattr -dr com.apple.quarantine /Applications/Slidrama.app
 ```
 
 当前 DMG 已带 Applications 快捷方式，拖入即完成安装。
@@ -168,12 +170,12 @@ xattr -dr com.apple.quarantine /Applications/Muyan.app
 swift run                        # 开发运行
 swift test                       # 单元测试（18 项）
 bash Scripts/build_app.sh        # release 编译 + 打包 + ad-hoc 签名 + 安装到 /Applications
-bash Scripts/make_dmg.sh         # 上一步 + 生成并校验 build/Muyan-0.35.1-arm64.dmg
+bash Scripts/make_dmg.sh         # 上一步 + 生成并校验 build/Slidrama-0.35.1-arm64.dmg
 bash Scripts/regression.sh       # 一键回归：22 项单测 + 10 个核心 GUI 探针 + 实时手机遥控检查（13 项）
 ```
 
-- `Scripts/build_app.sh` 生成 `build/Muyan.app` 并复制到 `/Applications/Muyan.app`
-- `Scripts/make_dmg.sh` 额外生成 UDZO 格式 DMG（内含 `Muyan.app` 与 `Applications` 链接）并执行 `hdiutil verify`
+- `Scripts/build_app.sh` 生成 `build/Slidrama.app` 并复制到 `/Applications/Slidrama.app`
+- `Scripts/make_dmg.sh` 额外生成 UDZO 格式 DMG（内含 `Slidrama.app` 与 `Applications` 链接）并执行 `hdiutil verify`
 
 ## 快捷键
 

@@ -19,7 +19,7 @@ final class WelcomeWindowController: NSWindowController, NSWindowDelegate {
             contentRect: NSRect(x: 0, y: 0, width: 560, height: 448),
             styleMask: [.titled, .closable, .fullSizeContentView],
             backing: .buffered, defer: false)
-        window.title = L10n.t("欢迎使用幕演", "Welcome to Muyan")
+        window.title = L10n.t("欢迎使用幕演", "Welcome to Slidrama")
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true

@@ -32,7 +32,7 @@ final class AudienceWindowController: NSWindowController, NSWindowDelegate {
             contentRect: NSRect(x: 0, y: 0, width: 1280, height: 720),
             styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false)
-        window.title = L10n.t("幕演 — 观众窗", "Muyan — Audience")
+        window.title = L10n.t("幕演 — 观众窗", "Slidrama — Audience")
         window.titleVisibility = .hidden
         window.center()
         super.init(window: window)
@@ -119,7 +119,7 @@ final class AudienceWindowController: NSWindowController, NSWindowDelegate {
         externalPresentation = false
         teardownFillState()
         window.styleMask = [.titled, .closable, .resizable, .fullSizeContentView]
-        window.title = L10n.t("幕演 — 观众窗", "Muyan — Audience")
+        window.title = L10n.t("幕演 — 观众窗", "Slidrama — Audience")
         // Show the title bar so the window can be dragged between desktops.
         window.titleVisibility = .visible
         window.titlebarAppearsTransparent = false
@@ -239,7 +239,7 @@ final class AudienceWindowController: NSWindowController, NSWindowDelegate {
         let restoreFrame = savedWindowedFrame
         teardownFillState()
         w.styleMask = [.titled, .closable, .resizable, .fullSizeContentView]
-        w.title = L10n.t("幕演 — 观众窗", "Muyan — Audience")
+        w.title = L10n.t("幕演 — 观众窗", "Slidrama — Audience")
         w.titleVisibility = .visible
         w.titlebarAppearsTransparent = false
         w.level = .floating
@@ -305,7 +305,7 @@ final class AudienceWindowController: NSWindowController, NSWindowDelegate {
 
     func reload(document: Document) {
         web.push(deck: document.deck)
-        window?.title = L10n.t("幕演 — 观众窗 — \(document.fileURL.lastPathComponent)", "Muyan — Audience — \(document.fileURL.lastPathComponent)")
+        window?.title = L10n.t("幕演 — 观众窗 — \(document.fileURL.lastPathComponent)", "Slidrama — Audience — \(document.fileURL.lastPathComponent)")
     }
 
     /// New deck content (keeps the audience's current page).

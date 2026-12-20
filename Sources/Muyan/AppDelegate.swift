@@ -75,7 +75,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
         mainMenu.addItem(appItem)
         let appMenu = NSMenu()
         appItem.submenu = appMenu
-        let aboutItem = appMenu.addItem(withTitle: L10n.t("关于幕演", "About Muyan"), action: #selector(aboutAction), keyEquivalent: "")
+        let aboutItem = appMenu.addItem(withTitle: L10n.t("关于幕演", "About Slidrama"), action: #selector(aboutAction), keyEquivalent: "")
         aboutItem.target = self
         appMenu.addItem(.separator())
         let settingsItem = appMenu.addItem(withTitle: L10n.t("设置…", "Settings…"), action: #selector(openSettings), keyEquivalent: ",")
@@ -85,7 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
         let welcomeItem = appMenu.addItem(withTitle: L10n.t("欢迎页", "Welcome"), action: #selector(showWelcomeAction), keyEquivalent: "")
         welcomeItem.target = self
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: L10n.t("退出幕演", "Quit Muyan"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: L10n.t("退出幕演", "Quit Slidrama"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         // File
         let fileItem = NSMenuItem()
@@ -459,7 +459,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
             (L10n.t("垂直子页 --", "Vertical Sub-slide --"), #selector(insertVerticalSlideBreakAction), ""),
             (L10n.t("格式化表格", "Format Table"), #selector(formatTableAction), ""),
             (L10n.t("演讲者备注", "Speaker Note"), #selector(insertSpeakerNoteAction), ""),
-            (L10n.t("Muyan 指令块", "Muyan Directive Block"), #selector(insertMuyanBlockAction), ""),
+            (L10n.t("幕演指令块", "Slidrama Directive Block"), #selector(insertMuyanBlockAction), ""),
             ("-", Selector(("noop")), ""),
             (L10n.t("图片…", "Image…"), #selector(insertImageAction), ""),
             (L10n.t("表格", "Table"), #selector(insertTableAction), ""),
@@ -473,8 +473,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
         }
         insertMenu.addItem(.separator())
         // Muyan canonical directives submenu (values come from DirectiveRegistry).
-        let muyanRoot = insertMenu.addItem(withTitle: L10n.t("Muyan 指令", "Muyan Directives"), action: nil, keyEquivalent: "")
-        let muyanMenu = NSMenu(title: L10n.t("Muyan 指令", "Muyan Directives"))
+        let muyanRoot = insertMenu.addItem(withTitle: L10n.t("幕演指令", "Slidrama Directives"), action: nil, keyEquivalent: "")
+        let muyanMenu = NSMenu(title: L10n.t("幕演指令", "Slidrama Directives"))
         func addMuyanChoice(_ title: String, key: String, values: [String]) {
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
             let m = NSMenu(title: title)

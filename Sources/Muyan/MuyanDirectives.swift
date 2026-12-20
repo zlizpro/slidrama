@@ -513,7 +513,7 @@ enum MuyanDirectiveParser {
                     if !(v is Bool) && !(v is [String: Any]) { warn(k, L10n.t("\(k) 应该是布尔值或映射", "\(k) should be a bool or mapping")) }
                 case "autoAnimateStyles", "plugins", "dependencies":
                     if !(v is [Any]) { warn(k, L10n.t("\(k) 应该是列表", "\(k) should be a list")) }
-                    if k == "plugins" || k == "dependencies" { warn(k, L10n.t("\(k) 由幕演本地管理，进阶配置可能被应用覆盖", "\(k) is managed locally by Muyan and may be overridden")) }
+                    if k == "plugins" || k == "dependencies" { warn(k, L10n.t("\(k) 由幕演本地管理，进阶配置可能被应用覆盖", "\(k) is managed locally by Slidrama and may be overridden")) }
                 case "autoAnimateMatcher", "autoSlideMethod":
                     warn(k, L10n.t("\(k) 需要 JS 函数，YAML 中无法表达", "\(k) requires a JS function and cannot be set from YAML"))
                 case "autoPlayMedia", "preloadIframes":

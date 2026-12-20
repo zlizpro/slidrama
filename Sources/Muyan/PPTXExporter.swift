@@ -10,7 +10,7 @@ enum PPTXExporter {
         var errorDescription: String? { "PPTX export failed" }
     }
 
-    static func write(images: [NSImage], to url: URL, title: String = "Muyan", notes: [String] = []) throws -> Int {
+    static func write(images: [NSImage], to url: URL, title: String = "Slidrama", notes: [String] = []) throws -> Int {
         guard !images.isEmpty else { throw ExportError.noImages }
         var pngs: [Data] = []
         for image in images {
@@ -250,7 +250,7 @@ enum PPTXExporter {
     """
     // MARK: - Editable text PPTX (native text boxes, no slide images)
 
-    static func writeEditable(deck: MarkdownDeck, theme: String, to url: URL, title: String = "Muyan") throws -> Int {
+    static func writeEditable(deck: MarkdownDeck, theme: String, to url: URL, title: String = "Slidrama") throws -> Int {
         let n = deck.slides.count
         guard n > 0 else { throw ExportError.noImages }
         var zip = ZipBuilder()

@@ -15,7 +15,7 @@ final class RevealHelpWindowController: NSWindowController, NSTableViewDataSourc
         var list = RevealCatalog.categories.map { cat -> String in
             cat == L10n.t("兼容语法（只读）", "Compatibility (Read-only)") ? L10n.t("兼容语法", "Compatibility") : cat
         }
-        list.append(L10n.t("Muyan 原生", "Muyan Native"))
+        list.append(L10n.t("幕演原生", "Slidrama Native"))
         list.append(L10n.t("默认差异", "Defaults"))
         return list
     }()
@@ -221,7 +221,7 @@ final class RevealHelpWindowController: NSWindowController, NSTableViewDataSourc
     }
 
     static var muyanEntries: [RevealEntry] {
-        let cat = L10n.t("Muyan 原生", "Muyan Native")
+        let cat = L10n.t("幕演原生", "Slidrama Native")
         let notePlaceholder = L10n.t("演讲者备注", "Speaker note")
         let rows: [(String, String, String, String, String, String, String)] = [
             ("layout", "center", "布局 Layout", "Layout", "布局名", "Layout name", "layout: center"),

@@ -22,7 +22,7 @@ final class EditingGuidePanel: NSWindowController, NSWindowDelegate {
         let root = NSView()
         panel.contentView = root
 
-        let title = NSTextField(labelWithString: L10n.t("欢迎使用幕演", "Welcome to Muyan"))
+        let title = NSTextField(labelWithString: L10n.t("欢迎使用幕演", "Welcome to Slidrama"))
         title.font = .systemFont(ofSize: 17, weight: .semibold)
 
         let steps = NSTextField(wrappingLabelWithString: L10n.t(

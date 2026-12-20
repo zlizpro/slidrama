@@ -26,7 +26,7 @@ enum MuyanDataPackageError: LocalizedError {
         switch self {
         case .notPDF: return L10n.t("只有 PDF 文档支持数据包。", "Data packages are only available for PDF decks.")
         case .invalidFile: return L10n.t("无法读取数据包文件。", "Could not read the data package.")
-        case .invalidFormat(let f): return L10n.t("不是幕演数据包（格式：\(f)）。", "Not a Muyan data package (format: \(f)).")
+        case .invalidFormat(let f): return L10n.t("不是幕演数据包（格式：\(f)）。", "Not a Slidrama data package (format: \(f)).")
         case .unsupportedVersion(let v): return L10n.t("数据包版本 \(v) 高于当前应用支持的版本。", "Package version \(v) is newer than this app supports.")
         }
     }

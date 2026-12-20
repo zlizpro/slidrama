@@ -1,8 +1,10 @@
-# Muyan (幕演) — Markdown & PDF Presentations for macOS
+# Slidrama (幕演) — Markdown & PDF Presentations for macOS
 
 A **local-first macOS presentation app** with a built-in Markdown editor, live Reveal.js preview, an integrated presenter console, a directly operable audience window — and **PDF decks presented with the same experience**. Pure Swift, zero Node, zero browser dependency, all assets bundled offline from first launch.
 
 > Current version: **v0.35.1** · macOS 14+ · Apple Silicon (arm64); main keeps receiving new features (see below).
+>
+> English brand: **Slidrama** (formerly Muyan). Internal module names, the `dev.muyan.app` bundle ID, the `muyan:` directive syntax, `.muyan` data package and legacy settings folders stay for compatibility with existing files and preferences.
 
 [简体中文 README](README.md)
 
@@ -147,12 +149,12 @@ The app makes **no external network requests at runtime** (except background ifr
 
 ## Install (DMG)
 
-1. Download `Muyan-0.35.1-arm64.dmg` from [Releases](https://github.com/zlizpro/muyan/releases)
-2. Open the DMG and drag **Muyan.app** into **Applications**
-3. If Gatekeeper blocks the first launch (the app is ad-hoc signed and not notarized), right-click **Muyan.app → Open** in Applications, or run:
+1. Download `Slidrama-0.35.1-arm64.dmg` from [Releases](https://github.com/zlizpro/muyan/releases)
+2. Open the DMG and drag **Slidrama.app** into **Applications**
+3. If Gatekeeper blocks the first launch (the app is ad-hoc signed and not notarized), right-click **Slidrama.app → Open** in Applications, or run:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/Muyan.app
+xattr -dr com.apple.quarantine /Applications/Slidrama.app
 ```
 
 ## Build from source / package
@@ -163,7 +165,7 @@ Requirements: macOS 14+, Apple Silicon, Xcode Command Line Tools (Swift 6).
 swift run                        # development run
 swift test                       # unit tests (18)
 bash Scripts/build_app.sh        # release build + .app + ad-hoc sign + install to /Applications
-bash Scripts/make_dmg.sh         # same + build & verify build/Muyan-0.35.1-arm64.dmg
+bash Scripts/make_dmg.sh         # same + build & verify build/Slidrama-0.35.1-arm64.dmg
 bash Scripts/regression.sh       # one-shot regression: 22 unit tests + 10 core GUI probes + live remote check
 ```
 

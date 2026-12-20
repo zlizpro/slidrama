@@ -141,7 +141,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             contentRect: NSRect(x: 0, y: 0, width: 1280, height: 800),
             styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
             backing: .buffered, defer: false)
-        window.title = L10n.t("幕演 — 未打开文档", "Muyan — No document")
+        window.title = L10n.t("幕演 — 未打开文档", "Slidrama — No document")
         window.center()
         window.toolbarStyle = .unified
         window.titlebarAppearsTransparent = true
@@ -1315,8 +1315,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
 
     /// Build a slash submenu from DirectiveRegistry (single source for values).
     private func addMuyanRegistrySubmenu(to menu: NSMenu) {
-        let root = NSMenuItem(title: L10n.t("Muyan 指令 ▸", "Muyan Directives ▸"), action: nil, keyEquivalent: "")
-        let sub = NSMenu(title: L10n.t("Muyan 指令", "Muyan Directives"))
+        let root = NSMenuItem(title: L10n.t("幕演指令 ▸", "Slidrama Directives ▸"), action: nil, keyEquivalent: "")
+        let sub = NSMenu(title: L10n.t("幕演指令", "Slidrama Directives"))
         func addChoice(_ title: String, key: String, values: [String]) {
             let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
             let m = NSMenu(title: title)
@@ -1942,7 +1942,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             target.addItem(it)
         }
         // --- everyday markdown ---
-        add(menu, L10n.t("Muyan 指令块（页面开头）", "Muyan Directive Block (slide top)"), #selector(insertMuyanBlock))
+        add(menu, L10n.t("幕演指令块（页面开头）", "Slidrama Directive Block (slide top)"), #selector(insertMuyanBlock))
         add(menu, L10n.t("分页（新的一页）", "New Slide"), #selector(insertSlideBreak))
         add(menu, L10n.t("垂直子页（-- 当前页下方）", "Vertical Sub-slide (-- below)"), #selector(insertVerticalSlideBreak))
         addMuyanRegistrySubmenu(to: menu)
@@ -1962,7 +1962,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         menu.addItem(iconRoot)
         let layerRoot = NSMenuItem(title: L10n.t("全局层 / 块级属性 ▸", "Layers / Block Frontmatter ▸"), action: nil, keyEquivalent: "")
         let layerMenu = NSMenu(title: L10n.t("全局层 / 指令块", "Layers / Directive Block"))
-        add(layerMenu, L10n.t("Muyan 指令块（页首）", "Muyan directive block (slide top)"), #selector(insertMuyanBlock))
+        add(layerMenu, L10n.t("幕演指令块（页首）", "Slidrama directive block (slide top)"), #selector(insertMuyanBlock))
         add(layerMenu, L10n.t("全局层：顶部（globalLayers.top）", "Global top layer (globalLayers.top)"), #selector(slashMuyanGlobalLayer(_:)), "top=**公司名** · 内部资料")
         add(layerMenu, L10n.t("全局层：底部（globalLayers.bottom）", "Global bottom layer (globalLayers.bottom)"), #selector(slashMuyanGlobalLayer(_:)), "bottom={{page}} / {{total}}")
         layerRoot.submenu = layerMenu
@@ -2340,7 +2340,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     private func slashCategory(for title: String, path: [String]) -> String {
         let cleanPath = path.map { $0.replacingOccurrences(of: " ▸", with: "").replacingOccurrences(of: "▸", with: "").trimmingCharacters(in: .whitespaces) }
         if let first = cleanPath.first, first.contains("Muyan") || first.contains("幕演") {
-            let prefix = L10n.t("幕演指令", "Muyan")
+            let prefix = L10n.t("幕演指令", "Slidrama")
             if cleanPath.count >= 2 { return prefix + " · " + cleanPath[1] }
             return prefix
         }
@@ -4928,10 +4928,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
 
     private func updateWindowTitle() {
         guard let doc = AppModel.shared.document else {
-            window?.title = L10n.t("幕演 — 未打开文档", "Muyan — No document")
+            window?.title = L10n.t("幕演 — 未打开文档", "Slidrama — No document")
             return
         }
-        window?.title = L10n.t("幕演 — \(doc.fileURL.lastPathComponent)", "Muyan — \(doc.fileURL.lastPathComponent)")
+        window?.title = L10n.t("幕演 — \(doc.fileURL.lastPathComponent)", "Slidrama — \(doc.fileURL.lastPathComponent)")
     }
 
     // MARK: - integrated presentation

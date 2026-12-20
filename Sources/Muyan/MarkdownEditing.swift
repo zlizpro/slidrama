@@ -447,7 +447,7 @@ enum MarkdownEditing {
         func originTag() -> String? {
             for scope in [DirectiveScope.slide, .deck, .background, .autoAnimate, .layers] {
                 if let d = DirectiveRegistry.def(bareKey, scope: scope) {
-                    return d.origin == .muyan ? L10n.t("幕演扩展", "Muyan") : L10n.t("Reveal 原生", "Reveal")
+                    return d.origin == .muyan ? L10n.t("幕演扩展", "Slidrama") : L10n.t("Reveal 原生", "Reveal")
                 }
             }
             return nil
@@ -459,7 +459,7 @@ enum MarkdownEditing {
         }
         for scope in [DirectiveScope.slide, .deck, .background, .autoAnimate, .layers] {
             if let d = DirectiveRegistry.def(bareKey, scope: scope) {
-                let tag = d.origin == .muyan ? L10n.t("幕演扩展", "Muyan") : L10n.t("Reveal 原生", "Reveal")
+                let tag = d.origin == .muyan ? L10n.t("幕演扩展", "Slidrama") : L10n.t("Reveal 原生", "Reveal")
                 if !L10n.isZh {
                     let en = DirectiveRegistry.englishLabels(for: d.id, scope: scope)
                     let enBase = en.detail.isEmpty ? en.title : "\(en.title) · \(en.detail)"

@@ -133,7 +133,7 @@ enum RevealCatalog {
                     snippet: ":search: ⟪cursor⟫"),
 
         RevealEntry(id: "block-frontmatter", category: L10n.t("布局", "Layout"),
-                    title: L10n.t("页首 muyan 指令块", "Muyan directive block at slide top"),
+                    title: L10n.t("页首 muyan 指令块", "Slidrama directive block at slide top"),
                     detail: L10n.t("在幻灯片最前面写 ```muyan 代码块设置本页指令", "Put a ```muyan code block at the top of a slide for this slide's directives"),
                     snippet: "\n```muyan\nlayout: center\nclass: lead\nbackground: \"#111827\"\n```\n⟪cursor⟫\n"),
         RevealEntry(id: "global-layer-top", category: L10n.t("布局", "Layout"),
