@@ -789,6 +789,29 @@ enum RevealJSBridge {
               }
             }
           },
+          remoteInkSegment(x0, y0, x1, y1, color, width, brush) {
+            if (!this.inkCurrent) {
+              this.inkCurrent = { segs: [], color: color || this.inkColor || '#ff3b30', width: width || this.inkWidth || 4, brush: brush || this.inkBrush || 'pen' };
+              this.inkList().push(this.inkCurrent);
+            }
+            this.inkCurrent.segs.push([x0, y0, x1, y1]);
+            this.drawInk(x0, y0, x1, y1, this.inkCurrent.color, this.inkCurrent.width, this.inkCurrent.brush);
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ink) {
+              window.webkit.messageHandlers.ink.postMessage({
+                x0: x0, y0: y0, x1: x1, y1: y1,
+                color: this.inkCurrent.color, width: this.inkCurrent.width, brush: this.inkCurrent.brush
+              });
+            }
+          },
+          remoteInkEnd() {
+            if (!this.inkCurrent) return;
+            this.inkCurrent = null;
+            this.inkRedoBySlide[this.inkKey()] = [];
+            this.notifyInkChanged();
+            if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.inkRedraw) {
+              window.webkit.messageHandlers.inkRedraw.postMessage({ slide: this.currentFlat(), strokes: this.inkList(), white: this.whiteCanvas });
+            }
+          },
           drawInk(x0, y0, x1, y1, color, width, brush) {
             const ctx = this.inkContext();
             if (!ctx) return;

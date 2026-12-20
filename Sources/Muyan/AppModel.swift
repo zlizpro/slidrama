@@ -1281,18 +1281,45 @@ final class AppModel {
 
     // MARK: - phone remote (local HTTP control page)
 
+    private func remoteSlideTitle(_ slide: Slide, index: Int, isPDF: Bool) -> String {
+        let fallback = L10n.t("第 \(index + 1) 页", "Page \(index + 1)")
+        if isPDF { return fallback }
+        var html = slide.html
+        if let r = html.range(of: #"<h[1-6][^>]*>.*?</h[1-6]>"#, options: [.regularExpression, .caseInsensitive]) {
+            html = String(html[r])
+        }
+        var text = html.replacingOccurrences(of: #"<[^>]+>"#, with: " ", options: .regularExpression)
+        for (a, b) in [("&nbsp;", " "), ("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'")] {
+            text = text.replacingOccurrences(of: a, with: b)
+        }
+        text = text.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? fallback : String(text.prefix(46))
+    }
+
     func remoteStateJSON() -> String {
-        let total = max(1, editorWindow?.presentationTotal ?? document?.deck.slides.count ?? 0)
+        let slides = document?.deck.slides ?? []
+        let total = max(1, editorWindow?.presentationTotal ?? slides.count)
         let sideNote = editorWindow?.currentHUDNotes ?? ""
         let embNote = editorWindow?.currentHUDEmbeddedNotes ?? ""
         let combinedNotes = [sideNote, embNote.isEmpty ? "" : "[PDF] " + embNote]
             .filter { !$0.isEmpty }.joined(separator: "\n")
+        let isPDF = document?.isPDF == true
+        let currentIdx = min(max(0, lastPresentedIndex), max(0, slides.count - 1))
+        let titles = (0..<min(slides.count, 120)).map { remoteSlideTitle(slides[$0], index: $0, isPDF: isPDF) }
+        let currentTitle = currentIdx < titles.count ? titles[currentIdx] : ""
+        let nextIdx = currentIdx + 1
+        let nextTitle = nextIdx < slides.count ? remoteSlideTitle(slides[nextIdx], index: nextIdx, isPDF: isPDF) : ""
         let payload: [String: Any] = [
             "presenting": isPresenting,
             "hasDocument": document != nil,
             "docTitle": document?.fileURL.deletingPathExtension().lastPathComponent ?? "",
             "slide": min(lastPresentedIndex + 1, total),
             "total": total,
+            "currentTitle": currentTitle,
+            "nextTitle": nextTitle,
+            "titles": titles,
+            "vertical": currentIdx < slides.count ? slides[currentIdx].vertical : false,
             "fragment": editorWindow?.currentHUDFragmentVisible ?? 0,
             "black": isBlackedOut,
             "white": isWhitedOut,
@@ -1315,9 +1342,26 @@ final class AppModel {
     func handleRemoteAction(_ action: String, params: [String: String] = [:]) {
         switch action {
         case "start": if !isPresenting { startPresentation() }
-        case "next":
-            if !isPresenting { startPresentation() } else { advancePresentation() }
-        case "prev": if isPresenting { editorWindow?.retreatPresentation() }
+        case "next", "stepnext":
+            if !isPresenting { startPresentation() } else { editorWindow?.remoteStepNext() }
+        case "prev", "stepprev":
+            if isPresenting { editorWindow?.remoteStepPrev() }
+        case "slidenext":
+            if !isPresenting { startPresentation() } else { editorWindow?.remoteNextSlide() }
+        case "slideprev": if isPresenting { editorWindow?.remotePrevSlide() }
+        case "jump":
+            if let is_ = params["index"], let idx = Int(is_), idx >= 0 {
+                if !isPresenting {
+                    startPresentation()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                        MainActor.assumeIsolated { self?.editorWindow?.remoteJump(idx) }
+                    }
+                } else {
+                    editorWindow?.remoteJump(idx)
+                }
+            }
+        case "up": if isPresenting { editorWindow?.remoteVertical("up") }
+        case "down": if isPresenting { editorWindow?.remoteVertical("down") }
         case "back": goBackPresentation()
         case "black": toggleBlackout()
         case "white": toggleWhiteout()
@@ -1334,6 +1378,24 @@ final class AppModel {
             }
         case "settimer":
             if let ms = params["minutes"], let m = Int(ms), m > 0 { editorWindow?.configureTimerFromRemote(minutes: min(180, m)) }
+        case "inkseg":
+            guard let xs = params["x0"], let ys = params["y0"], let xe = params["x1"], let ye = params["y1"],
+                  let x0 = Double(xs), let y0 = Double(ys), let x1 = Double(xe), let y1 = Double(ye) else { break }
+            let color: String
+            if let c = params["color"], c.range(of: #"^#[0-9A-Fa-f]{6}$"#, options: .regularExpression) != nil { color = c } else { color = "#ff3b30" }
+            let width = max(1, min(24, Double(params["width"] ?? "") ?? 4))
+            let brush = params["brush"] == "highlighter" ? "highlighter" : "pen"
+            let draw: () -> Void = { [weak self] in
+                MainActor.assumeIsolated {
+                    self?.editorWindow?.remoteInkSegment(x0: x0, y0: y0, x1: x1, y1: y1, color: color, width: width, brush: brush)
+                }
+            }
+            if !isWhiteCanvasOn && isPresenting {
+                toggleWhiteCanvas()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: draw)
+            } else { draw() }
+        case "inkend":
+            editorWindow?.remoteInkEnd()
         case "end": endPresentation()
         default: break
         }

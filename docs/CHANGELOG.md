@@ -1,5 +1,19 @@
 ## 2026-12-20
 
+### 未发布 · 手机遥控全面升级（手势/预览跳页/分步/角色/手写/PWA）
+- 手势与大点击区：舞台预览轻点左侧 1/3 上一步、右侧 1/3 下一步；左右滑动切整页
+- 下一页预览与跳页：状态 JSON 增加 currentTitle/nextTitle/titles/vertical；手机显示当前页/下一页标题、进度条、页码输入跳转、大纲下拉跳转
+- 分步动画与垂直子页：新增 stepnext/stepprev（fragment 感知）与 slidenext/slideprev（skipFragments 整页跳转），新增 up/down 垂直子页按钮
+- 防误触：锁定控制（topbar 解锁）、结束演讲二次确认、手机舞台手势在锁定时禁用
+- 稳定性：Wake Lock 防熄屏、SSE 断开显示重连中并回退轮询、visibilitychange 恢复后重连、状态 pill（已连接/重连中/未配对）
+- PWA/移动体验：manifest + icon.svg、apple-mobile-web-app 元信息、safe-area、浅色/深色自动主题、横屏两栏布局、备注字号 A-/A+、自动滚动
+- 提词器/观众角色：遥控器 / 提词器 / 观众跟随；服务端按 token 角色限制（观众全部只读，提词器仅导航）；Mac 配对 token 保持兼容
+- 激光与手写：轻点激光停留 1.4 秒（按住拖动不变）；手机手写画布（5 色/粗细/荧光笔）通过 /api/inkseg 实时投到 Mac 白画布并同步观众
+- 验证：node --check 通过；curl 验证 presenter/audience/prompter 角色权限（audience/read_only 403、prompter 仅导航）；浏览器实测页面渲染、step 翻页、角色切换、舞台点击翻页；swift test 93/93 + 4/4
+- 未推送、未升版本
+
+## 2026-12-20
+
 ### 未发布 · 修复手机遥控页面黑屏空白
 - 根因：RemoteControlServer 内嵌 HTML 的 JS 字符串在 Swift 多行字面量中用了 `\n`，被 Swift 解析成真实换行写进单引号字符串，导致整段脚本 SyntaxError；初始 `#pairView`/`#ctrl` 都是 display:none，于是手机只看到深色空白页
 - 修复：JS 源码改为输出字面量 `\\n`；配对成功后的提示文案正常显示

@@ -3888,6 +3888,51 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         preview.evaluateJavaScript("Reveal.next()", completionHandler: nil)
     }
 
+    // MARK: - phone remote granular navigation
+
+    func remoteStepNext() {
+        guard presentationMode, !AppModel.shared.isBlackedOut else { return }
+        preview.evaluateJavaScript("Reveal.next()", completionHandler: nil)
+    }
+
+    func remoteStepPrev() {
+        guard presentationMode, !AppModel.shared.isBlackedOut else { return }
+        preview.evaluateJavaScript("Reveal.prev()", completionHandler: nil)
+    }
+
+    func remoteNextSlide() {
+        guard presentationMode, !AppModel.shared.isBlackedOut else { return }
+        preview.evaluateJavaScript("Reveal.next({ skipFragments: true })", completionHandler: nil)
+    }
+
+    func remotePrevSlide() {
+        guard presentationMode, !AppModel.shared.isBlackedOut else { return }
+        preview.evaluateJavaScript("Reveal.prev({ skipFragments: true })", completionHandler: nil)
+    }
+
+    func remoteVertical(_ direction: String) {
+        guard presentationMode, !AppModel.shared.isBlackedOut else { return }
+        let js = direction == "up" ? "Reveal.up()" : "Reveal.down()"
+        preview.evaluateJavaScript(js, completionHandler: nil)
+    }
+
+    func remoteJump(_ index: Int) {
+        guard presentationMode else { return }
+        let count = max(1, AppModel.shared.document?.deck.slides.count ?? 1)
+        let target = min(max(0, index), count - 1)
+        preview.evaluateJavaScript("Reveal.slide(\(target))", completionHandler: nil)
+    }
+
+    func remoteInkSegment(x0: Double, y0: Double, x1: Double, y1: Double, color: String, width: Double, brush: String) {
+        guard presentationMode else { return }
+        let js = "window.Muyan && Muyan.remoteInkSegment(\(x0),\(y0),\(x1),\(y1),\"\(color)\",\(width),\"\(brush)\")"
+        preview.evaluateJavaScript(js, completionHandler: nil)
+    }
+
+    func remoteInkEnd() {
+        preview.evaluateJavaScript("window.Muyan && Muyan.remoteInkEnd()", completionHandler: nil)
+    }
+
     @objc func showCurrentSlideSettings() {
         showSlideSettings(for: currentCursorSlideIndex())
     }
