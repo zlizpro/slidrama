@@ -4,7 +4,7 @@
 
 **本地优先的 macOS 演示 App**：内置 Markdown 编辑器 + Reveal.js 实时预览 + 集成演讲者界面 + 观众窗，同时支持把 **PDF 直接作为演示文稿** 播放。纯 Swift 实现，零 Node、零浏览器依赖，资源全部内嵌，首次启动即可完全离线使用。
 
-> 当前版本：**v0.36.1**（macOS 14+ · Apple Silicon arm64）；main 分支持续增加功能，最新能力见下方功能说明。
+> 当前版本：**v0.36.1**（macOS 14+ · Apple Silicon / Intel；main 已支持 x86_64，按架构分别构建/打包，本机只安装当前主机架构；v0.36.1 已发布 DMG 仍为 arm64）；main 分支持续增加功能，最新能力见下方功能说明。
 >
 > 英文品牌名：**Slidrama**（原名 Muyan）。内部模块、Bundle ID 已统一为 Slidrama；旧文档中的 `muyan:` 语法、`.muyan` 数据包/旁车与旧设置会自动兼容并迁移。
 
@@ -29,7 +29,7 @@
 
 | 层 | 技术 |
 |---|---|
-| 语言 / 构建 | Swift 6（SwiftPM）、arm64、macOS 14+ |
+| 语言 / 构建 | Swift 6（SwiftPM）、arm64 + x86_64 分别构建、macOS 14+ |
 | 界面 | AppKit（NSWindow / NSTextView / NSToolbar）、WKWebView |
 | 幻灯片运行时 | Reveal.js 4.3.1（随 App 内嵌，含 highlight / math / notes / zoom / search 插件） |
 | PDF | PDFKit（打开/渲染/大纲/搜索/导出）、CoreGraphics（矢量 PDF + 笔迹叠加）、自定义 `slidrama-pdf://` URL scheme handler、NSCache |
@@ -55,15 +55,18 @@ xattr -dr com.apple.quarantine /Applications/Slidrama.app
 
 当前 DMG 已带 Applications 快捷方式，拖入即完成安装。
 
+> Intel Mac 说明：v0.36.1 已发布 DMG 仍为 arm64；main 分支已支持 x86_64 独立构建，`bash Scripts/make_dmg.sh` 会分别生成 `build/Slidrama-<version>-arm64.dmg` 与 `build/Slidrama-<version>-x86_64.dmg`，并且只把当前主机架构安装到 `/Applications`；下一版本将分别提供 arm64 / x86_64 两个 DMG。
+
 ## 从源码构建 / 打包
 
-环境要求：macOS 14+、Apple Silicon、Xcode Command Line Tools（Swift 6）。
+环境要求：macOS 14+、Xcode Command Line Tools（Swift 6）；按架构分别构建 Apple Silicon（arm64）与 Intel（x86_64）。
 
 ```bash
 swift run                        # 开发运行
 swift test                       # 单元测试（18 项）
-bash Scripts/build_app.sh        # release 编译 + 打包 + ad-hoc 签名 + 安装到 /Applications
-bash Scripts/make_dmg.sh         # 上一步 + 生成并校验 build/Slidrama-0.36.1-arm64.dmg
+bash Scripts/build_app.sh        # 当前主机架构 release 编译 + 打包 + ad-hoc 签名 + 安装到 /Applications
+# 交叉构建：SLIDRAMA_ARCH=x86_64 bash Scripts/build_app.sh [dest_dir]
+bash Scripts/make_dmg.sh         # 分别构建 arm64 / x86_64 两个 DMG，并只安装当前主机架构
 bash Scripts/regression.sh       # 一键回归：22 项单测 + 10 个核心 GUI 探针 + 实时手机遥控检查（13 项）
 ```
 

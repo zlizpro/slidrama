@@ -22,7 +22,7 @@
 
 ## 技术指纹
 
-- Swift 6 / AppKit / SwiftPM，macOS 14+，arm64
+- Swift 6 / AppKit / SwiftPM，macOS 14+，arm64 + x86_64 分别构建
 - 渲染：swift-cmark-gfm（Markdown→HTML）+ Yams（frontmatter）+ Reveal.js 4.3.1（vendor 进 bundle）
 - 热更新：NSTextView 300ms 防抖 + FSEvents 目录监听（双源）
 - 光标跟随预览：`---` 分页索引器 → `Reveal.slide(i)`

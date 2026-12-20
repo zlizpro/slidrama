@@ -1,22 +1,42 @@
 #!/usr/bin/env bash
-# Slidrama (幕演): release build + .app bundle (arm64).
+# Slidrama (幕演): release build + .app bundle for ONE architecture.
 # Usage: bash Scripts/build_app.sh [dest_dir]
+#   SLIDRAMA_ARCH=arm64|x86_64  target arch (default: host arch via `uname -m`)
+#   ARCH=arm64|x86_64           alias for SLIDRAMA_ARCH
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 DEST="${1:-/Applications}"
 PROJ="$(pwd)"
-
-echo "==> swift build -c release"
-swift build -c release
-
-BIN=".build/release/Slidrama"
+HOST_ARCH="$(uname -m)"
+case "$HOST_ARCH" in arm64|x86_64) ;; *) HOST_ARCH="arm64" ;; esac
+ARCH="${SLIDRAMA_ARCH:-${ARCH:-$HOST_ARCH}}"
+case "$ARCH" in
+  arm64|x86_64) ;;
+  *) echo "ERROR: unsupported arch '$ARCH' (use arm64 or x86_64)" >&2; exit 1 ;;
+esac
 APP="$PROJ/build/Slidrama.app"
+TRIPLE="${ARCH}-apple-macosx14.0"
+SCRATCH="$PROJ/.build/$ARCH"
+
+echo "==> swift build -c release ($ARCH)"
+swift build -c release --scratch-path "$SCRATCH" --triple "$TRIPLE"
+BIN_DIR="$(swift build -c release --scratch-path "$SCRATCH" --triple "$TRIPLE" --show-bin-path)"
+BIN="$BIN_DIR/Slidrama"
+if [ ! -x "$BIN" ]; then
+  echo "ERROR: missing built binary for $ARCH at $BIN" >&2
+  exit 1
+fi
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 cp "$BIN" "$APP/Contents/MacOS/Slidrama"
+if ! lipo -verify_arch "$ARCH" "$APP/Contents/MacOS/Slidrama" >/dev/null 2>&1; then
+  echo "ERROR: built binary is missing arch $ARCH" >&2
+  exit 1
+fi
+echo "==> binary arch: $(lipo -archs "$APP/Contents/MacOS/Slidrama")"
 cp -R "$PROJ/Assets/SlideView" "$APP/Contents/Resources/SlideView"
 cp "$PROJ/THIRD_PARTY_NOTICES.md" "$APP/Contents/Resources/THIRD_PARTY_NOTICES.md"
 cp "$PROJ/sample/slides.md" "$APP/Contents/Resources/ExampleSlides.md"
@@ -97,4 +117,4 @@ rm -rf "$DEST/Slidrama.app"
 cp -R "$APP" "$DEST/Slidrama.app"
 codesign --force --sign - "$DEST/Slidrama.app"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$DEST/Slidrama.app" >/dev/null 2>&1 || true
-echo "OK: $DEST/Slidrama.app"
+echo "OK: $DEST/Slidrama.app ($ARCH)"

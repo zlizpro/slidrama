@@ -7,9 +7,9 @@
 - [x] **M1** 编辑壳：分栏 + 高亮 + 防抖渲染 + FSEvents + 预览播放
 - [x] **M2** 三窗正式化：观众窗/演讲者窗同步、备注双向编辑、⌘E 快编面板
 - [x] **M3** 打磨：主题/公式/高亮/mermaid 全覆盖、第三方声明
-- [~] **M4** 分发：arm64 签名、Sparkle 自动更新、首启引导
+- [~] **M4** 分发：arm64 + x86_64 分别构建/签名、Sparkle 自动更新、首启引导
   - [x] 首启引导：欢迎页（新建 / 打开文件夹 / 内置示例 + 不再显示）
-  - [x] arm64 构建与签名审计：ad-hoc 签名；本机 `security find-identity` = 0 个 Developer ID（正式签名需证书）
+  - [x] arm64 + x86_64 分别构建与签名审计：ad-hoc 签名；本机 `security find-identity` = 0 个 Developer ID（正式签名需证书）
   - [x] 设置 → 关于页 + 「检查更新」（GitHub Releases `/releases/latest` 302 主路径 + REST API 兜底，语义版本比较；「前往下载」按钮；启动时自动检查可选） + 应用菜单「检查更新…」直达关于页并立即检查
   - [ ] Sparkle 自动更新 —— 阻塞：需 Developer ID 证书 + 公开 appcast 托管
 

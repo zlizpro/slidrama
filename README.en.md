@@ -2,7 +2,7 @@
 
 A **local-first macOS presentation app** with a built-in Markdown editor, live Reveal.js preview, an integrated presenter console, a directly operable audience window — and **PDF decks presented with the same experience**. Pure Swift, zero Node, zero browser dependency, all assets bundled offline from first launch.
 
-> Current version: **v0.36.1** · macOS 14+ · Apple Silicon (arm64); main keeps receiving new features (see below).
+> Current version: **v0.36.1** · macOS 14+ · Apple Silicon / Intel (main supports x86_64 with separate per-arch builds; local install uses the host arch only; the published v0.36.1 DMG is still arm64); main keeps receiving new features (see below).
 >
 > English brand: **Slidrama** (formerly Muyan). Internal modules and bundle ID are now Slidrama; old decks using `muyan:` syntax, `.muyan` packages/sidecars and legacy settings are migrated and remain compatible automatically.
 
@@ -29,7 +29,7 @@ A **local-first macOS presentation app** with a built-in Markdown editor, live R
 
 | Layer | Technology |
 |---|---|
-| Language / build | Swift 6, SwiftPM, macOS 14+, arm64 |
+| Language / build | Swift 6, SwiftPM, macOS 14+, separate arm64 + x86_64 builds |
 | UI | AppKit (NSWindow / NSTextView / NSToolbar) + WKWebView |
 | Slide runtime | Reveal.js 4.3.1 (vendored offline; highlight / math / notes / zoom / search plugins) |
 | PDF | PDFKit (open/render/outline/search/export), CoreGraphics (vector PDF + ink overlay), custom `slidrama-pdf://` URL scheme handler, NSCache |
@@ -54,13 +54,14 @@ xattr -dr com.apple.quarantine /Applications/Slidrama.app
 
 ## Build from source / package
 
-Requirements: macOS 14+, Apple Silicon, Xcode Command Line Tools (Swift 6).
+Requirements: macOS 14+, Xcode Command Line Tools (Swift 6); Apple Silicon (arm64) and Intel (x86_64) are built separately.
 
 ```bash
 swift run                        # development run
 swift test                       # unit tests (18)
-bash Scripts/build_app.sh        # release build + .app + ad-hoc sign + install to /Applications
-bash Scripts/make_dmg.sh         # same + build & verify build/Slidrama-0.36.1-arm64.dmg
+bash Scripts/build_app.sh        # host-arch release build + .app + ad-hoc sign + install to /Applications
+# cross-build: SLIDRAMA_ARCH=x86_64 bash Scripts/build_app.sh [dest_dir]
+bash Scripts/make_dmg.sh         # build separate arm64 / x86_64 DMGs, install host arch only
 bash Scripts/regression.sh       # one-shot regression: 22 unit tests + 10 core GUI probes + live remote check
 ```
 

@@ -8,6 +8,8 @@
 
 ## 快照
 
+> 未发布（v0.36.1 之后）：新增 Intel x86_64 支持；按架构分别构建（`build_app.sh` 默认主机架构，`SLIDRAMA_ARCH=x86_64` 交叉构建；`make_dmg.sh` 分别出 `-arm64.dmg` / `-x86_64.dmg` 并只安装主机架构）；已用 Rosetta 验证 x86_64 探针。
+
 > v0.36.1（2026-12-20）：修复编辑器窗口宽度被顶栏标签约束卡在 ~1199pt、无法自由拉宽拉窄的问题；README 功能亮点精简为 8 条核心能力；详见 `docs/RELEASE_v0.36.1.md`。
 
 > v0.36.0（2026-12-20）：设置「关于」页与 GitHub 检查更新；Muyan → Slidrama 全面重命名（Bundle ID dev.slidrama.app，旧语法/数据包/旁车/偏好自动兼容迁移）；手机遥控升级与页面精简；详见 `docs/RELEASE_v0.36.0.md`。
@@ -333,7 +335,7 @@
 | 单测 | 18/18 通过 |
 | 源码规模 | ~10.7k 行（Sources 10.3k + Tests 0.35k，27 个 Swift 文件） |
 | 构建 | `swift build -c release` ✅ · `swift test` ✅ |
-| 交付物 | `/Applications/Slidrama.app`（ad-hoc 签名，arm64；中文系统显示「幕演」） |
+| 交付物 | `/Applications/Slidrama.app`（ad-hoc 签名，按主机架构安装 arm64 或 x86_64；中文系统显示「幕演」） |
 | 仓库 | https://github.com/zlizpro/slidrama |
 
 ## 里程碑进度
@@ -368,7 +370,7 @@
 | 合规 | THIRD_PARTY_NOTICES.md + 关于面板 credits | ✅ | 打进 Resources，菜单可开 |
 | 分发 | 首启欢迎页（新建/打开/示例 + 不再显示） | ✅ | WELCOME_WINDOWS 含欢迎窗 |
 | 分发 | 内置示例可打开（装 bundle 后） | ✅ | EXAMPLE_OPEN title=示例演示.md |
-| 分发 | arm64 构建 + ad-hoc 签名 | ✅ | build_app.sh OK；无 Developer ID 证书 |
+| 分发 | arm64 + x86_64 分别构建 + ad-hoc 签名 | ✅ | build_app.sh / make_dmg.sh OK；无 Developer ID 证书 |
 | 分发 | 自动更新 | ⬜ 阻塞 | 需证书 + appcast 托管，暂为 releases 链接 |
 | 第三梯队 | frontmatter 补全（⌥Esc，仅 YAML 内） | ✅ | 单测：ni→night、sl→slide、块外 nil |
 | 第三梯队 | 保存时清理（可开关） | ✅ | CLEAN_SAVE trailingSpace=false blankRun=false |

@@ -1,3 +1,12 @@
+## 2026-12-20
+
+### 未发布 · 增加 Intel x86_64 支持（按架构分别构建）
+- `Scripts/build_app.sh` 改为单架构构建：默认当前主机架构（`uname -m`），可用 `SLIDRAMA_ARCH=x86_64`（或 `ARCH=x86_64`）交叉构建；输出单架构 app，不做 universal 合并
+- `Scripts/make_dmg.sh` 分别构建并打包 `Slidrama-<version>-arm64.dmg` 与 `Slidrama-<version>-x86_64.dmg`；最后只用当前主机架构重建并安装 `/Applications/Slidrama.app`（Apple Silicon 上本机装 arm64，不装 universal）
+- 文档：README 中英文 / WIKI / ROADMAP / PROGRESS 更新平台与构建说明（已发布 v0.36.1 DMG 仍为 arm64；main 支持 x86_64 独立包）
+- 验证：`lipo -archs` 分别得到 `arm64` / `x86_64`；arm64 DMG 与 x86_64 DMG 均 `hdiutil verify` + `codesign --verify` 通过；Rosetta 下 `arch -x86_64` 运行 About 探针（版本/检查更新）与 FIXTURE 探针（生成 3 页 PDF）通过
+
+
 # v0.36.1 · 2026-12-20
 
 ## 发布摘要
