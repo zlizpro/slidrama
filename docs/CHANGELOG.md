@@ -1,3 +1,11 @@
+## 2026-12-20
+
+### 未发布 · 修复手机遥控页面黑屏空白
+- 根因：RemoteControlServer 内嵌 HTML 的 JS 字符串在 Swift 多行字面量中用了 `\n`，被 Swift 解析成真实换行写进单引号字符串，导致整段脚本 SyntaxError；初始 `#pairView`/`#ctrl` 都是 display:none，于是手机只看到深色空白页
+- 修复：JS 源码改为输出字面量 `\\n`；配对成功后的提示文案正常显示
+- 验证：SD_SMOKE_REMOTE_SERVER 启动 18765 端口，curl 抓取页面后 `node --check` 通过；浏览器打开 `/?k=2468` 自动配对并渲染出控制按钮与备注
+- swift test 93/93 + 4/4 通过；未推送
+
 # v0.35.1 · 2026-12-19
 
 ## 发布摘要

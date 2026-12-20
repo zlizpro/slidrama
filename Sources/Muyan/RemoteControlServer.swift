@@ -340,7 +340,7 @@ final class RemoteControlServer: @unchecked Sendable {
           nt.textContent='打开文档后即可开始演讲或用手机遥控。';
         } else {
           el.textContent='已连接 · 等待演讲开始';
-          nt.textContent='当前文档：'+(s.docTitle||'未命名')+'\n点击「开始演讲」或 Mac 上的开始演讲后自动进入控制界面。';
+          nt.textContent='当前文档：'+(s.docTitle||'未命名')+'\\n点击「开始演讲」或 Mac 上的开始演讲后自动进入控制界面。';
         }
         return;
       }
