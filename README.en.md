@@ -2,7 +2,7 @@
 
 A **local-first macOS presentation app** with a built-in Markdown editor, live Reveal.js preview, an integrated presenter console, a directly operable audience window — and **PDF decks presented with the same experience**. Pure Swift, zero Node, zero browser dependency, all assets bundled offline from first launch.
 
-> Current version: **v0.36.1** · macOS 14+ · Apple Silicon / Intel (main supports x86_64 with separate per-arch builds; local install uses the host arch only; the published v0.36.1 DMG is still arm64); main keeps receiving new features (see below).
+> Current version: **v0.37.0** · macOS 14+ · Apple Silicon / Intel (separate arm64 and x86_64 DMGs); main keeps receiving new features (see below).
 >
 > English brand: **Slidrama** (formerly Muyan). Internal modules and bundle ID are now Slidrama; old decks using `muyan:` syntax, `.muyan` packages/sidecars and legacy settings are migrated and remain compatible automatically.
 
@@ -37,14 +37,14 @@ A **local-first macOS presentation app** with a built-in Markdown editor, live R
 | Math / diagrams | KaTeX 0.16.11, Mermaid 10.9.1, highlight.js |
 | Phone remote | Network.framework (NWListener local HTTP/SSE), CoreImage (QR code) |
 | System integration | FSEvents C shim; SkyLight private APIs via dlsym (desktop/display moves, graceful fallback) |
-| Distribution | SwiftPM release binary + hand-built `.app` bundle + ad-hoc code signature + DMG (hdiutil UDZO) |
+| Distribution | SwiftPM release binary + hand-built `.app` bundle + ad-hoc code signature + DMG (hdiutil UDZO; separate arm64 / x86_64 builds) |
 | AI development tools | **Hermes Agent + DeepSeek Flash (deepseek-flash)** |
 
 The app makes **no external network requests at runtime** (except background iframes explicitly added by the deck author, and the GitHub update check you trigger or enable at launch in Settings → About). The phone remote is off by default and only listens on the local network port when you enable it.
 
 ## Install (DMG)
 
-1. Download `Slidrama-0.36.1-arm64.dmg` from [Releases](https://github.com/zlizpro/slidrama/releases)
+1. Download the DMG for your Mac from [Releases](https://github.com/zlizpro/slidrama/releases): `Slidrama-0.37.0-arm64.dmg` for Apple Silicon, `Slidrama-0.37.0-x86_64.dmg` for Intel
 2. Open the DMG and drag **Slidrama.app** into **Applications**
 3. If Gatekeeper blocks the first launch (the app is ad-hoc signed and not notarized), right-click **Slidrama.app → Open** in Applications, or run:
 

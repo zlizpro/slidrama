@@ -1,3 +1,13 @@
+# v0.37.0 · 2026-12-20
+
+## 发布摘要
+- **新增 Intel x86_64 支持**：`Scripts/build_app.sh` 按架构单架构构建（默认主机架构，`SLIDRAMA_ARCH=x86_64` 交叉构建）；`Scripts/make_dmg.sh` 分别产出 `Slidrama-0.37.0-arm64.dmg` 与 `Slidrama-0.37.0-x86_64.dmg`，并把当前主机架构安装到 `/Applications`
+- 不再默认 `lipo` 合并 universal；Apple Silicon 与 Intel Mac（macOS 14+）各用对应架构包
+- 包含 v0.36.1 的窗口宽度调整修复、Slidrama 品牌统一与兼容迁移、设置关于/检查更新、手机遥控升级
+- 验证：`swift test` 98/98 + 4/4；arm64 / x86_64 分别构建与 DMG 校验通过；Rosetta 下 x86_64 运行 About / FIXTURE 探针通过
+- 发布包：`Slidrama-0.37.0-arm64.dmg`（SHA-256 `483fef03d4e01e3617460f1284d1e00429e7731c81e41b2d08de680867df2b9d`）；`Slidrama-0.37.0-x86_64.dmg`（SHA-256 `004ff6621c449dfa3ee251f7205e224912d9055a6f2850921afe34da09168668`）
+- 发布说明：`docs/RELEASE_v0.37.0.md`
+
 ## 2026-12-20
 
 ### 未发布 · 增加 Intel x86_64 支持（按架构分别构建）

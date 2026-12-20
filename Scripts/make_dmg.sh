@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 PROJ="$(pwd)"
 HOST_ARCH="$(uname -m)"
 case "$HOST_ARCH" in arm64|x86_64) ;; *) HOST_ARCH="arm64" ;; esac
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /Applications/Slidrama.app/Contents/Info.plist 2>/dev/null || /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PROJ/build/Slidrama.app/Contents/Info.plist" 2>/dev/null || echo 0.4.0)"
+VERSION=""
 ARCHS="${SLIDRAMA_ARCHS:-arm64 x86_64}"
 DMGS=()
 
@@ -16,6 +16,9 @@ for ARCH in $ARCHS; do
   rm -rf "$PROJ/build/install-$ARCH"
   SLIDRAMA_ARCH="$ARCH" bash Scripts/build_app.sh "$PROJ/build/install-$ARCH"
   APP="$PROJ/build/Slidrama.app"
+  if [ -z "$VERSION" ]; then
+    VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
+  fi
   STAGE="$PROJ/build/dmg-stage-$ARCH"
   DMG="$PROJ/build/Slidrama-${VERSION}-${ARCH}.dmg"
   rm -rf "$STAGE"

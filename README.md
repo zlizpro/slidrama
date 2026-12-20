@@ -4,7 +4,7 @@
 
 **本地优先的 macOS 演示 App**：内置 Markdown 编辑器 + Reveal.js 实时预览 + 集成演讲者界面 + 观众窗，同时支持把 **PDF 直接作为演示文稿** 播放。纯 Swift 实现，零 Node、零浏览器依赖，资源全部内嵌，首次启动即可完全离线使用。
 
-> 当前版本：**v0.36.1**（macOS 14+ · Apple Silicon / Intel；main 已支持 x86_64，按架构分别构建/打包，本机只安装当前主机架构；v0.36.1 已发布 DMG 仍为 arm64）；main 分支持续增加功能，最新能力见下方功能说明。
+> 当前版本：**v0.37.0**（macOS 14+ · Apple Silicon / Intel；分别提供 arm64 与 x86_64 两个独立 DMG）；main 分支持续增加功能，最新能力见下方功能说明。
 >
 > 英文品牌名：**Slidrama**（原名 Muyan）。内部模块、Bundle ID 已统一为 Slidrama；旧文档中的 `muyan:` 语法、`.muyan` 数据包/旁车与旧设置会自动兼容并迁移。
 
@@ -38,14 +38,14 @@
 | 纯逻辑模块 | SlidramaCore（计时模型 / 遥控配对策略，独立单测） |
 | 手机遥控 | Network.framework（NWListener 本地 HTTP/SSE）、CoreImage（二维码） |
 | 其他 | FSEvents（C shim）、SkyLight 私有 API（桌面/显示器移动，dlsym 容错降级） |
-| 分发 | SwiftPM release binary + 手工 .app bundle + ad-hoc 签名 + DMG（hdiutil） |
+| 分发 | SwiftPM release binary + 手工 .app bundle + ad-hoc 签名 + DMG（hdiutil；arm64 / x86_64 分别构建） |
 | AI 编程工具 | **Hermes Agent + deepseek-flash (DeepSeek Flash)** |
 
 运行期**不访问外部网络**（背景 iframe 由用户在文档中显式指定、以及你在「关于」页或启动时开启的 GitHub 更新检查除外）；手机遥控默认关闭，仅在你主动开启后监听本机局域网端口。
 
 ## 安装（DMG）
 
-1. 从 [Releases](https://github.com/zlizpro/slidrama/releases) 下载最新 `Slidrama-0.36.1-arm64.dmg`
+1. 从 [Releases](https://github.com/zlizpro/slidrama/releases) 下载对应架构的 DMG：Apple Silicon 选 `Slidrama-0.37.0-arm64.dmg`，Intel Mac 选 `Slidrama-0.37.0-x86_64.dmg`
 2. 打开 DMG，把 **Slidrama.app** 拖入 **Applications**
 3. 首次启动若被 Gatekeeper 拦截（本应用为 ad-hoc 签名、未做 Apple 公证），在「应用程序」里**右键 → 打开**，或执行：
 
@@ -55,7 +55,7 @@ xattr -dr com.apple.quarantine /Applications/Slidrama.app
 
 当前 DMG 已带 Applications 快捷方式，拖入即完成安装。
 
-> Intel Mac 说明：v0.36.1 已发布 DMG 仍为 arm64；main 分支已支持 x86_64 独立构建，`bash Scripts/make_dmg.sh` 会分别生成 `build/Slidrama-<version>-arm64.dmg` 与 `build/Slidrama-<version>-x86_64.dmg`，并且只把当前主机架构安装到 `/Applications`；下一版本将分别提供 arm64 / x86_64 两个 DMG。
+> 架构说明：`arm64` 包用于 Apple Silicon，`x86_64` 包用于 Intel Mac（macOS 14+）。两者独立构建、独立打包；源码构建默认只安装当前主机架构。
 
 ## 从源码构建 / 打包
 
