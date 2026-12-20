@@ -1,3 +1,15 @@
+# v0.36.0 · 2026-12-20
+
+## 发布摘要
+- 品牌与技术标识全面统一为 **Slidrama**（中文幕演）：`/Applications/Slidrama.app`、Bundle ID `dev.slidrama.app`、Swift 模块 `Slidrama`/`SlidramaCore`、`slidrama:` + ```slidrama 语法、`.slidrama` 数据包/旁车、`slidrama.*` 偏好、`window.Slidrama`/`slidrama-*` JS/CSS；`LegacyCompat` 兼容旧 `muyan:` 语法、`.muyan` 数据包/旁车，并自动迁移 `dev.muyan.app` 偏好与 `Application Support/Muyan/`（含 recentFiles 路径）
+- 设置新增「关于」页：图标/版本/简介、GitHub 链接、检查更新（GitHub Releases `/releases/latest` 302 主路径 + REST API 兜底、语义版本比较、「前往下载」）、启动时自动检查开关、MIT/第三方许可；应用菜单「检查更新…」直达关于页并立即检查
+- 手机遥控：修复内嵌 JS 换行转义导致的黑屏空白；新增手势翻页、下一页预览、大纲/页码跳转、分步 vs 整页导航、锁定/结束确认、Wake Lock/SSE 重连、PWA 主题、遥控器/提词器/观众只读角色、手机手写投白画布；精简首屏并折叠更多控制；配对设备显示角色
+- 修复重命名后错误 GitHub 链接；MARP20/21 探针更新为当前只读兼容语法语义
+- 验证：`swift test` 98/98 + 4/4；`Scripts/regression.sh` 全量 51/51 通过；`SD_SMOKE_ABOUT` 实际访问 GitHub Releases 返回「已是最新版本（0.36.0）」；发布包 `Slidrama-0.36.0-arm64.dmg`
+- 发布包：`Slidrama-0.36.0-arm64.dmg`（SHA-256 `6fd2fc063418fccab63d526f5ecf524593d1b2b95d60387dec689821d577e040`）；发布说明：`docs/RELEASE_v0.36.0.md`
+
+以下为本次发布包含的逐项改动记录：
+
 ## 2026-12-20
 
 ### 未发布 · 设置新增「关于」页与检查更新

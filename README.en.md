@@ -2,7 +2,7 @@
 
 A **local-first macOS presentation app** with a built-in Markdown editor, live Reveal.js preview, an integrated presenter console, a directly operable audience window — and **PDF decks presented with the same experience**. Pure Swift, zero Node, zero browser dependency, all assets bundled offline from first launch.
 
-> Current version: **v0.35.1** · macOS 14+ · Apple Silicon (arm64); main keeps receiving new features (see below).
+> Current version: **v0.36.0** · macOS 14+ · Apple Silicon (arm64); main keeps receiving new features (see below).
 >
 > English brand: **Slidrama** (formerly Muyan). Internal modules and bundle ID are now Slidrama; old decks using `muyan:` syntax, `.muyan` packages/sidecars and legacy settings are migrated and remain compatible automatically.
 
@@ -11,6 +11,13 @@ A **local-first macOS presentation app** with a built-in Markdown editor, live R
 > **Built with Hermes Agent + DeepSeek Flash.** This project is developed with the AI coding tools **Hermes** and **deepseek-flash**. Contributions are very welcome — feel free to open issues or pull requests to add features and improve the app!
 
 ## Features
+
+### What's new in v0.36.0: Slidrama brand unification + Settings About / update checks + phone remote upgrade
+
+- **Full rename to Slidrama**: app `/Applications/Slidrama.app`, bundle ID `dev.slidrama.app`, Swift modules `Slidrama` / `SlidramaCore`; canonical `slidrama:` + ` ```slidrama ` syntax, `.slidrama` packages, `.slidrama-notes/ink/ocr.json` sidecars, `slidrama.*` preferences, `Slidrama/` support folder, `window.Slidrama` JS. Legacy `muyan:` syntax and `.muyan` packages/sidecars still open and edit; `LegacyCompat` migrates old preferences and `Application Support/Muyan/` on first launch.
+- **Settings → About + Check for Updates**: icon/version/description, GitHub link, Check for Updates (GitHub Releases `/releases/latest` 302 primary + REST API fallback, semantic version comparison, "Download release" button when newer), auto-check-at-launch toggle, MIT/third-party license notices; the app menu "Check for Updates…" opens the About tab and checks immediately.
+- **Phone remote upgrade**: fixed blank black page on pairing; gesture navigation with large touch zones, next-slide preview, outline/title/page jump, step vs whole-slide navigation, lock and end-talk confirmation, Wake Lock + SSE reconnect, PWA/light-dark/safe-area support, presenter/prompter/audience roles enforced server-side (read-only 403), phone ink to white canvas; compact first screen with low-frequency controls folded under "More controls".
+- **Other**: paired device list shows role and supports per-device removal; fixed repository links; updated legacy-only probes.
 
 ### What's new in v0.35.1: toolbar fit, grouped actions, completion polish
 
@@ -146,11 +153,11 @@ A **local-first macOS presentation app** with a built-in Markdown editor, live R
 | Distribution | SwiftPM release binary + hand-built `.app` bundle + ad-hoc code signature + DMG (hdiutil UDZO) |
 | AI development tools | **Hermes Agent + DeepSeek Flash (deepseek-flash)** |
 
-The app makes **no external network requests at runtime** (except background iframes explicitly added by the deck author). The phone remote is off by default and only listens on the local network port when you enable it.
+The app makes **no external network requests at runtime** (except background iframes explicitly added by the deck author, and the GitHub update check you trigger or enable at launch in Settings → About). The phone remote is off by default and only listens on the local network port when you enable it.
 
 ## Install (DMG)
 
-1. Download `Slidrama-0.35.1-arm64.dmg` from [Releases](https://github.com/zlizpro/muyan/releases)
+1. Download `Slidrama-0.36.0-arm64.dmg` from [Releases](https://github.com/zlizpro/muyan/releases)
 2. Open the DMG and drag **Slidrama.app** into **Applications**
 3. If Gatekeeper blocks the first launch (the app is ad-hoc signed and not notarized), right-click **Slidrama.app → Open** in Applications, or run:
 
@@ -166,7 +173,7 @@ Requirements: macOS 14+, Apple Silicon, Xcode Command Line Tools (Swift 6).
 swift run                        # development run
 swift test                       # unit tests (18)
 bash Scripts/build_app.sh        # release build + .app + ad-hoc sign + install to /Applications
-bash Scripts/make_dmg.sh         # same + build & verify build/Slidrama-0.35.1-arm64.dmg
+bash Scripts/make_dmg.sh         # same + build & verify build/Slidrama-0.36.0-arm64.dmg
 bash Scripts/regression.sh       # one-shot regression: 22 unit tests + 10 core GUI probes + live remote check
 ```
 

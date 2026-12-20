@@ -5926,7 +5926,9 @@ extension AppDelegate {
             let c2 = MarkdownEditing.contextualSlash(in: t2, caretOffset: p2, themeIDs: themes, transitionIDs: trans)
             let t3 = "<!-- /"
             let c3 = MarkdownEditing.contextualSlash(in: t3, caretOffset: 6, themeIDs: themes, transitionIDs: trans)
-            let ok = c1?.candidates == ["gaia"] && c2?.candidates == ["fade"] && (c3?.candidates.contains("_class: lead -->") == true)
+            // Legacy `<!-- key: value -->` slide directives are read-only now, so
+            // the contextual slash must not offer `_class: lead -->` insertion.
+            let ok = c1?.candidates == ["gaia"] && c2?.candidates == ["fade"] && (c3 == nil || c3?.candidates.isEmpty == true)
             print("MARP21_INFO: c1=\(c1?.candidates ?? []) c2=\(c2?.candidates ?? []) c3=\(c3?.candidates ?? [])")
             print("MARP21_OK: \(ok)")
             exit(0)
@@ -5935,7 +5937,7 @@ extension AppDelegate {
         if ProcessInfo.processInfo.environment["SD_SMOKE_MARP20"] == "1" {
             setvbuf(stdout, nil, _IONBF, 0)
             let labels = ["_autoScaling: ", "autoScaling: ", "true", "false", "_backgroundColor: "].map { MarkdownEditing.friendlyCompletionTitle($0) }
-            let marpTitles = RevealCatalog.entries.filter { $0.category.contains("Marp") }.map { $0.title }
+            let marpTitles = RevealCatalog.entries.filter { $0.legacy }.map { $0.title }
             let clean = marpTitles.allSatisfy { !$0.contains("![bg]") && !$0.contains("_class") && !$0.contains("autoScaling") && !$0.contains("style scoped") }
             let ok = labels[0].contains("仅本页自动缩放") && labels[1].contains("自动缩放")
                 && labels[2].contains("开启") && labels[3].contains("关闭") && clean && !marpTitles.isEmpty
@@ -6765,8 +6767,9 @@ extension AppDelegate {
                     sw.debugSelectAboutTab()
                     let ui = sw.debugAboutInfo()
                     print("ABOUT_UI: \(ui)")
+                    let curVer = UpdateChecker.currentVersion()
                     let uiOK = ui.contains("tabs=7") && ui.contains("selected=about")
-                        && ui.contains("version=版本 0.35.1") && ui.contains("checkTitle=检查更新")
+                        && ui.contains("version=版本 \(curVer)") && ui.contains("checkTitle=检查更新")
                         && ui.contains("autoCheck=")
                     sw.debugClickAboutCheck()
                     Task { @MainActor in

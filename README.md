@@ -4,13 +4,20 @@
 
 **本地优先的 macOS 演示 App**：内置 Markdown 编辑器 + Reveal.js 实时预览 + 集成演讲者界面 + 观众窗，同时支持把 **PDF 直接作为演示文稿** 播放。纯 Swift 实现，零 Node、零浏览器依赖，资源全部内嵌，首次启动即可完全离线使用。
 
-> 当前版本：**v0.35.1**（macOS 14+ · Apple Silicon arm64）；main 分支持续增加功能，最新能力见下方功能说明。
+> 当前版本：**v0.36.0**（macOS 14+ · Apple Silicon arm64）；main 分支持续增加功能，最新能力见下方功能说明。
 >
 > 英文品牌名：**Slidrama**（原名 Muyan）。内部模块、Bundle ID 已统一为 Slidrama；旧文档中的 `muyan:` 语法、`.muyan` 数据包/旁车与旧设置会自动兼容并迁移。
 
 > **本项目使用 Hermes + deepseek-flash 编程工具开发（Hermes Agent + DeepSeek Flash）。** 欢迎感兴趣的朋友一起来增加新的功能、完善程序——欢迎提交 Issue 和 Pull Request！
 
 ## 功能亮点
+
+### v0.36.0 更新：Slidrama 品牌统一 + 设置关于页 / 检查更新 + 手机遥控升级
+
+- **全面更名为 Slidrama（中文幕演）**：App 为 `/Applications/Slidrama.app`，Bundle ID `dev.slidrama.app`，Swift 模块 `Slidrama` / `SlidramaCore`；新语法 `slidrama:` + ` ```slidrama `，数据包 `.slidrama`、旁车 `.slidrama-notes/ink/ocr.json`、偏好 `slidrama.*`、支持目录 `Slidrama/`、JS `window.Slidrama`。旧 `muyan:` 语法、`.muyan` 数据包/旁车仍可打开编辑；旧偏好与 `Application Support/Muyan/` 首次启动自动迁移（`LegacyCompat`）。
+- **设置 → 关于页 + 检查更新**：图标/版本/简介、GitHub 链接、检查更新（GitHub Releases `/releases/latest` 302 主路径 + REST API 兜底、语义版本比较、发现新版本时显示「前往下载」）、启动时自动检查开关、MIT/第三方许可；应用菜单「检查更新…」直达关于页并立即检查。
+- **手机遥控升级**：修复扫码黑屏空白；手势翻页与大点击区、下一页预览、大纲下拉/页码跳转、分步与整页两套导航、锁定与结束二次确认、Wake Lock 与 SSE 断线重连、PWA/浅深色/安全区、遥控器/提词器/观众只读角色（服务端权限校验）、手机手写投白画布；精简首屏，低频控制收进「⚙ 更多控制」。
+- **其他**：配对设备列表显示角色并可单独移除；修复重命名后 GitHub 链接；兼容语法只读探针更新。
 
 ### v0.35.1 更新：工具栏收纳与斜杠补全完善
 
@@ -149,11 +156,11 @@
 | 分发 | SwiftPM release binary + 手工 .app bundle + ad-hoc 签名 + DMG（hdiutil） |
 | AI 编程工具 | **Hermes Agent + deepseek-flash (DeepSeek Flash)** |
 
-运行期**不访问外部网络**（背景 iframe 由用户在文档中显式指定除外）；手机遥控默认关闭，仅在你主动开启后监听本机局域网端口。
+运行期**不访问外部网络**（背景 iframe 由用户在文档中显式指定、以及你在「关于」页或启动时开启的 GitHub 更新检查除外）；手机遥控默认关闭，仅在你主动开启后监听本机局域网端口。
 
 ## 安装（DMG）
 
-1. 从 [Releases](https://github.com/zlizpro/muyan/releases) 下载最新 `Slidrama-0.35.1-arm64.dmg`
+1. 从 [Releases](https://github.com/zlizpro/muyan/releases) 下载最新 `Slidrama-0.36.0-arm64.dmg`
 2. 打开 DMG，把 **Slidrama.app** 拖入 **Applications**
 3. 首次启动若被 Gatekeeper 拦截（本应用为 ad-hoc 签名、未做 Apple 公证），在「应用程序」里**右键 → 打开**，或执行：
 
@@ -171,7 +178,7 @@ xattr -dr com.apple.quarantine /Applications/Slidrama.app
 swift run                        # 开发运行
 swift test                       # 单元测试（18 项）
 bash Scripts/build_app.sh        # release 编译 + 打包 + ad-hoc 签名 + 安装到 /Applications
-bash Scripts/make_dmg.sh         # 上一步 + 生成并校验 build/Slidrama-0.35.1-arm64.dmg
+bash Scripts/make_dmg.sh         # 上一步 + 生成并校验 build/Slidrama-0.36.0-arm64.dmg
 bash Scripts/regression.sh       # 一键回归：22 项单测 + 10 个核心 GUI 探针 + 实时手机遥控检查（13 项）
 ```
 
