@@ -330,7 +330,6 @@ final class RemoteControlServer: @unchecked Sendable {
     .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
     .stage{position:relative;padding:14px 14px 11px;margin-bottom:10px;touch-action:none;overflow:hidden}
     .stageTop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;margin-bottom:8px}
-    #vBadge{color:var(--accent);font-size:11px}
     .curTitle{font-size:19px;line-height:1.32;font-weight:700;min-height:28px;word-break:break-word;margin-bottom:8px}
     .nextRow{display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--line);padding-top:8px}
     .nextLabel{font-size:11px;color:var(--muted);flex:none}
@@ -346,21 +345,25 @@ final class RemoteControlServer: @unchecked Sendable {
     .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:10px}
     .row3 button{font-size:13px;min-height:46px;padding:8px 4px}
     .grid button{min-height:56px;font-size:15px;padding:12px 8px}
-    #pad{touch-action:none;height:108px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;margin-bottom:10px;user-select:none;-webkit-user-select:none}
+    #pad{touch-action:none;height:82px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;margin-bottom:10px;user-select:none;-webkit-user-select:none}
     #pad.active{background:rgba(10,132,255,.22);border-color:var(--accent);color:var(--text)}
     .notesHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 6px;font-size:13px;font-weight:600}
     .notesHead .tools{display:flex;gap:5px}
-    #notesWrap{max-height:30vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;-webkit-overflow-scrolling:touch}
+    #notesWrap{max-height:25vh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;-webkit-overflow-scrolling:touch}
     #notes{font-size:15px;line-height:1.5;white-space:pre-wrap;color:var(--note);min-height:24px}
     body.role-prompter #notesWrap{max-height:62vh;min-height:220px}
     body.role-prompter #notes{font-size:21px;line-height:1.55}
     body.role-audience .only-presenter,body.role-audience .only-navigation{display:none!important}
     body.role-prompter .only-presenter{display:none!important}
     body.clicker .only-presenter,body.clicker .jumpbar,body.clicker .roles,body.clicker #notesWrap,body.clicker .notesHead{display:none!important}
-    body.clicker #navGroup{grid-template-columns:1fr 1fr;gap:16px}
-    body.clicker #navGroup button.primary{font-size:23px;min-height:140px;border-radius:18px}
-    body.clicker #navGroup button:not(.primary):not(#toggleClicker){display:none!important}
-    body.clicker #navGroup #toggleClicker{display:block!important;grid-column:1/-1}
+    body.clicker #navGroup{gap:16px}
+    body.clicker #navGroup button.primary{font-size:23px;min-height:150px;border-radius:18px}
+    body.clicker #compactNav{grid-template-columns:1fr;gap:12px}
+    body.clicker #compactNav button:not(#toggleClicker){display:none!important}
+    body.clicker #compactNav #toggleClicker{display:block!important}
+    body.role-prompter .presenter-ctl{display:none!important}
+    #morePanel{display:none;margin-bottom:10px}
+    .moreToggle{width:100%;min-height:42px;font-size:13px;margin-bottom:8px;border-radius:11px}
     body.locked #lockable{pointer-events:none;opacity:.55;filter:grayscale(.35)}
     body.locked #stageHint{visibility:hidden}
     #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,20,22,.92);color:#fff;padding:9px 14px;border-radius:999px;font-size:13px;z-index:50;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
@@ -395,11 +398,11 @@ final class RemoteControlServer: @unchecked Sendable {
         <div class="cols">
           <div class="colMain">
             <div id="stage" class="card stage">
-              <div class="stageTop"><span id="pageBadge">第 - / - 页</span><span id="vBadge"></span></div>
+              <div class="stageTop"><span id="pageBadge">第 - / - 页</span></div>
               <div id="curTitle" class="curTitle">等待演示开始…</div>
               <div class="nextRow"><span class="nextLabel">下一页</span><span id="nextTitle" class="nextTitle">—</span></div>
               <div class="progress"><div id="progressBar"></div></div>
-              <div id="stageHint" class="hint">轻点左 / 右翻页 · 左右滑动切页</div>
+              <div id="stageHint" class="hint">轻点左右翻页 · 左右滑动切页</div>
             </div>
             <div class="jumpbar">
               <button class="mini" onclick="jumpBy(-1)" aria-label="上一页">‹</button>
@@ -411,14 +414,19 @@ final class RemoteControlServer: @unchecked Sendable {
             <div id="navGroup" class="grid only-navigation">
               <button class="primary" onclick="act('stepprev')">◀ 上一步</button>
               <button class="primary" onclick="act('stepnext')">下一步 ▶</button>
+            </div>
+            <div id="compactNav" class="row3 only-navigation">
               <button onclick="act('slideprev')">⇤ 上一页</button>
               <button onclick="act('slidenext')">下一页 ⇥</button>
-              <button onclick="act('up')">▲ 上一子页</button>
-              <button onclick="act('down')">▼ 下一子页</button>
-              <button class="wide" onclick="act('back')">↩ 返回刚才页</button>
-              <button class="wide" id="toggleClicker" onclick="toggleClicker()">🎛 Clicker 模式</button>
+              <button id="toggleClicker" class="presenter-ctl" onclick="toggleClicker()">🎛 Clicker</button>
             </div>
-            <div class="only-presenter">
+            <div class="row3 only-presenter">
+              <button onclick="act('black')">黑屏 / 恢复</button>
+              <button onclick="act('white')">白屏 / 恢复</button>
+              <button onclick="act('freeze')">❄ 冻结 / 恢复</button>
+            </div>
+            <button id="moreBtn" class="moreToggle only-presenter" onclick="toggleMore()">⚙ 更多控制 ▾</button>
+            <div id="morePanel" class="only-presenter">
               <div class="row3">
                 <button onclick="act('zoomin')">🔍 放大</button>
                 <button onclick="act('zoomout')">🔎 缩小</button>
@@ -431,9 +439,7 @@ final class RemoteControlServer: @unchecked Sendable {
               </div>
               <div class="grid">
                 <button onclick="act('whitecanvas')">白画布</button>
-                <button onclick="act('black')">黑屏 / 恢复</button>
-                <button onclick="act('white')">白屏 / 恢复</button>
-                <button onclick="act('freeze')">❄ 冻结 / 恢复</button>
+                <button onclick="act('back')">↩ 返回刚才页</button>
               </div>
               <div id="pad">☝ 按住拖动：远程激光指针 · 轻点停留 1.4 秒</div>
               <button id="endBtn" class="wide danger" style="width:100%;margin-bottom:10px" onclick="confirmEnd()">结束演讲</button>
@@ -500,9 +506,15 @@ final class RemoteControlServer: @unchecked Sendable {
       applyRole(); connect(); acquireWake();
       fetch('/api/switchrole?role='+encodeURIComponent(role)).then(handleAuth).then(function(){ poll(); }).catch(function(){});
     }
+    var moreOpen=false;
+    function toggleMore(){
+      moreOpen=!moreOpen;
+      el('morePanel').style.display=moreOpen?'block':'none';
+      el('moreBtn').textContent=moreOpen ? '⚙ 收起控制 ▴' : '⚙ 更多控制 ▾';
+    }
     function toggleClicker(){
       var on=document.body.classList.toggle('clicker');
-      el('toggleClicker').textContent=on ? '↩ 退出 Clicker' : '🎛 Clicker 模式';
+      el('toggleClicker').textContent=on ? '↩ 退出' : '🎛 Clicker';
     }
     function toggleLock(){
       locked=!locked; document.body.classList.toggle('locked', locked);
@@ -563,7 +575,6 @@ final class RemoteControlServer: @unchecked Sendable {
     function renderStage(s){
       var total=Math.max(1,s.total||1); var cur=Math.max(1,Math.min(s.slide||1,total));
       el('pageBadge').textContent='第 '+cur+' / '+total+' 页';
-      el('vBadge').textContent=s.vertical ? '↕ 子页' : '';
       el('curTitle').textContent=s.presenting ? (s.currentTitle||('第 '+cur+' 页')) : (s.hasDocument===false ? '请先在 Mac 打开文档' : '等待演讲开始…');
       el('nextTitle').textContent=s.presenting ? (s.nextTitle||'（已经是最后一页）') : '—';
       el('progressBar').style.width=(cur/total*100)+'%';
