@@ -4,7 +4,7 @@
 
 **本地优先的 macOS 演示 App**：内置 Markdown 编辑器 + Reveal.js 实时预览 + 集成演讲者界面 + 观众窗，同时支持把 **PDF 直接作为演示文稿** 播放。纯 Swift 实现，零 Node、零浏览器依赖，资源全部内嵌，首次启动即可完全离线使用。
 
-> 当前版本：**v0.36.0**（macOS 14+ · Apple Silicon arm64）；main 分支持续增加功能，最新能力见下方功能说明。
+> 当前版本：**v0.36.1**（macOS 14+ · Apple Silicon arm64）；main 分支持续增加功能，最新能力见下方功能说明。
 >
 > 英文品牌名：**Slidrama**（原名 Muyan）。内部模块、Bundle ID 已统一为 Slidrama；旧文档中的 `muyan:` 语法、`.muyan` 数据包/旁车与旧设置会自动兼容并迁移。
 
@@ -13,6 +13,8 @@
 ## 功能亮点
 
 > 完整更新记录见 [CHANGELOG](docs/CHANGELOG.md)。
+>
+> 最新修复（v0.36.1）：修复窗口宽度被顶栏标签约束卡在约 1199pt，无法自由拉宽拉窄的问题。
 
 - **Markdown 边写边演示**：内置编辑器（语法高亮、大纲、实时预览、自动保存、外部修改冲突提示、斜杠命令、表格/代码/图片快捷操作）配内嵌 WKWebView + Reveal.js 4.3.1；直接打开 `.md` 即可演示，无需浏览器。
 - **一套简洁语法 + 完整 Reveal 能力**：`slidrama:` frontmatter 与页首 ` ```slidrama ` YAML 块，支持语义布局、渐变/背景、全局层、图标、代码分组等；兼容 Reveal / Marp / Slidev 只读写法与旧 `muyan:` 语法。包含 11 套主题、6 种转场、19 种 fragment 动效、Auto-Animate、垂直子页、逐行代码高亮、KaTeX、Mermaid、highlight.js、自动播放、总览与搜索，全部本地离线。
@@ -43,7 +45,7 @@
 
 ## 安装（DMG）
 
-1. 从 [Releases](https://github.com/zlizpro/slidrama/releases) 下载最新 `Slidrama-0.36.0-arm64.dmg`
+1. 从 [Releases](https://github.com/zlizpro/slidrama/releases) 下载最新 `Slidrama-0.36.1-arm64.dmg`
 2. 打开 DMG，把 **Slidrama.app** 拖入 **Applications**
 3. 首次启动若被 Gatekeeper 拦截（本应用为 ad-hoc 签名、未做 Apple 公证），在「应用程序」里**右键 → 打开**，或执行：
 
@@ -61,7 +63,7 @@ xattr -dr com.apple.quarantine /Applications/Slidrama.app
 swift run                        # 开发运行
 swift test                       # 单元测试（18 项）
 bash Scripts/build_app.sh        # release 编译 + 打包 + ad-hoc 签名 + 安装到 /Applications
-bash Scripts/make_dmg.sh         # 上一步 + 生成并校验 build/Slidrama-0.36.0-arm64.dmg
+bash Scripts/make_dmg.sh         # 上一步 + 生成并校验 build/Slidrama-0.36.1-arm64.dmg
 bash Scripts/regression.sh       # 一键回归：22 项单测 + 10 个核心 GUI 探针 + 实时手机遥控检查（13 项）
 ```
 
