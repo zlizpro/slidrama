@@ -12,131 +12,16 @@ A **local-first macOS presentation app** with a built-in Markdown editor, live R
 
 ## Features
 
-### What's new in v0.36.0: Slidrama brand unification + Settings About / update checks + phone remote upgrade
+> See [CHANGELOG](docs/CHANGELOG.md) for the complete release history.
 
-- **Full rename to Slidrama**: app `/Applications/Slidrama.app`, bundle ID `dev.slidrama.app`, Swift modules `Slidrama` / `SlidramaCore`; canonical `slidrama:` + ` ```slidrama ` syntax, `.slidrama` packages, `.slidrama-notes/ink/ocr.json` sidecars, `slidrama.*` preferences, `Slidrama/` support folder, `window.Slidrama` JS. Legacy `muyan:` syntax and `.muyan` packages/sidecars still open and edit; `LegacyCompat` migrates old preferences and `Application Support/Muyan/` on first launch.
-- **Settings → About + Check for Updates**: icon/version/description, GitHub link, Check for Updates (GitHub Releases `/releases/latest` 302 primary + REST API fallback, semantic version comparison, "Download release" button when newer), auto-check-at-launch toggle, MIT/third-party license notices; the app menu "Check for Updates…" opens the About tab and checks immediately.
-- **Phone remote upgrade**: fixed blank black page on pairing; gesture navigation with large touch zones, next-slide preview, outline/title/page jump, step vs whole-slide navigation, lock and end-talk confirmation, Wake Lock + SSE reconnect, PWA/light-dark/safe-area support, presenter/prompter/audience roles enforced server-side (read-only 403), phone ink to white canvas; compact first screen with low-frequency controls folded under "More controls".
-- **Other**: paired device list shows role and supports per-device removal; fixed repository links; updated legacy-only probes.
-
-### What's new in v0.35.1: toolbar fit, grouped actions, completion polish
-
-- Narrow/split toolbar: Command Palette and Deck Settings collapse to icon-only buttons and stay visible from 360pt; tighter compact spacing
-- "⋯" is now a grouped popover: Slide actions / Slide properties / Deck & tools; property rows show current values, Delete is red and last, disabled rows greyed out
-- Slash completion localization: autoAnimate / arrowMode / codeTheme, code themes, easing, durations, background size/position/repeat all switch between Chinese and English; English directive descriptions no longer fall back to Chinese
-- Fix stray slash completion popup lingering on the desktop after the editor window closes, resigns key, or is minimized
-
-### What's new in v0.35.0: Native Syntax v1 + zero-threshold editing + compatibility cleanup
-- **One syntax, two places**: deck-level `slidrama:` frontmatter + per-slide leading ` ```slidrama ` YAML block; Reveal stays the only runtime backend, legacy Reveal/Marp/Slidev syntax stays as read-only compatibility (UI recommends slidrama)
-- **Unified model**: `DeckDirectives` / `SlideDirectives` / `DirectiveDiagnostic` / `DirectiveRegistry`; strict validation (unknown keys / invalid enums / wrong types → error, background conflicts → warning)
-- **Markdown-first live authoring**: optional directive blocks, blank-line preservation for source mapping, last-valid directive fallback while YAML is mid-edit, no focus/IME interruption; syntax highlight + key/value/nested completions
-- **Unified entry points**: slash menu, Insert menu, context menu and cheat sheet all insert/update Slidrama directives, background presets and deck config; new built-in "Native Syntax" template
-- **Fixes**: local `paginate: true`, gradient page layer positioning, Marp left+right split backgrounds, scoped CSS `@media/@keyframes`, redundant background attrs, real Auto-Animate morph probe
-- **Docs**: `docs/SLIDRAMA_SYNTAX.md`, `docs/DIRECTIVES_UNIFICATION_PLAN.md`, `docs/COMPATIBILITY_MATRIX.md`, `docs/MIGRATION_TO_SLIDRAMA.md`, `docs/AGENTS.md`
-
-### What's new in v0.34.3
-- Fixed presenter top-bar color mismatch on the left: added a full-width 64pt backdrop so traffic lights / sidebar button / page pill share the same background as the rest of the presenter bar (refreshes with light/dark)
-- Restored the custom sidebar UI (native sidebar plan B reverted)
-
-### What's new in v0.34.2
-- macOS-style sidebar toggle (sidebar.left) in both editor header and presenter top bar: freely collapse/expand the sidebar during editing and presentations, with separate persisted state for editor and presenter modes; presenter top-bar button is icon-only 44×44 to match the editor
-
-### What's new in v0.34.1
-- HUD right-side visual refresh: equal-width 40pt Ink/Laser segmented row, notes section grouped into a rounded card (header + editor), Layout changed to a fixed-width "Layout ▾" menu (Standard / Notes / Next + Expand/Collapse); bottom action bar now sits directly below the next-slide preview with no large gap
-
-### What's new in v0.34.0
-- **Unified directives**: block YAML / Marp directives / Reveal `.slide` meta normalize into one `SlideDirectives` model rendered to Reveal attributes (see `docs/COMPATIBILITY_MATRIX.md`); legacy syntax grouped under Compatibility (Read-only) in the cheat sheet
-- **Unified centers**: Export Center (format/range/options adapt to Markdown/PDF), Unified Search (document / presentation / folder), Share Center (remote / LAN / HTML / package), Theme Center (selected-theme swatch preview)
-- **Presenter experience**: HUD notes on a dedicated NSTextView (draft commit, save/exit commit, Esc returns to preview); `[click]` / `[click:n]` note markers synced with phone remote highlight; 3 HUD layout presets; same-step `data-fragment-index` entries and step-group counting/preview
-- **Semantic syntax & content**: 12 `layout:` presets; code fence attributes `maxHeight/lineNumbers/src/group/title` with tabbed code groups; 22 offline icons `:icon-name:`; global layers `globalTop/globalBottom` with `{{page}}/{{total}}`; block YAML frontmatter; Auto-Animate id/restart, 6 background transitions, 19 fragment effects
-- **Phone remote**: configure/pair before the talk starts with a waiting state and Start button; Clicker mode
-- **Data & export**: `.slidrama` packages for both Markdown and PDF; PDF slide-range export and current-slide PNG; preflight image-alt and missing-notes hints; SettingsStore centralizes typewriter/crossfade with Settings UI
-- **Settings → About**: app icon and version info, GitHub link, Check for Updates (GitHub Releases with semantic version comparison and a release-page button), plus an auto-check-at-launch toggle
-- **Stage state**: unified `StageState` (normal/black/white/frozen/break), white canvas auto-collapses on special states
-
-### Historical updates (v0.11.x)
-- **Presenter split choice (v0.11.4)**: Settings → General → Presenter split, or `Presentation → Presenter Split ▸` — choose Side by side or Preview on top / editor below; the vertical layout keeps the slide outline as a full-height left column and the HUD full height on the right, with a draggable persisted divider
-- **Auto-freeze while editing (v0.11.5)**: editing source during a talk freezes the audience on the current page; autosave releases the automatic freeze (manual freezes stay); decks are stashed, never pushed live while frozen
-- **Editor autocomplete (v0.33.0)**: `/` slash commands work anywhere and filter live by Chinese/English keywords (`/table`, `/code`, ...) with ↑/↓/Enter/Tab/Esc/mouse; automatic frontmatter key/value completion; code-fence language hints; local image/md path completion
-- **Menu cleanup (v0.11.3)**: View trimmed to 9 items; new Presentation menu with state-aware Controls / Drawing & Pointer / Audience & Remote / PDF submenus; File owns Export / Import groups
-- **Audience desktops (v0.11.2)**: moving the audience to a non-current desktop fills it borderless and keeps Space/fullscreen across hide/show; returning to the current desktop restores the 16:9 window
-
-### PDF presentation
-- **Open PDF directly**: header Open button / File menu / command line / drag-in; uses the same integrated presenter console and audience window; **source PDF is read-only** and never rewritten
-- **Docked left sidebar**: PDF bookmark outline (indented; falls back to page list when no bookmarks), 360px page thumbnails, titles/page numbers, note dot, auto-highlighted current page and click-to-jump
-- **Navigation**: click sidebar or preview to move; ⌃G Go Back toggles current / previously visited page; HUD page-number `▾` menu lists PDF bookmarks + all pages (with "Page Thumbnails…" and "Search PDF…"); View menu opens the **floating thumbnail navigator** (thumbnails + full-text search + next-match cycle)
-- **Phone remote extras**: laser pointer touch pad, PDF zoom +/-/1:1, set countdown minutes, freeze toggle.
-- **Freeze audience (F)** keeps the audience on the current page while you keep navigating; HUD button and View menu included. **Break countdown** (5/10/15/30/custom) shows a large black countdown on the audience screen; Space/Return/Esc ends it. Display stays awake while presenting; plain shortcuts are disabled while typing in notes/search fields.
-- **PDF full-text search**: uses the PDFKit text layer; scanned pages are OCRed on-device via Vision (zh/en, background, cached in `<pdf>.slidrama-ocr.json`); case-insensitive, snippets, click result or press Return to jump
-- **Per-page notes**: editable HUD notes in PDF mode, auto-saved to `<pdf>.slidrama-notes.json`; restored on reopen and after PDF auto-reload
-- **PDF auto-reload**: FSEvents watches the file; when the PDF is rebuilt/overwritten, pages are rebuilt while keeping the current page and notes
-- **On-demand rendering & cache**: pages are rendered to PNG on demand via the `slidrama-pdf://` custom scheme handler with a global NSCache (128MB / 80 images evicting old pages); adaptive resolution for long PDFs (≤60 pages 1600px / 61–150 pages 1200px / >150 pages 1000px); navigator thumbnails and text extraction are lazy
-- **Reuses all presentation tools**: audience sync, HUD timer and next-slide thumbnail, blackout B / white screen W, laser L, ink P, white canvas ⌃⇧K, crossfade, phone remote
-- **Timer modes**: wall clock + stopwatch/countdown toggle with graded colors (orange ≤5 min, purple ≤1 min, red overtime); **PDF HD zoom** swaps to a 2× page bitmap above 125%; **End of presentation** placeholder on the last slide.
-- **Zoom & pan**: ⌘+ / ⌘- / ⌥⌘0 or the preview's `− 100% + 1:1` controls; ⌥/⌘+wheel, trackpad pinch (100–400%), drag to pan when zoomed; ink/links/highlights follow the zoom, audience mirrors it, page changes reset to 100%
-- **HUD redesign (v0.10.0, Plan A)**: page stepper + timer card (pause/reset/⋯ menu for mode & target), segmented tools strip (Overview/Ink/Laser), 4-tile audience controls (Freeze/Black/White/Break), contextual ink bar only when ink is active; notes area flexes to fit.\n- **Navigator**: floating thumbnail panel has List/Grid toggle; one field accepts page numbers (Return jumps) or full-text search (OCR/highlights). Grid shows thumbnails, frame steps, note dots and current-page border.\n- **Beamer frames**: consecutive overlay pages are grouped by text containment (≥85%); ⇧→/⇧← (or View menu) jumps by frame and build steps share one note.\n- **PDF Split Notes**: Presentation → PDF → PDF Split Notes selects notes on right/left/top/bottom half; slides are cropped to the slide half at 2x resolution and notes-half text appears in the HUD; links/highlights remap automatically.\n- **Data packages**: File → Export / Import or Settings → Data exports/imports a `.slidrama` package (notes + ink + OCR + settings, PDF not included); Stored Document Data lists sidecars in the current folder and cleans up orphans.\n- **Editable ink annotations**: "Export PDF with Editable Ink Annotations…" writes one real PDF `Ink` annotation per stroke (white canvas strokes go on appended white pages); core timer and remote pairing rules now live in the `SlidramaCore` SwiftPM target with dedicated tests; CI runs `swift test` + release build on macOS.
-- **Export**: ink saved per page to `<pdf>.slidrama-ink.json` (PDF untouched); "File → Export → Export Annotated PDF…" keeps the original vector PDF pages and flattens slide ink on top; "Export Annotated PDF (with White Canvas)…" appends pure-white pages with `sNw` strokes after pages that have white-canvas ink; "Export Current Slide (with ink) as PNG…" works too
-
-### Writing & live preview
-- Built-in Markdown editor: line numbers, syntax highlight, cursor-synced preview, autosave, external-change conflict banner
-- **Preview mode keeps the outline sidebar** (Markdown source pane hidden); clicking outline items jumps the preview
-- Outline sidebar, library search (⌘⇧F), new-deck sheet with live template/theme/transition preview
-- Slash commands `/`, table Tab navigation/formatting, code-fence auto-close, typewriter mode
-- Right-click selected text → **Reveal as Fragment** with 19 effects
-- Header bar: New / Open / file name & path / Edit·Split·Preview / ☾ / ✦ / ▶ Present (PDF mode hides Markdown-only controls and shows a "Thumbnails" button instead)
-
-### Reveal.js 4.3.1 presentation features (all bundled offline)
-- 11 Reveal themes, 6 slide transitions, importable custom CSS themes
-- **Crossfade**: Presentation menu "Crossfade Slides (0.4s)" applies `fade` to Markdown and PDF decks
-- Fragments + 19 effects (fade up/down, slide from left/right, zoom in, grow, strike, highlight red, fade out, etc.)
-- **Auto-Animate** (`data-auto-animate`, valueless boolean attributes supported)
-- **Vertical sub-slides** with `--`, kept in sync with outline/HUD/audience/export
-- Step-by-step code line highlighting via `data-line-numbers="1-2|3|4"`
-- KaTeX math, Mermaid diagrams, highlight.js code highlighting
-- Per-slide meta via `<!-- .slide: ... -->`: transition, background color/image/video/iframe, background transition, auto-advance (`data-autoslide`)
-- Deck-wide auto-advance (`autoSlide`)
-- Reveal Search plugin (⌃⇧F) for Markdown; PDF uses View → PDF Full-Text Search…
-- Overview mode (O), Zoom plugin (Alt+click)
-- PNG per-slide export and PDF export (vertical slides included)
-
-### Integrated presenter console (the only presenter UI)
-- The editor window *is* the presenter console: sidebar/list on the left, center preview, right HUD (PDF mode shows PDF bookmark/page thumbnails on the left)
-- HUD tool row with five equal large buttons: **Overview / Ink / Laser / Black / White** (icon + label + active state)
-- **White screen (W)**: white curtain on the audience window only; presenter preview and HUD stay visible, navigation is frozen, mutually exclusive with blackout
-- Page number, timer (pause / reset / target duration with red overtime), editable speaker notes, next-slide thumbnail, prev/next/end controls, page `▾` jump menu
-- Clicking the preview advances fragments/slides while presenting
-- **Go Back (⌃G)**: toggle between current and previously visited page
-
-### Ink / White Canvas / Laser
-- **Ink annotation (P)**: draw directly on the preview while presenting, mirrored live to the audience window
-  - Brushes: **Pen** (solid round) and **Highlighter** (translucent, 3× width)
-  - 7 colors × 3 widths (thin/medium/thick), per-stroke style memory
-  - Contextual brush bar in the HUD: brush picker, Undo (Z), Redo (⇧Z), White Canvas, Clear Page
-  - Clear All Annotations from the View menu
-  - Annotations are per-slide and **auto-saved** to a sidecar `<deck>.slidrama-ink.json` (source file is never modified); restored automatically next time
-  - View → Annotation Files: export current slide with ink as PNG, export/import annotation JSON, export annotated PDF (PDF decks)
-- **White canvas (⌃⇧K)**: each slide has its own white canvas and ink layer (`sNw`); toggling preserves both slide and white-canvas strokes; mirrored to the audience window; undo/redo/clear operate on the active canvas
-- **Laser pointer (L)**: fading trail, mirrored to the audience window; View → Laser Style has Red Laser / White Dot / Red Ring presets plus a **Custom Appearance editor** (dot/ring/target/square, color, 8–80px size, border width/color, shadow, live preview) and JSON export/import of appearance config
-
-### Audience window
-- Single display: 16:9 floating window in the top-right corner (never covers the editor)
-- Multiple displays: borderless fullscreen on the external screen, hot-plug aware, movable to a chosen display/desktop
-- **Directly operable**: left click / tap = next, right click = previous; arrow keys, Space, PageUp/PageDown, Home/End; all input is forwarded to the main presenter so editor, HUD and audience stay in sync
-
-### Phone remote (LAN)
-- View menu → "Phone Remote… (LAN)": shows a LAN URL, a **6-digit pairing code** and a QR code (first scan auto-pairs; or open `http://<LAN-IP>:8765` and type the code)
-- **Pairing codes expire after 10 minutes**; View → Refresh Phone Remote Pairing Code… issues a new code; 5 wrong attempts in 60s trigger 429; paired tokens can be rotated via `/api/rotate` (old token revoked)
-- After pairing the phone keeps a device token in localStorage and reconnects without re-entering; View → "Paired Remote Devices…" lists and removes devices (removal revokes access immediately)
-- Unpaired requests / wrong codes get 401/403; APIs only accept paired tokens (`?t=`), the old `?k=` no longer authorizes APIs
-- Phone browser page: Previous / Next / Go Back / White Canvas / Timer pause-resume / Black / White / End Presentation; live page number, speaker notes and timer
-- **Live push**: `/api/events` (SSE, ~350ms state pushes); actions `/api/next` `/prev` `/back` `/black` `/white` `/whitecanvas` `/timer` `/end` `/start`
-- Access code `?k=` required; missing/wrong code returns 403; trusted local network only
-- Built with Network.framework NWListener on port 8765, no third-party libraries
-
-### Other
-- Simplified Chinese / English UI (follows system language, can be overridden)
-- Light/dark appearance, configurable editor font size/line height
-- Folder-level FSEvents watching, autosave, conflict banner
+- **Write Markdown, present instantly**: built-in editor (syntax highlighting, outline, live preview, autosave, external-change conflict banner, slash commands, table/code/image helpers) with an embedded WKWebView + Reveal.js 4.3.1; open a `.md` and present without a browser.
+- **One simple syntax + full Reveal capabilities**: deck-level `slidrama:` frontmatter and per-slide ` ```slidrama ` YAML blocks for layouts, gradients/backgrounds, global layers, icons and code groups; read-only compatibility with Reveal / Marp / Slidev and legacy `muyan:`. Includes 11 themes, 6 transitions, 19 fragment effects, Auto-Animate, vertical slides, line-highlighted code, KaTeX, Mermaid, highlight.js, autoplay, overview and search — all bundled offline.
+- **Integrated presenter HUD**: inside the editor window — outline on the left, live preview in the middle, presenter console on the right (notes, next-slide thumbnail, timer/countdown, page jump, overview, black/white/freeze/break, display-sleep prevention); the only presenter UI.
+- **Ink / white canvas / laser**: per-slide ink sidecars (source files are never modified), undo/redo, highlighter, white canvas, laser trail and custom pointer appearance; mirrored live to the audience window.
+- **Audience window + phone remote**: floating 16:9 on one display, borderless fullscreen on an external display, directly operable via click/keyboard and synced back to the master; 6-digit LAN pairing + QR code, mobile PWA with gesture navigation, next-slide preview, outline/page jump, step vs whole-slide navigation, black/white/freeze, timer, phone ink, presenter/prompter/audience read-only roles, Wake Lock and reconnect.
+- **PDF presentations**: open PDFs directly (source read-only) with bookmark/thumbnail navigation, full-text search and Vision OCR, per-page notes, vector annotated-PDF export, white canvas, zoom/pan and auto-reload.
+- **Export & data**: Markdown/PDF export, PNG, annotated PDF, `.slidrama` data packages (notes/ink/OCR/settings), version history and stored-data management.
+- **Settings & appearance**: General / Library / Editor / Theme Center / Presentation / Data / About (version, GitHub, Check for Updates, auto-check at launch); Simplified Chinese / English UI with light/dark appearance.
 
 ## Tech stack
 
