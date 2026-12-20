@@ -27,7 +27,7 @@ slideNumber: c/t
 ## 代码高亮测试
 
 ```swift
-print("hello Muyan")
+print("hello Slidrama")
 ```
 
 ```python

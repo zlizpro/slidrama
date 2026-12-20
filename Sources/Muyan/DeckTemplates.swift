@@ -1744,7 +1744,7 @@ enum DeckTemplates {
         transition: \(transition)
         ---
 
-        # Muyan
+        # Slidrama
 
         Live preview · \(theme) theme
         """

@@ -61,7 +61,7 @@ enum DirectiveRegistry {
     ]
 
     static let deckDefs: [DirectiveDef] = [
-        .init("version", scope: .deck, valueKind: .length, localizedTitle: "语法版本", localizedDetail: "Muyan 语法版本，当前为 1", origin: .muyan),
+        .init("version", scope: .deck, valueKind: .length, localizedTitle: "语法版本", localizedDetail: "幕演原生语法版本，当前为 1", origin: .muyan),
         .init("theme", scope: .deck, valueKind: .string, localizedTitle: "主题", localizedDetail: "演示主题"),
         .init("size", scope: .deck, valueKind: .mixed, localizedTitle: "画幅", localizedDetail: "16:9 / 4:3 / 9:16 / 1280x720 / {width,height}", origin: .muyan),
         .init("width", scope: .deck, valueKind: .length, localizedTitle: "画布宽度", localizedDetail: "逻辑画布宽度（像素），等价于 size"),
@@ -179,7 +179,7 @@ enum DirectiveRegistry {
     /// English labels for directive keys, used by completion titles when the
     /// active UI language is English. Keyed as "<scope>.<id>".
     private static let englishLabels: [String: (String, String)] = [
-        "deck.version": ("Syntax version", "Muyan syntax version (currently 1)"),
+        "deck.version": ("Syntax version", "Slidrama syntax version (currently 1)"),
         "deck.theme": ("Theme", "Deck theme"),
         "deck.size": ("Canvas size", "16:9 / 4:3 / 9:16 / 1280x720 / {width,height}"),
         "deck.width": ("Canvas width", "Logical canvas width (px), alias of size"),

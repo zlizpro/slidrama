@@ -19,11 +19,11 @@ A **local-first macOS presentation app** with a built-in Markdown editor, live R
 - Slash completion localization: autoAnimate / arrowMode / codeTheme, code themes, easing, durations, background size/position/repeat all switch between Chinese and English; English directive descriptions no longer fall back to Chinese
 - Fix stray slash completion popup lingering on the desktop after the editor window closes, resigns key, or is minimized
 
-### What's new in v0.35.0: Muyan Native Syntax v1 + zero-threshold editing + compatibility cleanup
+### What's new in v0.35.0: Native Syntax v1 + zero-threshold editing + compatibility cleanup
 - **One syntax, two places**: deck-level `muyan:` frontmatter + per-slide leading ` ```muyan ` YAML block; Reveal stays the only runtime backend, legacy Reveal/Marp/Slidev syntax stays as read-only compatibility (UI recommends muyan)
 - **Unified model**: `DeckDirectives` / `SlideDirectives` / `DirectiveDiagnostic` / `DirectiveRegistry`; strict validation (unknown keys / invalid enums / wrong types → error, background conflicts → warning)
 - **Markdown-first live authoring**: optional directive blocks, blank-line preservation for source mapping, last-valid directive fallback while YAML is mid-edit, no focus/IME interruption; syntax highlight + key/value/nested completions
-- **Unified entry points**: slash menu, Insert menu, context menu and cheat sheet all insert/update Muyan directives, background presets and deck config; new built-in "Muyan Native Syntax" template
+- **Unified entry points**: slash menu, Insert menu, context menu and cheat sheet all insert/update Slidrama directives, background presets and deck config; new built-in "Native Syntax" template
 - **Fixes**: local `paginate: true`, gradient page layer positioning, Marp left+right split backgrounds, scoped CSS `@media/@keyframes`, redundant background attrs, real Auto-Animate morph probe
 - **Docs**: `docs/MUYAN_SYNTAX.md`, `docs/DIRECTIVES_UNIFICATION_PLAN.md`, `docs/COMPATIBILITY_MATRIX.md`, `docs/MIGRATION_TO_MUYAN.md`, `docs/AGENTS.md`
 
@@ -243,7 +243,7 @@ docs/                        ARCHITECTURE / CHANGELOG / PROGRESS / ROADMAP / PDF
 
 ## Contributing
 
-Contributions of all kinds are welcome — bug reports, feature ideas, documentation fixes, UI polish, tests, and pull requests. This is an open-source project developed with **Hermes + DeepSeek Flash**, and we'd love to see friends who are interested join in to add new features and improve Muyan together.
+Contributions of all kinds are welcome — bug reports, feature ideas, documentation fixes, UI polish, tests, and pull requests. This is an open-source project developed with **Hermes + DeepSeek Flash**, and we'd love to see friends who are interested join in to add new features and improve Slidrama together.
 
 1. Fork the repo and create a feature branch
 2. Run `swift test` before opening a PR

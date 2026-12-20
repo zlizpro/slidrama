@@ -735,7 +735,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
     @objc func showEditingGuideAction() { AppModel.shared.showEditingGuideIfNeeded(force: true) }
     @objc func showPresentationShortcutsAction() {
         let zh = L10n.isZh
-        let title = zh ? "演讲快捷键（幕演）" : "Presentation Shortcuts (Muyan)"
+        let title = zh ? "演讲快捷键（幕演）" : "Presentation Shortcuts (Slidrama)"
         let body = zh ? """
         播放与片段
         → / ↓ / 空格 / PageDown / N / J：下一步（先显示下一条片段，再翻页）

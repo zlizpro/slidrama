@@ -1,6 +1,6 @@
 import Foundation
 
-/// Headless command-line mode: `Muyan export <input.md> [--format html|notes|all] [--out <path>]`
+/// Headless command-line mode: `Slidrama export <input.md> [--format html|notes|all] [--out <path>]`
 /// Runs before NSApplication starts, so it needs no window server session.
 enum MuyanCLI {
     static func handleIfNeeded() -> Int32? {
@@ -16,10 +16,10 @@ enum MuyanCLI {
 
     private static func printUsage() {
         print("""
-        Muyan — 幕演命令行导出
+        Slidrama — 幕演命令行导出
 
         用法:
-          Muyan export <input.md> [--format html|notes|all] [--out <path>]
+          Slidrama export <input.md> [--format html|notes|all] [--out <path>]
 
         选项:
           --format html   导出单文件 HTML（默认）
@@ -28,8 +28,8 @@ enum MuyanCLI {
           --out <path>    输出文件或目录（默认写在输入文件同目录）
 
         示例:
-          Muyan export demo.md --format all --out ./out
-          Muyan export demo.md --format html --out demo.html
+          Slidrama export demo.md --format all --out ./out
+          Slidrama export demo.md --format html --out demo.html
         """)
     }
 

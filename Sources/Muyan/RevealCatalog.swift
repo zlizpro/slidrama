@@ -339,7 +339,7 @@ enum RevealCatalog {
         RevealEntry(id: "code-block", category: L10n.t("公式·图表·代码", "Math, Diagrams, Code"),
                     title: L10n.t("代码块（高亮）", "Highlighted code block"),
                     detail: L10n.t("标注语言后本地 highlight.js 自动高亮", "Highlighted locally by highlight.js"),
-                    snippet: "\n```swift\n⟪cursor⟫print(\"Hello Muyan\")\n```\n"),
+                    snippet: "\n```swift\n⟪cursor⟫print(\"Hello Slidrama\")\n```\n"),
         RevealEntry(id: "config", category: L10n.t("全局配置", "Deck Settings"),
                     title: L10n.t("frontmatter 配置", "Frontmatter settings"),
                     detail: L10n.t("theme / transition / slideNumber / autoSlide 等放在文档开头 --- 之间", "theme / transition / slideNumber / autoSlide at the top of the deck"),

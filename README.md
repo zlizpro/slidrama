@@ -19,11 +19,11 @@
 - 斜杠补全本地化补齐：autoAnimate / arrowMode / codeTheme、代码主题、缓动、时长、背景尺寸/位置/平铺等全部中英切换；英文界面指令说明不再回落中文
 - 修复编辑器关闭/失焦/最小化后斜杠补全弹窗残留桌面
 
-### v0.35.0 更新：幕演原生指令集 Muyan Syntax v1 + 零门槛排版 + 兼容层收尾
+### v0.35.0 更新：幕演原生指令集 v1 + 零门槛排版 + 兼容层收尾
 - **一套语法，两处书写**：文档开头 `muyan:` frontmatter + 每页开头 ` ```muyan ` YAML 块；Reveal 继续作为唯一运行时后端，旧 Reveal / Marp / Slidev 写法保留只读兼容（UI 默认只推荐 muyan）
 - **统一模型**：`DeckDirectives` / `SlideDirectives` / `DirectiveDiagnostic` / `DirectiveRegistry` 收口；严格校验（未知 key/非法枚举/错误类型报 error，背景冲突 warning）
 - **边写边演示**：指令块可省略、整块置空行保行号、半成品 YAML 沿用上一份有效指令、不打断输入/IME/焦点；语法高亮 + key/value/嵌套补全
-- **入口统一**：斜杠菜单、插入菜单、右键菜单、速查表均接入 Muyan 指令与背景/文档配置模板；新增内置模板《幕演原生语法》
+- **入口统一**：斜杠菜单、插入菜单、右键菜单、速查表均接入幕演指令与背景/文档配置模板；新增内置模板《幕演原生语法》
 - **兼容修复**：局部 `paginate: true`、渐变页图层定位、Marp 左右双分屏背景、scoped CSS `@media/@keyframes`、背景冗余属性清理、Auto-Animate 真实 morph 探针
 - **文档**：`docs/MUYAN_SYNTAX.md`、`docs/DIRECTIVES_UNIFICATION_PLAN.md`、`docs/COMPATIBILITY_MATRIX.md`、`docs/MIGRATION_TO_MUYAN.md`、`docs/AGENTS.md`
 

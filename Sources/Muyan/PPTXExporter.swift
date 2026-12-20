@@ -177,13 +177,13 @@ enum PPTXExporter {
         zip.add("docProps/core.xml", """
         <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-        <dc:title>\(escapedTitle)</dc:title><dc:creator>Muyan</dc:creator><cp:lastModifiedBy>Muyan</cp:lastModifiedBy>
+        <dc:title>\(escapedTitle)</dc:title><dc:creator>Slidrama</dc:creator><cp:lastModifiedBy>Slidrama</cp:lastModifiedBy>
         </cp:coreProperties>
         """)
         zip.add("docProps/app.xml", """
         <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         <Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
-        <Application>Muyan</Application><PresentationFormat>On-screen Show (16:9)</PresentationFormat><Slides>\(n)</Slides>
+        <Application>Slidrama</Application><PresentationFormat>On-screen Show (16:9)</PresentationFormat><Slides>\(n)</Slides>
         </Properties>
         """)
 
@@ -356,13 +356,13 @@ enum PPTXExporter {
         zip.add("docProps/core.xml", """
         <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-        <dc:title>\(xmlEscape(title))</dc:title><dc:creator>Muyan</dc:creator><cp:lastModifiedBy>Muyan</cp:lastModifiedBy>
+        <dc:title>\(xmlEscape(title))</dc:title><dc:creator>Slidrama</dc:creator><cp:lastModifiedBy>Slidrama</cp:lastModifiedBy>
         </cp:coreProperties>
         """)
         zip.add("docProps/app.xml", """
         <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         <Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
-        <Application>Muyan</Application><PresentationFormat>On-screen Show (16:9)</PresentationFormat><Slides>\(n)</Slides>
+        <Application>Slidrama</Application><PresentationFormat>On-screen Show (16:9)</PresentationFormat><Slides>\(n)</Slides>
         </Properties>
         """)
         try zip.build().write(to: url, options: .atomic)

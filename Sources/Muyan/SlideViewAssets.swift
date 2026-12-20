@@ -53,7 +53,7 @@ enum SlideViewAssets {
             }
             return (templateURL, dest)
         } catch {
-            NSLog("Muyan: staging reveal assets failed: \(error)")
+            NSLog("Slidrama: staging reveal assets failed: \(error)")
             return nil
         }
     }

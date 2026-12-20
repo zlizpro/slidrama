@@ -48,7 +48,7 @@ final class Document {
             try text.write(to: fileURL, atomically: true, encoding: .utf8)
             return true
         } catch {
-            print("Muyan: save failed: \(error)")
+            print("Slidrama: save failed: \(error)")
             return false
         }
     }
@@ -1094,7 +1094,7 @@ final class AppModel {
             if displayAssertionID == 0 {
                 IOPMAssertionCreateWithName(kIOPMAssertionTypeNoDisplaySleep as CFString,
                                             IOPMAssertionLevel(kIOPMAssertionLevelOn),
-                                            "Muyan presentation" as CFString,
+                                            "Slidrama presentation" as CFString,
                                             &displayAssertionID)
             }
         } else if displayAssertionID != 0 {

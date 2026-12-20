@@ -353,7 +353,7 @@ final class PreviewWebView: WKWebView, WKNavigationDelegate, WKScriptMessageHand
     func push(deck: MarkdownDeck, jumpTo: Int? = nil, demo: Bool = false, clean: Bool = false) {
         if pageReady {
             evaluateJavaScript(RevealJSBridge.loadCall(deck: deck, jumpTo: jumpTo, demo: demo, clean: clean)) { [weak self] _, err in
-                if let err { NSLog("Muyan: push JS error: \(err)") }
+                if let err { NSLog("Slidrama: push JS error: \(err)") }
                 _ = self
             }
         } else {

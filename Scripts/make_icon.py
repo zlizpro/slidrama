@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Muyan app icon (Assets/AppIcon.icns).
+"""Generate the Slidrama app icon (Assets/AppIcon.icns).
 
 Art direction takes the two reference icons on the Desktop:
 - the dark rounded squircle from Presenter-Dark.icns as the canvas,

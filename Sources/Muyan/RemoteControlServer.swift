@@ -47,7 +47,7 @@ final class RemoteControlServer: @unchecked Sendable {
             self?.handle(conn)
         }
         listener.stateUpdateHandler = { state in
-            if case .failed = state { NSLog("Muyan remote listener failed: \(state)") }
+            if case .failed = state { NSLog("Slidrama remote listener failed: \(state)") }
         }
         listener.start(queue: queue)
         self.listener = listener
