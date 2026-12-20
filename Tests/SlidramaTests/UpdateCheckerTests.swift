@@ -19,9 +19,9 @@ final class UpdateCheckerTests: XCTestCase {
     }
 
     func testUpdateCheckerRepoPointsToRealRepo() {
-        XCTAssertEqual(UpdateChecker.repoSlug, "zlizpro/muyan")
+        XCTAssertEqual(UpdateChecker.repoSlug, "zlizpro/slidrama")
         XCTAssertEqual(UpdateChecker.latestReleaseURL.absoluteString,
-                       "https://github.com/zlizpro/muyan/releases/latest")
+                       "https://github.com/zlizpro/slidrama/releases/latest")
     }
 
     func testAutoCheckUpdateDefaultAndPersistence() {

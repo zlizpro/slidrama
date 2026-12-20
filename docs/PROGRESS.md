@@ -332,7 +332,7 @@
 | 源码规模 | ~10.7k 行（Sources 10.3k + Tests 0.35k，27 个 Swift 文件） |
 | 构建 | `swift build -c release` ✅ · `swift test` ✅ |
 | 交付物 | `/Applications/Slidrama.app`（ad-hoc 签名，arm64；中文系统显示「幕演」） |
-| 仓库 | https://github.com/zlizpro/muyan |
+| 仓库 | https://github.com/zlizpro/slidrama |
 
 ## 里程碑进度
 

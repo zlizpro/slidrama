@@ -157,7 +157,7 @@ The app makes **no external network requests at runtime** (except background ifr
 
 ## Install (DMG)
 
-1. Download `Slidrama-0.36.0-arm64.dmg` from [Releases](https://github.com/zlizpro/muyan/releases)
+1. Download `Slidrama-0.36.0-arm64.dmg` from [Releases](https://github.com/zlizpro/slidrama/releases)
 2. Open the DMG and drag **Slidrama.app** into **Applications**
 3. If Gatekeeper blocks the first launch (the app is ad-hoc signed and not notarized), right-click **Slidrama.app → Open** in Applications, or run:
 

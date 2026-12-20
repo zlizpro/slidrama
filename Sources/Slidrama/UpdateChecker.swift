@@ -38,7 +38,7 @@ enum UpdateCheckError: LocalizedError {
 /// Checks GitHub Releases without Sparkle/appcast. The primary path follows the
 /// `releases/latest` redirect (no API rate limit); the REST API is a fallback.
 enum UpdateChecker {
-    static let repoSlug = "zlizpro/muyan"
+    static let repoSlug = "zlizpro/slidrama"
     static let repoURL = URL(string: "https://github.com/\(repoSlug)")!
     static let releasesURL = URL(string: "https://github.com/\(repoSlug)/releases")!
     static let latestReleaseURL = URL(string: "https://github.com/\(repoSlug)/releases/latest")!

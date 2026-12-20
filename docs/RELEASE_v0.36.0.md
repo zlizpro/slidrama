@@ -18,8 +18,8 @@
 ### 2. 设置新增「关于」页 + 检查更新
 - 设置窗口（⌘,）新增「关于」页签：应用图标、名称、版本与简介、GitHub 链接、检查更新按钮、状态文案、启动时自动检查更新开关、MIT 许可及第三方许可说明
 - 新增 `UpdateChecker`：
-  - 主路径请求 `https://github.com/zlizpro/muyan/releases/latest`，跟随 302 解析最新 tag（不受 API 限流影响）
-  - 失败时回退 GitHub REST API `/repos/zlizpro/muyan/releases/latest`
+  - 主路径请求 `https://github.com/zlizpro/slidrama/releases/latest`，跟随 302 解析最新 tag（不受 API 限流影响）
+  - 失败时回退 GitHub REST API `/repos/zlizpro/slidrama/releases/latest`
   - 语义化版本比较，只有严格更新的版本才判定为有更新
 - 发现新版本时显示「前往下载」按钮，直接打开发布页；检查中按钮禁用并显示「检查中…」
 - 应用菜单「检查更新…」直接打开设置 → 关于页并立即检查
@@ -38,7 +38,7 @@
 - 页面精简：首屏保留舞台、跳页、上一步/下一步、上一页/下一页、Clicker、黑屏/白屏/冻结；低频控制收进「⚙ 更多控制」
 
 ### 4. 其他修复
-- 修复重命名后 GitHub 仓库链接误指向 `zlizpro/slidrama`，恢复为 `zlizpro/muyan`
+- 修复重命名后 GitHub 仓库链接误指向 `zlizpro/slidrama`，恢复为 `zlizpro/slidrama`
 - 更新 MARP20 / MARP21 探针，适配当前「兼容语法（只读）」与不再插入旧 `<!-- key: value -->` 注释的行为
 
 ## 技术栈
@@ -112,8 +112,8 @@ bash Scripts/make_dmg.sh
 ### 2. New Settings → About page with update checks
 - About tab in Settings (⌘,): icon, name, version and description, GitHub link, Check for Updates button, status text, auto-check-at-launch toggle, MIT and third-party license notices
 - New `UpdateChecker`:
-  - Primary path follows `https://github.com/zlizpro/muyan/releases/latest` redirect to the latest tag (no API rate limit)
-  - Falls back to GitHub REST API `/repos/zlizpro/muyan/releases/latest`
+  - Primary path follows `https://github.com/zlizpro/slidrama/releases/latest` redirect to the latest tag (no API rate limit)
+  - Falls back to GitHub REST API `/repos/zlizpro/slidrama/releases/latest`
   - Semantic version comparison; only a strictly newer version counts as an update
 - Shows a Download release button when an update is available; disables the button while checking
 - App menu "Check for Updates…" opens Settings → About and checks immediately
@@ -132,7 +132,7 @@ bash Scripts/make_dmg.sh
 - Compact first screen: stage, page jump, step/whole-slide navigation, Clicker, black/white/freeze; low-frequency controls under "More controls"
 
 ### 4. Other fixes
-- Fixed repository links that were accidentally rewritten to `zlizpro/slidrama`; restored `zlizpro/muyan`
+- Fixed repository links that were accidentally rewritten to `zlizpro/slidrama`; restored `zlizpro/slidrama`
 - Updated MARP20 / MARP21 probes for the current read-only legacy syntax behavior (no legacy `<!-- key: value -->` insertion)
 
 ## Tech stack
