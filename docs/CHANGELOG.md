@@ -9,6 +9,7 @@
 - PWA/移动体验：manifest + icon.svg、apple-mobile-web-app 元信息、safe-area、浅色/深色自动主题、横屏两栏布局、备注字号 A-/A+、自动滚动
 - 提词器/观众角色：遥控器 / 提词器 / 观众跟随；服务端按 token 角色限制（观众全部只读，提词器仅导航）；Mac 配对 token 保持兼容
 - 激光与手写：轻点激光停留 1.4 秒（按住拖动不变）；手机手写画布（5 色/粗细/荧光笔）通过 /api/inkseg 实时投到 Mac 白画布并同步观众
+- 角色持久化：RemotePairingStore 新增 remoteRoles；Mac「已配对遥控设备」显示设备角色（遥控器/提词器/观众只读）并可单独移除
 - 验证：node --check 通过；curl 验证 presenter/audience/prompter 角色权限（audience/read_only 403、prompter 仅导航）；浏览器实测页面渲染、step 翻页、角色切换、舞台点击翻页；swift test 93/93 + 4/4
 - 未推送、未升版本
 

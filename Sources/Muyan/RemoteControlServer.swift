@@ -22,6 +22,11 @@ final class RemoteControlServer: @unchecked Sendable {
     var trustedTokens: Set<String> = []
     /// Per-token role: presenter (default), prompter, audience.
     private var tokenRoles: [String: String] = [:]
+    /// Called when token roles change (for persistence).
+    var onRolesChanged: (([String: String]) -> Void)?
+
+    func setRoles(_ roles: [String: String]) { tokenRoles = roles }
+    func role(for token: String) -> String { tokenRoles[token] ?? "presenter" }
     /// Called when pairing adds a token (for Keychain persistence).
     var onTokensChanged: (([String]) -> Void)?
 
@@ -173,6 +178,7 @@ final class RemoteControlServer: @unchecked Sendable {
             tokenRoles[token] = role
             trustedTokens.insert(token)
             onTokensChanged?(Array(trustedTokens))
+            onRolesChanged?(tokenRoles)
             let cookie = "\(RemoteControlServer.cookieName)=\(token); Path=/; HttpOnly; SameSite=Strict"
             send(status: "200 OK", body: "{\"token\":\"\(token)\",\"role\":\"\(role)\"}", contentType: "application/json", conn: conn,
                  extraHeaders: ["Set-Cookie": cookie])
@@ -209,7 +215,10 @@ final class RemoteControlServer: @unchecked Sendable {
         }
         if pathOnly == "/api/switchrole" {
             let role = normalizedRole(params["role"])
-            if let token { tokenRoles[token] = role }
+            if let token {
+                tokenRoles[token] = role
+                onRolesChanged?(tokenRoles)
+            }
             send(status: "200 OK", body: "{\"role\":\"\(role)\"}", contentType: "application/json", conn: conn)
             return
         }
@@ -220,6 +229,7 @@ final class RemoteControlServer: @unchecked Sendable {
             trustedTokens.remove(old)
             trustedTokens.insert(newToken)
             onTokensChanged?(Array(trustedTokens))
+            onRolesChanged?(tokenRoles)
             let cookie = "\(RemoteControlServer.cookieName)=\(newToken); Path=/; HttpOnly; SameSite=Strict"
             send(status: "200 OK", body: "{\"token\":\"\(newToken)\"}", contentType: "application/json", conn: conn,
                  extraHeaders: ["Set-Cookie": cookie])

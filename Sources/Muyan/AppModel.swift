@@ -1453,6 +1453,9 @@ final class AppModel {
                     MainActor.assumeIsolated { self?.remoteTrustedTokens = tokens }
                 }
             }
+            server.onRolesChanged = { roles in
+                RemotePairingStore.saveRoles(roles)
+            }
             remoteServer = server
         }
         let code: String
@@ -1469,6 +1472,7 @@ final class AppModel {
         remoteServer?.pairingCode = code
         remoteServer?.pairingCodeExpiresAt = Date().addingTimeInterval(pairingTTL)
         remoteServer?.trustedTokens = Set(tokens)
+        remoteServer?.setRoles(RemotePairingStore.loadRoles().filter { tokens.contains($0.key) })
         do {
             try remoteServer?.start()
             isRemoteControlOn = true
@@ -1484,6 +1488,8 @@ final class AppModel {
         let tokens = RemotePairingStore.removeToken(token, from: RemotePairingStore.loadTokens())
         remoteTrustedTokens = tokens
         remoteServer?.trustedTokens = Set(tokens)
+        RemotePairingStore.removeRole(token)
+        remoteServer?.setRoles(RemotePairingStore.loadRoles().filter { tokens.contains($0.key) })
     }
 
     func showPairedRemoteDevices() {
@@ -1497,8 +1503,16 @@ final class AppModel {
             return
         }
         let popup = NSPopUpButton(frame: NSRect(x: 0, y: 4, width: 320, height: 28), pullsDown: false)
+        let roles = RemotePairingStore.loadRoles()
         for t in tokens {
-            popup.addItem(withTitle: L10n.t("设备 …\(String(t.suffix(6)))", "Device …\(String(t.suffix(6)))"))
+            let role = roles[t] ?? "presenter"
+            let roleLabel: String
+            switch role {
+            case "audience": roleLabel = L10n.t("观众只读", "Audience (read-only)")
+            case "prompter": roleLabel = L10n.t("提词器", "Prompter")
+            default: roleLabel = L10n.t("遥控器", "Presenter")
+            }
+            popup.addItem(withTitle: L10n.t("设备 …\(String(t.suffix(6))) · \(roleLabel)", "Device …\(String(t.suffix(6))) · \(roleLabel)"))
             popup.lastItem?.representedObject = t
         }
         let acc = NSView(frame: NSRect(x: 0, y: 0, width: 320, height: 64))

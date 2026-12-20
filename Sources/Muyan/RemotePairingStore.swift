@@ -6,6 +6,7 @@ import Foundation
 /// stored with the app's preferences instead.)
 enum RemotePairingStore {
     private static let fallbackKey = "muyan.remoteTokens"
+    private static let rolesKey = "muyan.remoteRoles"
 
     static func loadTokens() -> [String] {
         UserDefaults.standard.stringArray(forKey: fallbackKey) ?? []
@@ -13,6 +14,20 @@ enum RemotePairingStore {
 
     static func saveTokens(_ tokens: [String]) {
         UserDefaults.standard.set(tokens, forKey: fallbackKey)
+    }
+
+    static func loadRoles() -> [String: String] {
+        UserDefaults.standard.dictionary(forKey: rolesKey) as? [String: String] ?? [:]
+    }
+
+    static func saveRoles(_ roles: [String: String]) {
+        UserDefaults.standard.set(roles, forKey: rolesKey)
+    }
+
+    static func removeRole(_ token: String) {
+        var roles = loadRoles()
+        roles.removeValue(forKey: token)
+        saveRoles(roles)
     }
 
     static func addToken(_ token: String, to existing: [String]) -> [String] {
