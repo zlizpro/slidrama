@@ -16,7 +16,7 @@
 - [ ] `swift test` 全绿
 - [ ] 真机冒烟（SD_SMOKE / SD_SMOKE_SETTINGS 等探针 或 人工操作）
 - [ ] 上述文档同步
-- [ ] 若安装包有变化：`bash Scripts/build_app.sh` 并确认 `~/Applications/Muyan.app` 更新
+- [ ] 若安装包有变化：`bash Scripts/build_app.sh` 并确认 `~/Applications/Slidrama.app` 更新
 
 ## 提交信息约定
 

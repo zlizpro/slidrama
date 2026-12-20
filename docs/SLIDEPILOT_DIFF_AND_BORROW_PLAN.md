@@ -41,7 +41,7 @@
 - [x] 结束页：最后一页后的“End of presentation / 演示结束”下一页占位。
 
 ## P10 · 数据与文档体验
-- [x] 统一 `.muyan` 数据包导出/导入（notes/ink/ocr/settings）+ 已存文档数据管理/孤立数据清理。（v0.6.2）
+- [x] 统一 `.slidrama` 数据包导出/导入（notes/ink/ocr/settings）+ 已存文档数据管理/孤立数据清理。（v0.6.2）
 - [x] PDF Split Notes：按页内关键字/设置切出观众半区与备注半区；笔迹坐标以观众半区为基准。（v0.6.4，菜单选备注在右/左/上/下半）
 - [x] 导航器升级：浮动面板新增 列表/网格 切换（NSCollectionView 缩略图网格）+ 单输入框（数字=页码回车跳转；其他=全文搜索带 OCR/高亮）；大纲保留在主窗口侧边栏；⌘G 快捷键未单独绑定（v0.6.7）
 - [x] Beamer 帧分组：识别连续 overlay 页，⇧→/⇧← 按帧跳转，同帧共享备注。（v0.6.5，文本层包含度≥85%）
@@ -50,8 +50,8 @@
 - [x] 远程 token 安全：10 分钟限时配对码 + 刷新配对码菜单 + `/api/rotate` 令牌轮换 + 配对限流 5 次/分钟（v0.6.6）；Keychain 迁移待 Developer ID 正式签名后再做，避免 ad-hoc 重签弹窗。
 
 ## 工程横切
-- [x] 拆出 `MuyanCore` 库（PresentationTimerModel + RemotePairingPolicy/PairingAttemptLimiter）+ `MuyanCoreTests` 纯逻辑单测；HUD 与 RemoteControlServer 已改用（v0.7.0）。
-- [ ] 继续拆 `MuyanRendering` / `MuyanRemote`（当前渲染/网络仍在 App 目标，后续渐进迁移）。
+- [x] 拆出 `SlidramaCore` 库（PresentationTimerModel + RemotePairingPolicy/PairingAttemptLimiter）+ `SlidramaCoreTests` 纯逻辑单测；HUD 与 RemoteControlServer 已改用（v0.7.0）。
+- [ ] 继续拆 `SlidramaRendering` / `SlidramaRemote`（当前渲染/网络仍在 App 目标，后续渐进迁移）。
 - [x] 新增 `.github/workflows/ci.yml`：push/PR 跑 `swift test` + `swift build -c release`（v0.7.0）。
 - [x] 关键回归探针进 CI：`Scripts/regression.sh`（13 项：单测 + 10 个 GUI 探针 + 实时遥控配对/轮换 + fixture），CI 在 release build 后执行（v0.7.1）。
 - [ ] 功能稳定 ID + ADR 记录关键决策（待后续）。

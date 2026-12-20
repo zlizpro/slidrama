@@ -6,7 +6,7 @@
 
 > 当前版本：**v0.35.1**（macOS 14+ · Apple Silicon arm64）；main 分支持续增加功能，最新能力见下方功能说明。
 >
-> 英文品牌名：**Slidrama**（原名 Muyan；内部模块名、`dev.muyan.app` Bundle ID、`muyan:` 指令语法、`.muyan` 数据包和旧设置目录保留以兼容现有文件与设置）。
+> 英文品牌名：**Slidrama**（原名 Muyan）。内部模块、Bundle ID 已统一为 Slidrama；旧文档中的 `muyan:` 语法、`.muyan` 数据包/旁车与旧设置会自动兼容并迁移。
 
 > **本项目使用 Hermes + deepseek-flash 编程工具开发（Hermes Agent + DeepSeek Flash）。** 欢迎感兴趣的朋友一起来增加新的功能、完善程序——欢迎提交 Issue 和 Pull Request！
 
@@ -20,12 +20,12 @@
 - 修复编辑器关闭/失焦/最小化后斜杠补全弹窗残留桌面
 
 ### v0.35.0 更新：幕演原生指令集 v1 + 零门槛排版 + 兼容层收尾
-- **一套语法，两处书写**：文档开头 `muyan:` frontmatter + 每页开头 ` ```muyan ` YAML 块；Reveal 继续作为唯一运行时后端，旧 Reveal / Marp / Slidev 写法保留只读兼容（UI 默认只推荐 muyan）
+- **一套语法，两处书写**：文档开头 `slidrama:` frontmatter + 每页开头 ` ```slidrama ` YAML 块；Reveal 继续作为唯一运行时后端，旧 Reveal / Marp / Slidev 写法保留只读兼容（UI 默认只推荐 slidrama）
 - **统一模型**：`DeckDirectives` / `SlideDirectives` / `DirectiveDiagnostic` / `DirectiveRegistry` 收口；严格校验（未知 key/非法枚举/错误类型报 error，背景冲突 warning）
 - **边写边演示**：指令块可省略、整块置空行保行号、半成品 YAML 沿用上一份有效指令、不打断输入/IME/焦点；语法高亮 + key/value/嵌套补全
 - **入口统一**：斜杠菜单、插入菜单、右键菜单、速查表均接入幕演指令与背景/文档配置模板；新增内置模板《幕演原生语法》
 - **兼容修复**：局部 `paginate: true`、渐变页图层定位、Marp 左右双分屏背景、scoped CSS `@media/@keyframes`、背景冗余属性清理、Auto-Animate 真实 morph 探针
-- **文档**：`docs/MUYAN_SYNTAX.md`、`docs/DIRECTIVES_UNIFICATION_PLAN.md`、`docs/COMPATIBILITY_MATRIX.md`、`docs/MIGRATION_TO_MUYAN.md`、`docs/AGENTS.md`
+- **文档**：`docs/SLIDRAMA_SYNTAX.md`、`docs/DIRECTIVES_UNIFICATION_PLAN.md`、`docs/COMPATIBILITY_MATRIX.md`、`docs/MIGRATION_TO_SLIDRAMA.md`、`docs/AGENTS.md`
 
 ### v0.34.3 更新
 - 修复演讲者界面顶部栏左侧颜色不一致：新增 64pt 通栏背景，交通灯 / 侧栏按钮 / 页码区域与整体顶部栏同色（随深浅色刷新）
@@ -43,7 +43,7 @@
 - **演讲者体验**：HUD 备注升级独立 NSTextView（草稿提交/保存与退出自动提交/Esc 回预览）；备注支持 `[click]` / `[click:n]` 标记并与手机遥控页同步高亮；HUD 三种布局预设（标准/备注优先/下一页优先）；同一步 `data-fragment-index` 速查/斜杠/右键入口与步骤分组预览
 - **语义语法与内容**：12 种 `layout:` 语义布局；代码 fence 属性 `maxHeight/lineNumbers/src/group/title` 与代码分组标签页；22 个离线图标 `:icon-name:`；全局层 `globalTop/globalBottom`（支持 `{{page}}/{{total}}`）；块级 YAML frontmatter；Auto-Animate id/restart、背景切换 6 值与 19 种 fragment 效果
 - **手机遥控**：支持演讲前提前开启/配对，手机显示等待态与「开始演讲」按钮；新增 Clicker 大按钮模式
-- **数据与导出**：Markdown/PDF 均支持 `.muyan` 数据包；页码范围 PDF / 当前页 PNG；预检新增图片 alt 与缺少演讲备注提示；设置中心补齐打字机/跨页淡入开关（SettingsStore 单一来源）
+- **数据与导出**：Markdown/PDF 均支持 `.slidrama` 数据包；页码范围 PDF / 当前页 PNG；预检新增图片 alt 与缺少演讲备注提示；设置中心补齐打字机/跨页淡入开关（SettingsStore 单一来源）
 - **舞台状态**：`StageState` 统一 normal/black/white/frozen/break，进入特殊状态自动收起白画布
 
 ### 历史版本更新（v0.11.x）
@@ -57,18 +57,18 @@
 - **直接打开 PDF**：顶栏「打开」/ 文件菜单 / 命令行 / 拖入，复用同一个集成演讲者界面与观众窗；**源 PDF 只读**，不会被保存逻辑改写
 - **左侧固定侧边栏**：PDF 书签大纲（按层级缩进，无书签时回退为页面列表），每行显示 360px 页面缩略图、页码/标题、备注圆点，当前页自动高亮、点击跳页
 - **导航**：点击侧边栏或预览翻页；⌃G 返回上一页（当前页与上一访问页切换）；HUD 页码 `▾` 菜单列出 PDF 书签 + 全部页面（含「页面缩略图…」「搜索 PDF…」）；显示菜单可打开**悬浮缩略图导航面板**（页面缩略图 + 全文搜索 + 下一个循环）
-- **PDF 全文搜索**：基于 PDFKit 文本层；扫描件自动用系统 Vision OCR（中/英，后台逐页，缓存 `<pdf>.muyan-ocr.json`）后可搜索；大小写不敏感、返回上下文片段，点击结果或按回车跳转
-- **每页备注**：HUD 备注框在 PDF 模式可编辑，自动保存到旁车 `<pdf>.muyan-notes.json`，重新打开或 PDF 自动重载后保留
+- **PDF 全文搜索**：基于 PDFKit 文本层；扫描件自动用系统 Vision OCR（中/英，后台逐页，缓存 `<pdf>.slidrama-ocr.json`）后可搜索；大小写不敏感、返回上下文片段，点击结果或按回车跳转
+- **每页备注**：HUD 备注框在 PDF 模式可编辑，自动保存到旁车 `<pdf>.slidrama-notes.json`，重新打开或 PDF 自动重载后保留
 - **PDF 变化自动重载**：FSEvents 检测到 PDF 被重新编译覆盖后自动重建页面并保留当前页与备注
-- **按需渲染与缓存**：页面通过 `muyan-pdf://` 自定义 scheme 按需由 PDFKit 渲染为 PNG，全局 NSCache（128MB / 80 张）淘汰旧页；长文档按页数自适应分辨率（≤60 页 1600px / 61–150 页 1200px / >150 页 1000px）；导航缩略图与文本提取均按需生成
+- **按需渲染与缓存**：页面通过 `slidrama-pdf://` 自定义 scheme 按需由 PDFKit 渲染为 PNG，全局 NSCache（128MB / 80 张）淘汰旧页；长文档按页数自适应分辨率（≤60 页 1600px / 61–150 页 1200px / >150 页 1000px）；导航缩略图与文本提取均按需生成
 - **复用全部演示能力**：幻灯片/观众窗同步、HUD 计时与下一页缩略图、黑屏 B / 白屏 W、激光 L、画笔批注 P、白画布 ⌃⇧K、跨页淡入、手机遥控
 - **缩放与平移**：⌘+ / ⌘- / ⌥⌘0 或预览左上角 `− 100% + 1:1` 控件；⌥/⌘+滚轮、触控板捏合缩放（100%–400%），放大后拖拽平移；笔迹/链接/高亮坐标随缩放对齐，观众窗同步，翻页自动重置
 - **演讲控制台 HUD 改版（v0.10.0，方案 A）**：页码步进器 + 计时卡片（暂停/重置/⋯ 菜单）、分段式工具条（总览/画笔/激光）、观众画面四宫格（冻结/黑屏/白屏/休息）；画笔上下文条仅在激活时展开，计时目标/模式收进计时卡片 ⋯ 菜单
 - **导航器升级**：浮动缩略图面板支持 **列表 / 网格** 切换；单一输入框既能输入页码回车跳转，也能全文搜索（OCR/高亮）；网格显示缩略图、帧步骤、备注点与当前页高亮
 - **Beamer 帧分组**：自动把连续 overlay 构建步骤页归为一帧（文本层包含度 ≥85%）；**⇧→ / ⇧←** 或显示菜单按帧跳转，同帧步骤共享一份备注，预览信息栏显示「帧 X/Y · 步骤 a/b」
 - **PDF 分屏备注（Split Notes）**：`演示 → PDF → PDF 分屏备注`可选择备注在右/左/上/下半；观众与预览只显示幻灯片半区（2× 分辨率裁剪），备注半区文字显示在 HUD 备注区下方「分屏备注：」；链接与搜索高亮坐标自动重映射
-- **数据包与数据管理**：`文件 → 导出 / 导入` 或 设置 →「数据」可导出/导入 `.muyan`（备注 + 笔迹 + OCR + 演示设置，不含 PDF）；「已存文档数据…」列出当前文件夹的旁车数据（标记 PDF 缺失），支持移入废纸篓清理
-- **导出**：批注按页保存到 `<pdf>.muyan-ink.json`（不修改 PDF）；`文件 → 导出 → 导出带批注 PDF…`用 CoreGraphics 保留原 PDF 矢量页并叠加幻灯片笔迹；「导出带批注 PDF（含白画布）…」会在有白画布笔迹的页后追加纯白页并叠加 `sNw` 笔迹；「导出当前页（含批注）PNG…」同样可用
+- **数据包与数据管理**：`文件 → 导出 / 导入` 或 设置 →「数据」可导出/导入 `.slidrama`（备注 + 笔迹 + OCR + 演示设置，不含 PDF）；「已存文档数据…」列出当前文件夹的旁车数据（标记 PDF 缺失），支持移入废纸篓清理
+- **导出**：批注按页保存到 `<pdf>.slidrama-ink.json`（不修改 PDF）；`文件 → 导出 → 导出带批注 PDF…`用 CoreGraphics 保留原 PDF 矢量页并叠加幻灯片笔迹；「导出带批注 PDF（含白画布）…」会在有白画布笔迹的页后追加纯白页并叠加 `sNw` 笔迹；「导出当前页（含批注）PNG…」同样可用
 
 ### Markdown 写作与实时预览
 - 内置 Markdown 编辑器：行号、语法高亮、光标跟随预览、自动保存、外部修改冲突提示
@@ -107,7 +107,7 @@
 
 ### 画笔批注 / 白画布 / 激光
 - **画笔批注（P）**：在预览画面按住拖动绘制，观众窗实时镜像；笔刷可选**圆珠笔**（实色圆头）或**荧光笔**（半透明宽笔画）；7 种颜色、3 档粗细，按笔画记忆；开启后 HUD 出现笔刷条，可**撤销上笔（Z）**、**重做（⇧Z）**、**白画布**、**清除本页**；显示菜单可「清除全部批注」
-- **按页隔离 + 自动保存**：笔迹按页保存到旁车 `<文件名>.muyan-ink.json`（不修改源文件），下次开始演讲自动恢复；观众窗同步；「批注文件」菜单可导出/导入批注 JSON、导出当前页含批注 PNG、导出带批注 PDF（PDF 演示）
+- **按页隔离 + 自动保存**：笔迹按页保存到旁车 `<文件名>.slidrama-ink.json`（不修改源文件），下次开始演讲自动恢复；观众窗同步；「批注文件」菜单可导出/导入批注 JSON、导出当前页含批注 PNG、导出带批注 PDF（PDF 演示）
 - **白画布（⌃⇧K）**：每页拥有独立白色画布与独立笔迹层（`sNw`），切换不丢失幻灯片或白画布上的笔迹；观众窗同步；撤销/重做/清页按当前可见画布操作
 - **激光笔（L）**：带渐隐拖尾，同步观众窗；显示 → 激光外观提供 红色激光 / 白色圆点 / 红色圆环 三档预设 + **自定义外观编辑器**（圆点/圆环/靶心/方形、颜色、8–80px 大小、边框粗细/颜色、阴影、实时预览），支持外观配置 JSON 导入/导出
 
@@ -139,10 +139,10 @@
 | 语言 / 构建 | Swift 6（SwiftPM）、arm64、macOS 14+ |
 | 界面 | AppKit（NSWindow / NSTextView / NSToolbar）、WKWebView |
 | 幻灯片运行时 | Reveal.js 4.3.1（随 App 内嵌，含 highlight / math / notes / zoom / search 插件） |
-| PDF | PDFKit（打开/渲染/大纲/搜索/导出）、CoreGraphics（矢量 PDF + 笔迹叠加）、自定义 `muyan-pdf://` URL scheme handler、NSCache |
+| PDF | PDFKit（打开/渲染/大纲/搜索/导出）、CoreGraphics（矢量 PDF + 笔迹叠加）、自定义 `slidrama-pdf://` URL scheme handler、NSCache |
 | Markdown | cmark-gfm（`swift-cmark-gfm`）+ Yams（YAML frontmatter） |
 | 公式/图表 | KaTeX 0.16.11、Mermaid 10.9.1、highlight.js |
-| 纯逻辑模块 | MuyanCore（计时模型 / 遥控配对策略，独立单测） |
+| 纯逻辑模块 | SlidramaCore（计时模型 / 遥控配对策略，独立单测） |
 | 手机遥控 | Network.framework（NWListener 本地 HTTP/SSE）、CoreImage（二维码） |
 | 其他 | FSEvents（C shim）、SkyLight 私有 API（桌面/显示器移动，dlsym 容错降级） |
 | 分发 | SwiftPM release binary + 手工 .app bundle + ad-hoc 签名 + DMG（hdiutil） |
@@ -152,7 +152,7 @@
 
 ## 安装（DMG）
 
-1. 从 [Releases](https://github.com/zlizpro/muyan/releases) 下载最新 `Slidrama-0.35.1-arm64.dmg`
+1. 从 [Releases](https://github.com/zlizpro/slidrama/releases) 下载最新 `Slidrama-0.35.1-arm64.dmg`
 2. 打开 DMG，把 **Slidrama.app** 拖入 **Applications**
 3. 首次启动若被 Gatekeeper 拦截（本应用为 ad-hoc 签名、未做 Apple 公证），在「应用程序」里**右键 → 打开**，或执行：
 
@@ -210,7 +210,7 @@ bash Scripts/regression.sh       # 一键回归：22 项单测 + 10 个核心 GU
 ```
 Sources/
 ├── FSEventsShim/            FSEvents C 封装（SDK 27 回调签名）
-└── Muyan/
+└── Slidrama/
     ├── main.swift / AppDelegate.swift       入口 + 菜单
     ├── AppModel.swift                       Document + 演示状态 + 多窗协调 + 手机遥控状态
     ├── MarkdownPipeline.swift               YAML/frontmatter、--- 与 -- 分页、cmark-gfm→HTML
@@ -220,7 +220,7 @@ Sources/
     ├── PresentationHUD.swift                右侧 HUD（工具栏/计时/备注/下一页/页码 ▾ 菜单）
     ├── PresenterWindows.swift               观众窗（浮窗/全屏/显示器与桌面/悬停控件）
     ├── PDFDeck.swift                        PDFKit 读取、书签/搜索、备注、按需缩略图
-    ├── PDFSchemeHandler.swift               muyan-pdf:// 按需渲染 + NSCache
+    ├── PDFSchemeHandler.swift               slidrama-pdf:// 按需渲染 + NSCache
     ├── PDFInkExporter.swift                 导出带批注 PDF（保留矢量 + 叠加笔迹）
     ├── PDFNavigatorController.swift         PDF 悬浮缩略图面板 + 全文搜索
     ├── RemoteControlServer.swift            局域网 HTTP/SSE 手机遥控服务（配对/设备 token）

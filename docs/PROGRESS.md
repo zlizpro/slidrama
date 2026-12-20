@@ -8,7 +8,9 @@
 
 ## 快照
 
-> 未发布（v0.35.1 之后）：英文品牌确定为 **Slidrama**（中文幕演），构建产物 /Applications/Slidrama.app；`muyan:` 语法、Bundle ID 等保留兼容。
+> 未发布（v0.35.1 之后）：Muyan → Slidrama 技术标识彻底重命名完成；Bundle ID dev.slidrama.app，旧语法/数据包/旁车/偏好自动兼容迁移。
+
+> 未发布（v0.35.1 之后）：英文品牌确定为 **Slidrama**（中文幕演），构建产物 /Applications/Slidrama.app；`slidrama:` 语法、Bundle ID 等保留兼容。
 
 > 未发布（v0.35.1 之后）：手机遥控页面精简（去子页按钮、低频控制折叠，首屏 ~646px）；此前升级——手势/预览跳页/分步与垂直子页、锁定与结束确认、Wake Lock/SSE 重连、PWA 主题适配、角色（遥控/提词/观众）服务端权限、手机手写投白画布。
 
@@ -26,7 +28,7 @@
 
 > 未发布（v0.34.3 之后）：垂直子页斜杠入口置顶可见；slashEntries 同层命令优先；contextualSlash 旧 Marp 提示清理。
 
-> 未发布（v0.34.3 之后）：斜杠命令全部 canonical 化——背景/全局层/图片/演示配置/data-state 均改写入 muyan 语法，无旧 .slide 模板残留。
+> 未发布（v0.34.3 之后）：斜杠命令全部 canonical 化——背景/全局层/图片/演示配置/data-state 均改写入 slidrama 语法，无旧 .slide 模板残留。
 
 > 未发布（v0.34.3 之后）：斜杠命令审计——可见文案全部 L10n；补齐 deck 级 autoAnimate/margin/minScale/maxScale 与页面嵌套 autoAnimate canonical 快捷项。
 
@@ -64,9 +66,9 @@
 
 > 未发布（v0.34.3 之后）：布局选择器改缩略图卡片，常用 10 种 + 更多折叠；选布局自动为空白/占位页插入可编辑骨架，已有内容不覆盖。
 
-> 未发布（v0.34.3 之后）：muyan 支持 width/height，补 margin/scale/媒体/视差/PDF 等 Reveal 参数，advanced 增加白名单与类型校验。
+> 未发布（v0.34.3 之后）：slidrama 支持 width/height，补 margin/scale/媒体/视差/PDF 等 Reveal 参数，advanced 增加白名单与类型校验。
 
-> 未发布（v0.34.3 之后）：新手模板 frontmatter 简化为 theme/transition/slideNumber，去掉 muyan 包装与冗余 size。
+> 未发布（v0.34.3 之后）：新手模板 frontmatter 简化为 theme/transition/slideNumber，去掉 slidrama 包装与冗余 size。
 
 > 未发布（v0.34.3 之后）：新建演示封面不再硬编码蓝色渐变，跟随所选主题。
 
@@ -130,7 +132,7 @@
 > 未发布（v0.34.3 之后）：设置中心编辑页加入「折叠设置块（简洁视图）」开关。
 
 
-> 未发布（v0.34.3 之后）：可选「简洁视图」折叠 frontmatter / muyan 块；FOLD_OK: true。
+> 未发布（v0.34.3 之后）：可选「简洁视图」折叠 frontmatter / slidrama 块；FOLD_OK: true。
 
 
 > 未发布（v0.34.3 之后）：命令面板纳入新建/示例/大纲/演示/设置/体检/导出等常用操作。
@@ -151,7 +153,7 @@
 > 未发布（v0.34.3 之后）：Preflight 溢出页一键开启 autoScaling；单测 68/68+4/4。
 
 
-> 未发布（v0.34.3 之后）：Muyan 诊断消息中英本地化。
+> 未发布（v0.34.3 之后）：Slidrama 诊断消息中英本地化。
 
 
 > 未发布（v0.34.3 之后）：命令面板新增显示菜单入口 ⇧⌘P。
@@ -189,70 +191,70 @@
 > 未发布（v0.34.3 之后）：新增 `NOVICE_EDITING_PLAN.md`（零门槛编辑方案，P0–P2）。
 
 
-> 未发布（v0.34.3 之后）：斜杠菜单冗余清理（重复入口移除、Muyan 作用域命名、背景预设迁入）；SLASHMENU_OK: true。
+> 未发布（v0.34.3 之后）：斜杠菜单冗余清理（重复入口移除、Slidrama 作用域命名、背景预设迁入）；SLASHMENU_OK: true。
 
 
-> 未发布（v0.34.3 之后）：斜杠/速查表/右键 Muyan 菜单本地化补齐（布局预设、枚举标题、速查条目、header/footer 占位）。
+> 未发布（v0.34.3 之后）：斜杠/速查表/右键 Slidrama 菜单本地化补齐（布局预设、枚举标题、速查条目、header/footer 占位）。
 
 
-> 未发布（v0.34.3 之后）：页面设置写入优先级对齐后，RDFIX / MUYANSYNTAX / SETTINGSDECK 探针复验通过。
+> 未发布（v0.34.3 之后）：页面设置写入优先级对齐后，RDFIX / SLIDRAMASYNTAX / SETTINGSDECK 探针复验通过。
 
 
-> 未发布（v0.34.3 之后）：页面级设置写入优先级对齐 muyan > block yaml > .slide；单测 65/65+4/4。
+> 未发布（v0.34.3 之后）：页面级设置写入优先级对齐 slidrama > block yaml > .slide；单测 65/65+4/4。
 
 
 > 未发布（v0.34.3 之后）：slideNumber 关闭统一写 false；单测 64/64+4/4。
 
 
-> 未发布（v0.34.3 之后）：页面级设置/斜杠背景与换页写入 muyan 块对齐；单测 64/64+4/4。
+> 未发布（v0.34.3 之后）：页面级设置/斜杠背景与换页写入 slidrama 块对齐；单测 64/64+4/4。
 
 
-> 未发布（v0.34.3 之后）：ThemeSheet 预览改用 updateDeckConfig，与 muyan: 写入一致。
+> 未发布（v0.34.3 之后）：ThemeSheet 预览改用 updateDeckConfig，与 slidrama: 写入一致。
 
 
-> 未发布（v0.34.3 之后）：设置中心/主题切换改为写入 muyan: 块（修复 muyan 覆盖导致设置无效）；单测 63/63+4/4，SETTINGSDECK_OK: true。
+> 未发布（v0.34.3 之后）：设置中心/主题切换改为写入 slidrama: 块（修复 slidrama 覆盖导致设置无效）；单测 63/63+4/4，SETTINGSDECK_OK: true。
 
 
 > 未发布（v0.34.3 之后）：速查表统一「兼容语法」分类筛选所有 legacy 条目。
 
 
-> 未发布（v0.34.3 之后）：设置中心 Muyan 工具提示 + Preflight 行号显示；单测 62/62+4/4。
+> 未发布（v0.34.3 之后）：设置中心 Slidrama 工具提示 + Preflight 行号显示；单测 62/62+4/4。
 
 
 > 未发布（v0.34.3 之后）：旧 reveal-kit 模板回归测试加入；单测 62/62+4/4。
 
 
-> 未发布（v0.34.3 之后）：muyan slideTop/slideBottom 兼容映射；单测 61/61+4/4。
+> 未发布（v0.34.3 之后）：slidrama slideTop/slideBottom 兼容映射；单测 61/61+4/4。
 
 
-> 未发布（v0.34.3 之后）：已完成 Muyan 统一阶段源码备份（~/Backups/Muyan/）。
+> 未发布（v0.34.3 之后）：已完成 Slidrama 统一阶段源码备份（~/Backups/Slidrama/）。
 
 
-> 未发布（v0.34.3 之后）：README/README.en 顶部补充未发布 Muyan 原生语法更新摘要。
+> 未发布（v0.34.3 之后）：README/README.en 顶部补充未发布 Slidrama 原生语法更新摘要。
 
 
 > 未发布（v0.34.3 之后）：Marp 左右双分屏背景修复 + 背景视频/iframe 探针通过；单测 61/61+4/4。
 
 
-> 未发布（v0.34.3 之后）：新增 AGENTS.md AI 写作指南；设置中心提示与 muyan: 配置对齐。
+> 未发布（v0.34.3 之后）：新增 AGENTS.md AI 写作指南；设置中心提示与 slidrama: 配置对齐。
 
 
-> 未发布（v0.34.3 之后）：补全 COMPATIBILITY_MATRIX.md + MIGRATION_TO_MUYAN.md，并同步统一指令计划勾选状态。
+> 未发布（v0.34.3 之后）：补全 COMPATIBILITY_MATRIX.md + MIGRATION_TO_SLIDRAMA.md，并同步统一指令计划勾选状态。
 
 
-> 未发布（v0.34.3 之后）：`muyan` 块内 YAML 语法高亮接入；单测 60/60+4/4。
+> 未发布（v0.34.3 之后）：`slidrama` 块内 YAML 语法高亮接入；单测 60/60+4/4。
 
 
 > 未发布（v0.34.3 之后）：独立 HTML 导出一致性单测 + 未加引号 size 预设容错；单测 60/60+4/4。
 
 
-> 未发布（v0.34.3 之后）：navigationMode 对齐 grid + Muyan 背景字段/层/备注顺序测试；单测 59/59+4/4。
+> 未发布（v0.34.3 之后）：navigationMode 对齐 grid + Slidrama 背景字段/层/备注顺序测试；单测 59/59+4/4。
 
 
 > 未发布（v0.34.3 之后）：Auto-Animate 真实 morph 探针通过（transitionDuration 0.8s + 非单位 matrix）。
 
 
-> 未发布（v0.34.3 之后）：右键菜单 Muyan 指令接入（布局/换页/可见性/页码/列表/背景）；探针 CONTEXTMUYAN_OK: true。
+> 未发布（v0.34.3 之后）：右键菜单 Slidrama 指令接入（布局/换页/可见性/页码/列表/背景）；探针 CONTEXTSLIDRAMA_OK: true。
 
 
 > 未发布（v0.34.3 之后）：局部 paginate:true 语义打通并探针验证（PAGINATELOCAL_OK: true）；单测 58/58+4/4。
@@ -264,40 +266,40 @@
 > 未发布（v0.34.3 之后）：DeckDirectives 类型化模型完成；单测 58/58+4/4。
 
 
-> 未发布（v0.34.3 之后）：新增「幕演原生语法」内置模板 muyan-kit；单测 57/57+4/4。
+> 未发布（v0.34.3 之后）：新增「幕演原生语法」内置模板 slidrama-kit；单测 57/57+4/4。
 
 
-> 未发布（v0.34.3 之后）：scoped CSS 支持 @media/@keyframes 正确作用域 + muyan 文档 frontmatter 补全；单测 56/56+4/4。
+> 未发布（v0.34.3 之后）：scoped CSS 支持 @media/@keyframes 正确作用域 + slidrama 文档 frontmatter 补全；单测 56/56+4/4。
 
 
-> 未发布（v0.34.3 之后）：文档级 `muyan:` 配置入口上线（斜杠/插入菜单/速查表，插入+更新不重复）；探针 MUYANDECK_OK: true。
+> 未发布（v0.34.3 之后）：文档级 `slidrama:` 配置入口上线（斜杠/插入菜单/速查表，插入+更新不重复）；探针 SLIDRAMADECK_OK: true。
 
 
-> 未发布（v0.34.3 之后）：背景模板入口（渐变/纯色/图片）上线 + 旧的 applyBlockFrontmatter/applyMarpDirectives 死代码清理；单测 54/54+4/4，MUYANBG_OK: true。
+> 未发布（v0.34.3 之后）：背景模板入口（渐变/纯色/图片）上线 + 旧的 applyBlockFrontmatter/applyMarpDirectives 死代码清理；单测 54/54+4/4，SLIDRAMABG_OK: true。
 
 
-> 未发布（v0.34.3 之后）：muyan defaults.list 生效 + 渐变页图层 CSS 修复（GRADLAYER_OK: true）；单测 53/53+4/4。
+> 未发布（v0.34.3 之后）：slidrama defaults.list 生效 + 渐变页图层 CSS 修复（GRADLAYER_OK: true）；单测 53/53+4/4。
 
 
-> 未发布（v0.34.3 之后）：插入菜单 Muyan 子菜单 + 速查表 Muyan 原生分类接入；菜单入口继续收口到注册表。
+> 未发布（v0.34.3 之后）：插入菜单 Slidrama 子菜单 + 速查表 Slidrama 原生分类接入；菜单入口继续收口到注册表。
 
 
-> 未发布（v0.34.3 之后）：`muyan` 块内 key/枚举/嵌套补全完成（注册表驱动）；单测 53/53+4/4；下一批旧方言适配器、DeckDirectives、速查表联动。
+> 未发布（v0.34.3 之后）：`slidrama` 块内 key/枚举/嵌套补全完成（注册表驱动）；单测 53/53+4/4；下一批旧方言适配器、DeckDirectives、速查表联动。
 
 
-> 未发布（v0.34.3 之后）：斜杠「Muyan 指令 ▸」子菜单（由 DirectiveRegistry 生成）+ insertOrUpdateMuyanDirective 已完成并探针验证；下一批旧方言适配器/补全/DeckDirectives。
+> 未发布（v0.34.3 之后）：斜杠「Slidrama 指令 ▸」子菜单（由 DirectiveRegistry 生成）+ insertOrUpdateSlidramaDirective 已完成并探针验证；下一批旧方言适配器/补全/DeckDirectives。
 
 
-> 未发布（v0.34.3 之后）：Muyan 指令块插入入口上线（斜杠 + 插入菜单，最小块 + 预览联动验证）；待继续旧方言适配器、DeckDirectives、完整注册表驱动菜单。
+> 未发布（v0.34.3 之后）：Slidrama 指令块插入入口上线（斜杠 + 插入菜单，最小块 + 预览联动验证）；待继续旧方言适配器、DeckDirectives、完整注册表驱动菜单。
 
 
-> 未发布（v0.34.3 之后）：Phase 1 继续——DirectiveRegistry、半成品 muyan YAML 回退缓存、layout 校验、Preflight 接入 diagnostics；单测 52/52+4/4，MUYANSYNTAX_OK: true。
+> 未发布（v0.34.3 之后）：Phase 1 继续——DirectiveRegistry、半成品 slidrama YAML 回退缓存、layout 校验、Preflight 接入 diagnostics；单测 52/52+4/4，SLIDRAMASYNTAX_OK: true。
 
 
-> 未发布（v0.34.3 之后）：Phase 1 起步完成——MuyanDirectiveParser（muyan 文档 frontmatter + slide 块、嵌套 background/autoAnimate、诊断、list 策略）；单测 51/51+4/4，MUYANSYNTAX_OK: true。
+> 未发布（v0.34.3 之后）：Phase 1 起步完成——SlidramaDirectiveParser（slidrama 文档 frontmatter + slide 块、嵌套 background/autoAnimate、诊断、list 策略）；单测 51/51+4/4，SLIDRAMASYNTAX_OK: true。
 
 
-> 未发布（v0.34.3 之后）：`MUYAN_SYNTAX.md` + 执行版统一指令开发计划定稿；下一步 Phase 1（muyan 解析器 + 统一模型 + 注册表）。
+> 未发布（v0.34.3 之后）：`SLIDRAMA_SYNTAX.md` + 执行版统一指令开发计划定稿；下一步 Phase 1（slidrama 解析器 + 统一模型 + 注册表）。
 
 
 > 未发布（v0.34.3 之后）：新增 `docs/DIRECTIVES_UNIFICATION_PLAN.md`（统一指令体系路线 + 技术要求）；仅文档变更。
@@ -331,8 +333,8 @@
 | 单测 | 18/18 通过 |
 | 源码规模 | ~10.7k 行（Sources 10.3k + Tests 0.35k，27 个 Swift 文件） |
 | 构建 | `swift build -c release` ✅ · `swift test` ✅ |
-| 交付物 | `/Applications/Muyan.app`（ad-hoc 签名，arm64；中文系统显示「幕演」） |
-| 仓库 | https://github.com/zlizpro/muyan |
+| 交付物 | `/Applications/Slidrama.app`（ad-hoc 签名，arm64；中文系统显示「幕演」） |
+| 仓库 | https://github.com/zlizpro/slidrama |
 
 ## 里程碑进度
 
@@ -419,7 +421,7 @@
 | 应用 | 演示库（文件树浏览+打开） | ✅ | 仅编辑器侧边栏（独立窗口已移除） |
 | 应用 | 编辑器侧边栏文件树（幻灯片/演示库切换） | ✅ | SIDEBAR decks=2；单击切换文档 |
 | 应用 | 新建演示默认保存到演示库；库外保存提示 | ✅ | NEWDECK_DIR inside=true outside=false |
-| 应用 | 演示库根目录可设置并实时同步 | ✅ | 菜单/右键/演示库窗口，MuyanLibraryChanged |
+| 应用 | 演示库根目录可设置并实时同步 | ✅ | 菜单/右键/演示库窗口，SlidramaLibraryChanged |
 | 应用 | 设置中心含「演示库」页签 | ✅ | 选择/显示/恢复默认；SETTINGS_LIB path 正确 |
 | UI | P0 模式切换/摘要条/预览舞台/状态栏 | ✅ | MODES_SPLIT·EDIT·PREVIEW·BACK 全通过 |
 | UI | P1 侧栏两行（备注徽标）+ 预览状态条 | ✅ | P1 rowH=34 notes=[1,1,0,0,0,1] |
@@ -447,7 +449,7 @@
 | 演示 | 接副屏自动转副屏全屏、拔掉回浮窗 | ✅ | observer 移入 startPresentation；真机 SSN-24 自动转移 match=true |
 | 演示 | HUD「⇥ 移动…」可选显示器/桌面 | ✅ | 显示器分组 Built-in + SSN-24，主屏回浮窗验证通过 |
 | 演示 | 演讲中顶栏双击缩放 | ✅ | 透明 ZoomStrip，放映中双击 1280×780 ↔ 1512×949 |
-| 安装 | 应用名本地化 | ✅ | zh-Hans 幕演 / en Muyan，Finder 显示名与菜单栏验证通过 |
+| 安装 | 应用名本地化 | ✅ | zh-Hans 幕演 / en Slidrama，Finder 显示名与菜单栏验证通过 |
 | 多屏 | 桌面按显示器分组 + 跨屏选桌面先切屏再移 | ✅ | Space 带 displayID/displayLabel，菜单按显示器分组 |
 | 质量 | 探针收口到 DebugProbes.swift | ✅ | AppDelegate 1646→446 行，launch 仅调 installDebugProbes() |
 | 演示 | HUD/提纲响应式 | ✅ | 1060 宽 → HUD280、提纲隐藏；1280 → HUD320、提纲168 |
@@ -516,14 +518,14 @@
 | Remote | P7：6 位配对码 + 设备 token + 已配对设备管理 | ✅ | 无 token 401；错码 403；配对→token state 200；next 1→2；SSE data；移除后 200→401；PAIRSTORE true |
 | P9 | 冻结观众画面 / Break 倒计时 / 输入上下文 / 防息屏 | ✅ | P9：FREEZE_ON audPage=1，演示者 2；解除 audPage=2；BREAK overlay flex 01:00→none；awake true→false；notes textInput=true |
 | P9b | 倒计时/秒表 + 分级警告 + 高清缩放 + 结束页 | ✅ | 倒计时 -00:02 red；HD nw 1600→3200→1600；nextEnd last overlayHidden=false；TIMER 4 按钮 79x50/96x50 |
-| P10-1 | .muyan 数据包导出/导入 + 已存文档数据管理 | ✅ | EXPORT 491B；IMPORT notes=2 ink=true ocr=2 crossfade=true timerMode=countdown；STORED n=2 含 PDF 缺失标记；MANAGER visible=true |
+| P10-1 | .slidrama 数据包导出/导入 + 已存文档数据管理 | ✅ | EXPORT 491B；IMPORT notes=2 ink=true ocr=2 crossfade=true timerMode=countdown；STORED n=2 含 PDF 缺失标记；MANAGER visible=true |
 | P10-2 | 手机遥控增强：指针 / 缩放 / 设置计时 | ✅ | zoom 1→1.25→1；settimer→countdown 300；pointer [0.4,0.6,true] 状态同步 |
 | P10-3 | PDF 分屏备注（Split Notes） | ✅ | BASE 1600x900；notesRight→1600x1800 src含split；notes=[NOTES SIDE TEXT]；HUD 分屏备注；off→1600x900 |
 | P10-4 | Beamer 帧分组 / ⇧→⇧← 帧跳 / 同帧共享备注 | ✅ | frames [0-2],[3-3]；step 1/3；notes 0,1,2 共享；next 3 prev 0；info 帧 1/2 步骤 1/3 |
 | P10-5 | 遥控安全：限时配对码 / 刷新 / token 轮换 / 限流 | ✅ | pair 32；rotate old 401 new 200；错误 403×5→429；过期 403 code_expired→refresh 200 |
 | P10-6 | 导航器列表/网格 + 单输入框页码/搜索 | ✅ | LIST rows=3 items=3；GRID grid=true items=3；pageQuery 2 → submit page=1 field=[]；9 越界提示 |
-| P10-7 | 可编辑 PDF 墨迹注释导出 + MuyanCore + CI | ✅ | ANNOT：2 页各 1 条 Ink，p1 蓝线红底/p2 绿线白底；MuyanCoreTests 4/4 + MuyanTests 18/18 = 22 |
-| 回归 | Scripts/regression.sh 一键回归（单测 + 10 GUI 探针 + 实时遥控） | ✅ | 本机：PASS=13 FAIL=0；日志 /tmp/muyan_regression |
+| P10-7 | 可编辑 PDF 墨迹注释导出 + SlidramaCore + CI | ✅ | ANNOT：2 页各 1 条 Ink，p1 蓝线红底/p2 绿线白底；SlidramaCoreTests 4/4 + SlidramaTests 18/18 = 22 |
+| 回归 | Scripts/regression.sh 一键回归（单测 + 10 GUI 探针 + 实时遥控） | ✅ | 本机：PASS=13 FAIL=0；日志 /tmp/slidrama_regression |
 | UI v0.8.0 | HUD 方案 A 分组工具台（页码/计时卡、工具分段、观众四宫格、上下文画笔条） | ✅ | UIDEMO panel=372 stepper=82 timerCard=257 tools=348（112/113/112） tiles=82；ink hidden/active 正常，无越界；回归 13/13 |
 | UI v0.9.0 | A3 扁平化：顶栏（页码/总览/幕布菜单/观众窗/移动）+ 右栏高频区；备注弹性 364px | ✅ | V3 顶栏状态 冻结/黑屏/休息标题(幕布 · 05:00)/结束恢复；回归 12/12 + 22 单测 |
 | UI v0.10.0 | A4-D 大按钮 + 下拉：顶栏 64/44pt 按钮、计时时间下拉、笔刷/颜色下拉、备注 150 可展开 230、移动下拉 | ✅ | UIDEMO pause 65x44 reset 69x45 画笔/激光 166x44 notes H=150 next 340x191 nav 44；V3 顶栏状态；回归全通过 |
@@ -557,7 +559,7 @@
 | v0.20.0 | fitting header：`# <!-- fit -->` 标题自动缩小适配一行 | ✅ | swift test 31/31；SD_SMOKE_MARP9: fit=true fs=33 raw=false；回归含 MARP9 |
 | v0.19.0 | PPTX 嵌入演讲者备注（notesMaster/theme2/notesSlides + rels + presentation notesMasterIdLst） | ✅ | SD_SMOKE_MARP8 noteOK=true；unzip -t 通过；全量 XML well-formed；notesSlide1 含“PPTX 备注一” |
 | v0.18.0 | Marp P2：PPTX（纯 Swift OOXML）、fragment 列表、autoScaling、导出当前主题 CSS | ✅ | swift test 30/30；SD_SMOKE_MARP6 frag=4 wraps=2 zooms=[1,0.35] themeOK=true；MARP7 PPTX 4.4MB magic=true + unzip/XML 校验通过；回归含 MARP6/MARP7 |
-| v0.17.0 | 批量导出（HTML/备注/PDF/PNG）+ 无窗口 CLI `Muyan export` | ✅ | SD_SMOKE_MARP5: html=true notes=true pdf=true pngs=2；CLI html+notes 回归通过 |
+| v0.17.0 | 批量导出（HTML/备注/PDF/PNG）+ 无窗口 CLI `Slidrama export` | ✅ | SD_SMOKE_MARP5: html=true notes=true pdf=true pngs=2；CLI html+notes 回归通过 |
 | v0.16.0 | 主题 `@theme` 元数据标题、`@import` 继承解析注入预览与单文件导出 | ✅ | SD_SMOKE_MARP4: title=ProbeChild resolvedBase=true own=true importRemoved=true style bg=rgb(1,2,3) color=rgb(4,5,6)；回归含 MARP4 |
 | v0.15.0 | PDF 导出含演讲备注注释 + 以页标题生成的 PDF 书签大纲 | ✅ | SD_SMOKE_MARP3: pages=2 outlines=2 ann0 含第一页备注 label0=第一页标题；回归含 MARP3 |
 | v0.14.0 | 单文件 HTML 导出：内联 Reveal/主题/KaTeX(字体)/Mermaid/插件；自带舞台样式 | ✅ | SD_SMOKE_MARP2: 5.2MB, Reveal.initialize/标题/header/KaTeX字体/无外链均 true；Chrome file:// 打开 ready=true slides=1 h1=单文件测试 header=true；回归含 MARP2 |

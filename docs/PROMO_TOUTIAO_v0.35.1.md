@@ -2,17 +2,17 @@
 
 做分享时，我常遇到一个尴尬：内容都在 Markdown 里，准备演示却要打开 PowerPoint 或 Keynote 重新排版；用在线演示工具，又得先打开浏览器、登录账号，还得祈祷现场网络稳定。至于 Reveal.js，效果很好，但普通用户要先装 Node、装依赖、跑构建，门槛并不低。
 
-于是我做了一个 macOS 应用，叫「幕演」（Muyan）。
+于是我做了一个 macOS 应用，叫「幕演」（Slidrama）。
 
 它的目标很简单：把 Markdown 编辑器、演示预览、演讲者控制台和观众窗口放进同一个本地应用里。资源全部内嵌，不依赖 Node，不需要浏览器，首次打开就能离线使用。
 
-项目地址：github.com/zlizpro/muyan
+项目地址：github.com/zlizpro/slidrama
 
 ## 写的时候就是演示
 
 打开幕演，左侧写 Markdown，右侧实时预览。支持分屏、编辑、预览三种布局，也支持大纲、自动保存、外部修改提示和全库搜索。
 
-常用的分页、布局、背景、动画、代码块、公式、图表都能从斜杠菜单插入。v0.35 开始，幕演把语法收口成自己的一套 Muyan Syntax：文档开头写 muyan frontmatter，页面开头写 muyan 指令块，一套配置管整份文档。
+常用的分页、布局、背景、动画、代码块、公式、图表都能从斜杠菜单插入。v0.35 开始，幕演把语法收口成自己的一套 Slidrama Syntax：文档开头写 slidrama frontmatter，页面开头写 slidrama 指令块，一套配置管整份文档。
 
 对不想记语法的人，应用里还有可视化排版面板：选布局、填标题、正文、图片、要点，点确定就回写到 Markdown。切换布局时会尽量迁移已有内容，不用从零重写。界面支持简体中文和 English，跟随系统语言切换。
 
@@ -46,11 +46,11 @@ HUD 里有计时器、倒计时、演讲备注、下一页缩略图、页码跳�
 
 GitHub Releases 可下载最新 DMG：
 
-github.com/zlizpro/muyan/releases
+github.com/zlizpro/slidrama/releases
 
 当前版本 v0.35.1。应用是 ad-hoc 签名、未做 Apple 公证，首次打开需要在“应用程序”里右键选择“打开”，或者执行：
 
-xattr -dr com.apple.quarantine /Applications/Muyan.app
+xattr -dr com.apple.quarantine /Applications/Slidrama.app
 
 ## 适合谁
 

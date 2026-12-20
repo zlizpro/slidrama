@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.6.0 · 演讲控制力升级
+# 幕演 Slidrama v0.6.0 · 演讲控制力升级
 
 参照 SlidePilot 的产品思路（不复制 GPL 代码），补齐演示现场最常用的控场能力。
 
@@ -11,7 +11,7 @@
 - 文档：`docs/SLIDEPILOT_DIFF_AND_BORROW_PLAN.md` 核对与借鉴计划；修正 README 手机遥控 token 说明
 
 ## 安装
-下载 `Muyan-0.6.0-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。
+下载 `Slidrama-0.6.0-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。
 
 ## English
 New presenter controls modeled after SlidePilot's product ideas (no GPL code reused): **Freeze audience (F)**, **Break countdown** (5/10/15/30/custom, Space/Return/Esc ends), **text-input-aware shortcuts**, and **display-awake assertion** while presenting.

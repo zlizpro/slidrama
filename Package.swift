@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "Muyan",
+    name: "Slidrama",
     platforms: [.macOS(.v14)],
     dependencies: [
         .package(url: "https://github.com/stackotter/swift-cmark-gfm.git", from: "1.0.2"),
@@ -10,17 +10,17 @@ let package = Package(
     ],
     targets: [
         .target(name: "FSEventsShim"),
-        .target(name: "MuyanCore"),
+        .target(name: "SlidramaCore"),
         .executableTarget(
-            name: "Muyan",
+            name: "Slidrama",
             dependencies: [
                 "FSEventsShim",
-                "MuyanCore",
+                "SlidramaCore",
                 .product(name: "CMarkGFM", package: "swift-cmark-gfm"),
                 .product(name: "Yams", package: "Yams"),
             ]
         ),
-        .testTarget(name: "MuyanTests", dependencies: ["Muyan"]),
-        .testTarget(name: "MuyanCoreTests", dependencies: ["MuyanCore"]),
+        .testTarget(name: "SlidramaTests", dependencies: ["Slidrama"]),
+        .testTarget(name: "SlidramaCoreTests", dependencies: ["SlidramaCore"]),
     ]
 )

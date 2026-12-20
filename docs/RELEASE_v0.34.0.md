@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.34.0
+# 幕演 Slidrama v0.34.0
 
 本地优先的 macOS 演示 App：Markdown 编辑器 + Reveal.js 实时预览 + 集成演讲者界面 + 观众窗 + PDF 演示，纯 Swift 实现，零 Node、零外部浏览器依赖，离线可用。
 
@@ -32,7 +32,7 @@
 - Auto-Animate 分组 `auto-animate-id` 与重启 `auto-animate-restart`；背景切换 6 种值菜单补齐；Marp 嵌套分步列表
 
 ### 导出、数据与预检
-- Markdown / PDF 均支持 `.muyan` 数据包（notes/ink/settings）
+- Markdown / PDF 均支持 `.slidrama` 数据包（notes/ink/settings）
 - 导出指定页码范围 PDF、当前页 PNG
 - 预检新增图片缺少 alt、整份演示缺少演讲备注、内联 font-size < 16px 可读性提示
 - PDF 演示、OCR 搜索、批注、分屏备注、Beamer 帧等原有能力保持
@@ -51,11 +51,11 @@
 
 ## 安装
 
-1. 下载 `Muyan-0.34.0-arm64.dmg`
+1. 下载 `Slidrama-0.34.0-arm64.dmg`
 2. 拖入 Applications
 3. 首次启动 Gatekeeper 处理（ad-hoc 签名、未公证）：右键 → 打开，或执行：
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Muyan.app
+   xattr -dr com.apple.quarantine /Applications/Slidrama.app
    ```
 
 ## 从源码构建
@@ -68,7 +68,7 @@ bash Scripts/make_dmg.sh
 
 ## 校验和
 
-- 文件：`Muyan-0.34.0-arm64.dmg`
+- 文件：`Slidrama-0.34.0-arm64.dmg`
 - SHA-256：`81564590820fd37a83d5766b45ada3a29f406c588c334e0459724a570f6d3e45`
 
 ## 已知限制
@@ -76,7 +76,7 @@ bash Scripts/make_dmg.sh
 - 仅支持 macOS 14+ Apple Silicon (arm64)
 - ad-hoc 签名，未做 Apple 公证
 - 在线背景 iframe 需要网络；其余功能可完全离线
-- 数据包 `.muyan` 不包含源文档本身
+- 数据包 `.slidrama` 不包含源文档本身
 
 ## License
 
@@ -84,7 +84,7 @@ bash Scripts/make_dmg.sh
 
 ---
 
-# Muyan v0.34.0 · English
+# Slidrama v0.34.0 · English
 
 A local-first macOS presentation app: Markdown editor + live Reveal.js preview + integrated presenter console + audience window + PDF presentation. Pure Swift, zero Node, zero external browser dependency, fully offline.
 
@@ -118,7 +118,7 @@ A local-first macOS presentation app: Markdown editor + live Reveal.js preview +
 - Auto-Animate group ID/restart, 6 background transitions, nested Marp fragment lists
 
 ### Export, data & preflight
-- `.muyan` data packages for both Markdown and PDF (notes/ink/settings)
+- `.slidrama` data packages for both Markdown and PDF (notes/ink/settings)
 - Slide-range PDF export and current-slide PNG
 - Preflight hints for missing image alt, missing speaker notes and inline font-size < 16px
 
@@ -136,11 +136,11 @@ A local-first macOS presentation app: Markdown editor + live Reveal.js preview +
 
 ## Install
 
-1. Download `Muyan-0.34.0-arm64.dmg`
+1. Download `Slidrama-0.34.0-arm64.dmg`
 2. Drag to Applications
 3. First launch (ad-hoc signed, not notarized): right-click → Open, or:
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Muyan.app
+   xattr -dr com.apple.quarantine /Applications/Slidrama.app
    ```
 
 ## Build from source
@@ -153,7 +153,7 @@ bash Scripts/make_dmg.sh
 
 ## Checksum
 
-- File: `Muyan-0.34.0-arm64.dmg`
+- File: `Slidrama-0.34.0-arm64.dmg`
 - SHA-256: `81564590820fd37a83d5766b45ada3a29f406c588c334e0459724a570f6d3e45`
 
 ## Known limitations

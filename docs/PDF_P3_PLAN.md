@@ -6,18 +6,18 @@
 
 | # | 功能 | 说明 | 状态 |
 |---|---|---|---|
-| P3-1 | 大 PDF 按需渲染 + 位图缓存淘汰 | `muyan-pdf://` 自定义 scheme + Reveal `data-src` 懒加载 + 128MB/80 张 `NSCache` | ✅ |
+| P3-1 | 大 PDF 按需渲染 + 位图缓存淘汰 | `slidrama-pdf://` 自定义 scheme + Reveal `data-src` 懒加载 + 128MB/80 张 `NSCache` | ✅ |
 | P3-2 | 手机遥控增强：口令保护 + 二维码 + 备注/计时同步 | 4 位口令 `?k=`、CoreImage 二维码弹窗、状态带 notes/elapsed/timerRunning、手机端显示备注与计时并可暂停/继续 | ✅ |
 | P3-3 | 指针自定义编辑器（形状/颜色/大小/边框/阴影/实时预览） | 显示菜单 → 激光外观 ▸ 自定义外观…；`PointerSettingsWindowController` | ✅ 已完成 |
 | P3-4 | 远程配对（6 位码/可信设备） | 当前为局域网 4 位口令；可选设备配对仍待做 | ⏳ 可选 |
 | P3-5 | 远程实时推送（SSE）+ 指针配置导入导出 + PDF 缩略图/文本懒加载 | `/api/events` SSE、外观 JSON 导入导出、按需缩略图 | ✅ 已完成 |
 
 ## P3-1 大 PDF 按需渲染
-- 新增 `Sources/Muyan/PDFSchemeHandler.swift`：注册 `muyan-pdf` 自定义 URL scheme
-  - URL 形式：`muyan-pdf://page/<index>?file=<path>&w=<maxDim>`
+- 新增 `Sources/Slidrama/PDFSchemeHandler.swift`：注册 `slidrama-pdf` 自定义 URL scheme
+  - URL 形式：`slidrama-pdf://page/<index>?file=<path>&w=<maxDim>`
   - 按请求渲染 `PDFPage.thumbnail`（长边由 `w` 指定，≤60 页 1600px / 61–150 页 1200px / >150 页 1000px）→ PNG
   - 全局 `NSCache` 上限 128MB / 80 张，超出自动淘汰旧页
-- `PDFDeck` 不再把每页 PNG base64 内联进 deck HTML（payload 大幅减小），改为 `<img data-src="muyan-pdf://..." >`，由 Reveal 懒加载 + 缩略图仍保留 360px 本地图
+- `PDFDeck` 不再把每页 PNG base64 内联进 deck HTML（payload 大幅减小），改为 `<img data-src="slidrama-pdf://..." >`，由 Reveal 懒加载 + 缩略图仍保留 360px 本地图
 - 所有 `PreviewWebView`（主预览/观众窗/下一页缩略图）初始化时注册该 scheme handler
 - 验证：SD_SMOKE_PDFVIEW 3 页测试 PDF 正常显示：`imgs naturalWidth=1600 complete=true`、section/img 高度 645/613；非 PDF 无回归
 
@@ -36,9 +36,9 @@
 - 新增 `PointerSettingsWindowController.swift` + `PointerPreviewView`：
   - 形状：圆点 / 圆环 / 靶心 / 方形
   - 颜色、大小 8–80px、边框粗细 0–12px、边框颜色、阴影开关
-  - 实时预览 + 所有改动即时应用到预览与观众窗（保存于 `muyan.pointerCustom` / `muyan.laserStyle=custom`）
+  - 实时预览 + 所有改动即时应用到预览与观众窗（保存于 `slidrama.pointerCustom` / `slidrama.laserStyle=custom`）
   - 「恢复默认」恢复红色圆环 30px/4px；「完成」关闭面板
-- 模板 JS `Muyan.setLaserStyle(style, custom)` 支持自定义形状内联样式（圆形/圆环/靶心/方形、边框、阴影）
+- 模板 JS `Slidrama.setLaserStyle(style, custom)` 支持自定义形状内联样式（圆形/圆环/靶心/方形、边框、阴影）
 - 入口：显示菜单 → 激光外观 ▸ 自定义外观…
 - 验证（SD_SMOKE_POINTER）：自定义绿色 40px 方形 6px 白边阴影 → preview/audience 均 `40px×40px rgb(0,255,0) border 6px white radius 3px`；面板 `visible=true`
 

@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.34.1
+# 幕演 Slidrama v0.34.1
 
 v0.34.1 是 v0.34.0 之后的界面打磨版本，重点优化了演讲者 HUD 右侧工具区的布局与视觉层次。
 
@@ -16,7 +16,7 @@ v0.34.1 是 v0.34.0 之后的界面打磨版本，重点优化了演讲者 HUD �
 - **底部按钮组上移**：移除 HUD 垂直布局中无限拉伸的 spacer 与底边强制约束，底部按钮组紧跟下一页预览下方（10pt 间距），不再在中间留出大块空白
 
 ### 继承 v0.34.0 的全部能力
-统一 `SlideDirectives` 指令模型与 `docs/DIRECTIVES.md`、统一导出中心 / 统一搜索 / 分享中心 / 主题中心预览；HUD 独立 NSTextView 备注、`[click]` 步骤标记同步、三种布局预设、同一步片段与步骤分组；12 种 `layout:`、代码 fence 属性与分组标签页、22 个离线图标、全局层与块级 frontmatter；19 种 fragment 效果修复、Auto-Animate id/restart、背景切换 6 值；手机遥控演讲前提前连接 + Clicker 模式；Markdown/PDF `.muyan` 数据包；预检 alt / 缺备注 / 小字号提示等。
+统一 `SlideDirectives` 指令模型与 `docs/DIRECTIVES.md`、统一导出中心 / 统一搜索 / 分享中心 / 主题中心预览；HUD 独立 NSTextView 备注、`[click]` 步骤标记同步、三种布局预设、同一步片段与步骤分组；12 种 `layout:`、代码 fence 属性与分组标签页、22 个离线图标、全局层与块级 frontmatter；19 种 fragment 效果修复、Auto-Animate id/restart、背景切换 6 值；手机遥控演讲前提前连接 + Clicker 模式；Markdown/PDF `.slidrama` 数据包；预检 alt / 缺备注 / 小字号提示等。
 
 ## 技术栈
 
@@ -32,11 +32,11 @@ v0.34.1 是 v0.34.0 之后的界面打磨版本，重点优化了演讲者 HUD �
 
 ## 安装
 
-1. 下载 `Muyan-0.34.1-arm64.dmg`
+1. 下载 `Slidrama-0.34.1-arm64.dmg`
 2. 拖入 Applications
 3. 首次启动（ad-hoc 签名、未公证）右键 → 打开，或执行：
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Muyan.app
+   xattr -dr com.apple.quarantine /Applications/Slidrama.app
    ```
 
 ## 从源码构建
@@ -49,7 +49,7 @@ bash Scripts/make_dmg.sh
 
 ## 校验和
 
-- 文件：`Muyan-0.34.1-arm64.dmg`
+- 文件：`Slidrama-0.34.1-arm64.dmg`
 - SHA-256：`fc587fc2f7eba18fbd9c464b41899cd02faa1213a5d656bb67ae73b411eb44e0`
 
 ## 已知限制
@@ -64,7 +64,7 @@ MIT License（Copyright © 2026 zlizpro）；内置第三方组件见 `THIRD_PAR
 
 ---
 
-# Muyan v0.34.1 · English
+# Slidrama v0.34.1 · English
 
 v0.34.1 is a UI polish release after v0.34.0, focused on the presenter HUD right-side tool area.
 
@@ -90,11 +90,11 @@ v0.34.1 is a UI polish release after v0.34.0, focused on the presenter HUD right
 
 ## Install
 
-1. Download `Muyan-0.34.1-arm64.dmg`
+1. Download `Slidrama-0.34.1-arm64.dmg`
 2. Drag to Applications
 3. First launch (ad-hoc signed): right-click → Open, or:
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Muyan.app
+   xattr -dr com.apple.quarantine /Applications/Slidrama.app
    ```
 
 ## Build from source
@@ -107,7 +107,7 @@ bash Scripts/make_dmg.sh
 
 ## Checksum
 
-- File: `Muyan-0.34.1-arm64.dmg`
+- File: `Slidrama-0.34.1-arm64.dmg`
 - SHA-256: `fc587fc2f7eba18fbd9c464b41899cd02faa1213a5d656bb67ae73b411eb44e0`
 
 ## Known limitations

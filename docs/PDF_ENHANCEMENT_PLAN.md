@@ -25,15 +25,15 @@
 
 ## 2. 总体架构原则
 
-- **PDF 页面仍以位图显示**（PDFKit → `muyan-pdf://` scheme handler 按需渲染），交互层用 DOM 覆盖层实现，避免把整个预览重写成 PDFView。
+- **PDF 页面仍以位图显示**（PDFKit → `slidrama-pdf://` scheme handler 按需渲染），交互层用 DOM 覆盖层实现，避免把整个预览重写成 PDFView。
 - **元数据缓存**：书签、链接、文本、OCR、备注统一放在 `PDFDeck` 的懒加载缓存中；跨会话缓存写旁车文件：
-  - `<pdf>.muyan-notes.json` 已有
-  - `<pdf>.muyan-ink.json` 已有
-  - 新增 `<pdf>.muyan-ocr.json`（OCR 结果）
-  - 新增 `<pdf>.muyan-meta.json`（可选：链接、缩放状态不落盘）
-- **标准坐标**：所有页面元素（链接矩形、搜索高亮、笔迹、缩放视口）统一使用「PDF 页面内容矩形归一化坐标」（0..1，左上原点）——沿用并扩展现有 `Muyan.inkFrame()`。
+  - `<pdf>.slidrama-notes.json` 已有
+  - `<pdf>.slidrama-ink.json` 已有
+  - 新增 `<pdf>.slidrama-ocr.json`（OCR 结果）
+  - 新增 `<pdf>.slidrama-meta.json`（可选：链接、缩放状态不落盘）
+- **标准坐标**：所有页面元素（链接矩形、搜索高亮、笔迹、缩放视口）统一使用「PDF 页面内容矩形归一化坐标」（0..1，左上原点）——沿用并扩展现有 `Slidrama.inkFrame()`。
 - **只读保护**：任何功能不得改写源 PDF；新增缓存一律写旁车文件。
-- **跨窗口一致**：主预览、观众窗通过 `Muyan` JS API + WebKit message handlers 同步；任何新增覆盖层同时支持观众窗。
+- **跨窗口一致**：主预览、观众窗通过 `Slidrama` JS API + WebKit message handlers 同步；任何新增覆盖层同时支持观众窗。
 
 ---
 
@@ -58,7 +58,7 @@
 - CSS：透明、cursor pointer、hover 轻微高亮（仅编辑/演讲预览？观众窗不显示高亮，只响应点击）
 
 **交互**
-- 模板 JS 点击热区：`Muyan.onPDFLink(target)`：
+- 模板 JS 点击热区：`Slidrama.onPDFLink(target)`：
   - 内部页：调用现有 `jumpToSlide` 路径（预览/观众同步、计入 Go Back）
   - 外链：`window.webkit.messageHandlers.openURL.postMessage({url})` → AppKit `NSWorkspace.shared.open`
 - 观众窗直接点击（remoteNav）：同样走 `nav`/自定义消息回主窗口执行
@@ -80,9 +80,9 @@
 
 **实现**
 - 在 template CSS 中给 `.pdf-slide` 内容增加 transform 层：
-  - 不直接放大 `<img>`（会模糊与外层对象坐标错位），而是记录 `Muyan.zoom = {scale, tx, ty}`，用 `transform: translate(tx,ty) scale(scale)` 作用在 `.pdf-slide` 内的包裹层
-  - 用 `wheel`（⌥/ctrl）+ `gesturestart/change/end` + 工具栏按钮触发 JS `Muyan.setZoom(scale, focalX, focalY)`，保持焦点位置不动
-  - `Muyan.inkFrame()` 在缩放后继续返回「页面内容可视矩形」对应的坐标映射，并修正画笔/高亮/链接覆盖层的逆变换
+  - 不直接放大 `<img>`（会模糊与外层对象坐标错位），而是记录 `Slidrama.zoom = {scale, tx, ty}`，用 `transform: translate(tx,ty) scale(scale)` 作用在 `.pdf-slide` 内的包裹层
+  - 用 `wheel`（⌥/ctrl）+ `gesturestart/change/end` + 工具栏按钮触发 JS `Slidrama.setZoom(scale, focalX, focalY)`，保持焦点位置不动
+  - `Slidrama.inkFrame()` 在缩放后继续返回「页面内容可视矩形」对应的坐标映射，并修正画笔/高亮/链接覆盖层的逆变换
 - HUD：在预览区角落增加缩放指示（100%）与 `− / + / 重置` 小控件（编辑与演讲均可用，演讲时 HUD 提供入口）
 - 菜单：显示 → 放大 / 缩小 / 实际大小（⌘+ / ⌘- / ⌘0）；参与 Go Back? 否
 - 同步：缩放/平移通过新 message handler `zoom` 广播到观众窗；黑屏/白屏时冻结
@@ -99,7 +99,7 @@
 
 **技术**：使用系统 **Vision framework**（`VNRecognizeTextRequest`），不引入第三方 OCR、不联网。
 - 支持语言：`zh-Hans` + `en-US`（可配置）
-- 按页在后台串行处理（避免内存峰值），每页识别后写入 `<pdf>.muyan-ocr.json`：
+- 按页在后台串行处理（避免内存峰值），每页识别后写入 `<pdf>.slidrama-ocr.json`：
   ```json
   { "version": 1, "pages": { "0": "识别文本…" } }
   ```
@@ -112,7 +112,7 @@
 - 自动重载 PDF 时：保留 OCR 缓存（按文件 hash/mtime 判断是否失效；mtime 变化只重跑变化页不可得，则整份重跑）
 
 **验收**
-- 4 页扫描试卷 PDF：OCR 完成后搜索关键词命中并跳页；旁车 `muyan-ocr.json` 生成；重新打开直接命中无需重复 OCR；未扫描文本 PDF 不触发 OCR
+- 4 页扫描试卷 PDF：OCR 完成后搜索关键词命中并跳页；旁车 `slidrama-ocr.json` 生成；重新打开直接命中无需重复 OCR；未扫描文本 PDF 不触发 OCR
 
 **风险**：中文识别率依赖扫描质量；旋转/竖排识别较差（记录为限制）；OCR 可能耗时，需可取消 + 进度显示。
 
@@ -122,7 +122,7 @@
 
 **读取**
 - `PDFDeck` 懒加载每页 `page.annotations`，筛出 `type` 为 `/Text`（含 `FreeText` 可选）的注释内容 `annotation.contents`
-- 旁车注释仍保留 `<pdf>.muyan-notes.json`；规则：
+- 旁车注释仍保留 `<pdf>.slidrama-notes.json`；规则：
   - 若该页有旁车备注 → 显示旁车备注（可编辑）
   - 否则若有 PDF 内嵌注释 → 显示内嵌注释（只读，带「PDF 注释」标签）
   - 两者都有 → HUD 备注区显示旁车备注 + 下方只读显示内嵌注释
@@ -146,7 +146,7 @@
 - 观众窗也渲染高亮（或只在主预览/观众都显示）
 
 **渲染**
-- 模板 DOM：每页 `.pdf-highlights` 层；`Muyan.setSearchHighlights(pageIndex, rects, currentIndex)` 生成/更新绝对定位黄色半透明 div；当前命中用橙色高亮
+- 模板 DOM：每页 `.pdf-highlights` 层；`Slidrama.setSearchHighlights(pageIndex, rects, currentIndex)` 生成/更新绝对定位黄色半透明 div；当前命中用橙色高亮
 - 搜索面板（`PDFNavigatorController`）在跳转命中时，把 `pageIndex + rects` 传给 Editor → Preview/Audience JS
 - 翻页/关闭搜索/退出演讲时清除高亮
 - 与缩放层的坐标统一使用归一化页面坐标，自动随缩放变换
@@ -200,8 +200,8 @@
 1. **按需加载确认与改造**
    - 确认 Reveal 4.3.1 对 `data-src` 是否在 layout 时一次性加载所有页；若是，改写为 PDF 专用懒加载：
      - 页 HTML 只保留 `<img class="pdf-img" data-page="N">`（无 src）
-     - 模板 JS 在 `slidechanged`/`ready` 时只给当前页 ±1 预加载设置 `src="muyan-pdf://..."`；离开的页回收 `src`（或保留少量最近页）
-     - 用 `Muyan.releaseFarPages()` 在翻页时释放远离当前页的 img（配合 scheme handler NSCache 128MB）
+     - 模板 JS 在 `slidechanged`/`ready` 时只给当前页 ±1 预加载设置 `src="slidrama-pdf://..."`；离开的页回收 `src`（或保留少量最近页）
+     - 用 `Slidrama.releaseFarPages()` 在翻页时释放远离当前页的 img（配合 scheme handler NSCache 128MB）
    - 这样 DOM 仅保留轻量 `<img>`，并不再触发全量位图网络请求
 2. **后台元数据生成**
    - 书签/链接/内嵌备注：lazy，按页读取（已有 lazily thumbnail/text；链接改按当前页加载）
@@ -235,9 +235,9 @@
 | **验收节点** | 链接测试 PDF 内外链可用；内嵌备注只读显示；搜索高亮双窗同步；源 PDF 字节不变 | |
 
 ### P4 完成记录
-- **P4-1/2 链接**：`PDFDeck` 解析 `PDFAnnotation`（`PDFActionGoTo` / `PDFActionGoTo.destination.page` / `PDFAnnotationLink.destination` / `PDFActionURL` / `annotation.url`），归一化为页面矩形并写入 `.pdf-slide` 的 `data-links`；模板固定覆盖层 `#muyan-pdf-links` 按页面内容矩形定位透明链接热区，点击通过 `pdfLink` message 回传；内链走 `jumpToSlide`/`jumpPresentationToPage`，外链 `NSWorkspace.open`；观众窗与主预览都支持点击
+- **P4-1/2 链接**：`PDFDeck` 解析 `PDFAnnotation`（`PDFActionGoTo` / `PDFActionGoTo.destination.page` / `PDFAnnotationLink.destination` / `PDFActionURL` / `annotation.url`），归一化为页面矩形并写入 `.pdf-slide` 的 `data-links`；模板固定覆盖层 `#slidrama-pdf-links` 按页面内容矩形定位透明链接热区，点击通过 `pdfLink` message 回传；内链走 `jumpToSlide`/`jumpPresentationToPage`，外链 `NSWorkspace.open`；观众窗与主预览都支持点击
 - **P4-3 内嵌 `/Text` 注释**：`PDFDeck.embeddedNotes(at:)` 读取 PDF 文本注释；HUD 备注框下方新增只读「PDF 注释：…」区域；侧边栏/导航面板备注圆点同时考虑旁车备注与内嵌注释；手机遥控 `notes` 拼接 `[PDF] ...`
-- **P4-4 搜索高亮**：`SearchHit` 携带 `range`；`highlightRects(forPage:range:)` 用 `PDFSelection.selectionsByLine()` 归一化矩形；模板 `#muyan-pdf-highlights` 用页面内容矩形定位（黄色半透明，当前命中橙色）；`jumpToPDFSearchHit` 跳页后双窗广播高亮；翻页/清空搜索/结束时清除
+- **P4-4 搜索高亮**：`SearchHit` 携带 `range`；`highlightRects(forPage:range:)` 用 `PDFSelection.selectionsByLine()` 归一化矩形；模板 `#slidrama-pdf-highlights` 用页面内容矩形定位（黄色半透明，当前命中橙色）；`jumpToPDFSearchHit` 跳页后双窗广播高亮；翻页/清空搜索/结束时清除
 - **验证**：SD_SMOKE_P4：内嵌注释 `内嵌注释内容 P4`；搜索 2 命中 ranges `{0,3}`；HUD `PDF 注释：内嵌注释内容 P4`；高亮 preview/audience 各 1 个（宽度按各自页面渲染比例）；清空后 0。SD_SMOKE_P4LINK（原生 PDF GoTo 链接）：2 个链接，点击内链后 Reveal h=2。单测 18/18
 
 ### P5 · v0.55「画面交互与导出增强」— 约 4–6 个工作日 ✅ 已完成（2026-12-15）
@@ -245,8 +245,8 @@
 
 | 任务 | 内容 | 依赖 |
 |---|---|---|
-| P5-1 | 缩放状态机 `Muyan.zoom` + 鼠标/键盘/滚轮/捏合 + 缩放控件（HUD/菜单） | — |
-| P5-2 | `Muyan.inkFrame()` 逆变换、高亮/链接/笔迹随缩放对齐 + 放大后按需高清重渲染 | P5-1、P4-2/4 |
+| P5-1 | 缩放状态机 `Slidrama.zoom` + 鼠标/键盘/滚轮/捏合 + 缩放控件（HUD/菜单） | — |
+| P5-2 | `Slidrama.inkFrame()` 逆变换、高亮/链接/笔迹随缩放对齐 + 放大后按需高清重渲染 | P5-1、P4-2/4 |
 | P5-3 | 观众窗缩放同步（message `zoom`）+ 翻页/切换文档重置 100% + 黑/白屏冻结兼容 | P5-1 |
 | P5-4 | `PDFInkExporter` 白画布导出选项 + 菜单项「导出带批注 PDF（含白画布）…」 | — |
 | P5-5 | 探针 `SD_SMOKE_PDFZOOM`、`PDFEXPORT_WHITE` + 回归单测 | P5-1…4 |
@@ -264,18 +264,18 @@
 | 任务 | 内容 | 依赖 |
 |---|---|---|
 | P6-1 | Vision OCR 服务（后台队列、逐页、语言 zh/en、进度回调、可取消） | — |
-| P6-2 | `<pdf>.muyan-ocr.json` 读写、失效策略、搜索整合与「OCR 识别中」状态 | P6-1、P4-4 |
+| P6-2 | `<pdf>.slidrama-ocr.json` 读写、失效策略、搜索整合与「OCR 识别中」状态 | P6-1、P4-4 |
 | P6-3 | OCR 命中高亮策略（整页高亮或忽略框，避免错位） | P6-2、P4-4 |
-| P6-4 | PDF 专用懒加载：只给当前页±1 设置 `muyan-pdf://` src，翻页释放远离页；后台预热下一页 | — |
+| P6-4 | PDF 专用懒加载：只给当前页±1 设置 `slidrama-pdf://` src，翻页释放远离页；后台预热下一页 | — |
 | P6-5 | 300 页 PDF 性能基线 / 优化后对比，写入 `docs/PERF.md`；`PDFDeck`/缓存上限与缩略图 LRU | P6-4 |
 | P6-6 | 探针 `SD_SMOKE_PDFOCR`、`PDFVIRTUAL` + 18 单测 | P6-1…5 |
 | **验收节点** | 扫描 PDF 关键词可搜可跳；300 页首屏 <1s、内存峰值受控；打开文本 PDF 不触发 OCR | |
 
 ### P6 完成记录
-- **P6-1/2 OCR**：新增 `PDFOCRService.swift`（Vision `VNRecognizeTextRequest`，zh-Hans + en-US，2200px 渲染）；仅对 `page.string` 为空的重扫描页后台串行识别；结果写入 `<pdf>.muyan-ocr.json`（携带 mtime/size 失效校验）；`PDFDeck.search` 在无文本层页回退 OCR 文本，`SearchHit.isOCR=true`（不显示文本层高亮框，仅跳页）；`PDFDeck.pagesNeedingOCR()`；AppModel 后台任务 + OCR 进度 `OCR n/N` 显示在预览信息栏；显示菜单「重新运行 PDF OCR」；OCR 更新通知刷新搜索结果
-- **P6-4 大文档懒加载**：PDFDeck HTML 从 Reveal `data-src` 改为 `data-muyan-src`；模板 `Muyan.loadPDFPageImages()` 只为当前页 ±1 设置 `src`（`muyan-pdf://`），远离页移除 `src` 释放解码内存；翻页/加载完成后调用
+- **P6-1/2 OCR**：新增 `PDFOCRService.swift`（Vision `VNRecognizeTextRequest`，zh-Hans + en-US，2200px 渲染）；仅对 `page.string` 为空的重扫描页后台串行识别；结果写入 `<pdf>.slidrama-ocr.json`（携带 mtime/size 失效校验）；`PDFDeck.search` 在无文本层页回退 OCR 文本，`SearchHit.isOCR=true`（不显示文本层高亮框，仅跳页）；`PDFDeck.pagesNeedingOCR()`；AppModel 后台任务 + OCR 进度 `OCR n/N` 显示在预览信息栏；显示菜单「重新运行 PDF OCR」；OCR 更新通知刷新搜索结果
+- **P6-4 大文档懒加载**：PDFDeck HTML 从 Reveal `data-src` 改为 `data-slidrama-src`；模板 `Slidrama.loadPDFPageImages()` 只为当前页 ±1 设置 `src`（`slidrama-pdf://`），远离页移除 `src` 释放解码内存；翻页/加载完成后调用
 - **P6-5**：`PDFSchemeHandler` NSCache 128MB/80 张、PDFDeck 缩略图/文本/OCR 懒加载保留；300 页压力基准（`docs/PERF.md`）作为后续可选测量项，未在本轮跑完
-- **验证（SD_SMOKE_PDFOCR）**：扫描图片 PDF（page.string 为空）→ 后台 OCR 完成：`OCR_TEXT [SCANNED KEYWORD OCR TEST]`，`search("SCANNED") hits=1 isOCR=true page=0`，旁车 `muyan-ocr.json` 存在且 `loaded=1`，进度清空；**SD_SMOKE_PDFLAZY**：4 页 PDF 初始 `img src 分布=1100`（仅当前页±1有 src），`jumpToSlide(3)` 后 `0011`；单测 18/18
+- **验证（SD_SMOKE_PDFOCR）**：扫描图片 PDF（page.string 为空）→ 后台 OCR 完成：`OCR_TEXT [SCANNED KEYWORD OCR TEST]`，`search("SCANNED") hits=1 isOCR=true page=0`，旁车 `slidrama-ocr.json` 存在且 `loaded=1`，进度清空；**SD_SMOKE_PDFLAZY**：4 页 PDF 初始 `img src 分布=1100`（仅当前页±1有 src），`jumpToSlide(3)` 后 `0011`；单测 18/18
 
 ### P7 · v0.65「远程配对与安全」— 约 3–4 个工作日 ✅ 已完成（2026-12-15）
 目标：手机遥控从一次性口令升级为可信设备。
@@ -289,7 +289,7 @@
 | **验收节点** | 首次需配对，再次打开免输入；移除设备后失效；无 token 401；SSE 自动重连恢复正常 | |
 
 ### P8 完成记录
-- 版本号统一升级为 **0.5.0**（`Scripts/build_app.sh`、README 中英文、`docs/PROGRESS.md`）；生成 `build/Muyan-0.5.0-arm64.dmg`
+- 版本号统一升级为 **0.5.0**（`Scripts/build_app.sh`、README 中英文、`docs/PROGRESS.md`）；生成 `build/Slidrama-0.5.0-arm64.dmg`
 - 新增 `docs/RELEASE_v0.5.0.md`（中文 + English 发布说明），覆盖 PDF 演示 P0–P7 全部能力（只读演示、旁车备注/笔迹、白画布、批注导出、缩放平移、链接/内嵌注释/搜索高亮、Vision OCR、懒加载、手机遥控可信配对）
 - GitHub Release `v0.5.0` 上传最新 DMG，替换旧 v0.4.0 资产（旧版仍保留）
 - 回归验证：`swift test` 18/18；关键 PDF 探针此前均通过（P4 链接/搜索高亮、P5 缩放/白画布导出、P6 OCR/懒加载、P7 遥控配对）
@@ -304,7 +304,7 @@
 | v0.6 | P6 OCR + 大 PDF 虚拟化 | 12–17 天 |
 | v0.65 | P7 可信设备远程配对 | 15–21 天 |
 
-> 每个节点完成后：更新 `docs/PROGRESS.md` / `CHANGELOG.md` / `README.md`、新增对应探针、跑 18+ 单测、重建 `/Applications/Muyan.app` 与 DMG、提交并推送。
+> 每个节点完成后：更新 `docs/PROGRESS.md` / `CHANGELOG.md` / `README.md`、新增对应探针、跑 18+ 单测、重建 `/Applications/Slidrama.app` 与 DMG、提交并推送。
 
 ---
 
@@ -332,7 +332,7 @@
 | 缩放后笔迹/高亮坐标错位 | 核心演示功能出错 | 统一归一化页面坐标；先做 JS 逆变换与探针像素对比；缩放状态下限制画笔入口直到验证通过 |
 | PDF 页面旋转/裁剪框 | 链接热区/高亮/笔迹偏移 | 首版支持 rotation=0；其他旋转记录限制并跳过覆盖层 |
 | OCR 速度/识别率 | 扫描件体验 | 后台串行、缓存旁车、进度提示、可跳过；明确展示识别语言与限制 |
-| Reveal 懒加载行为不确定 | 大 PDF 仍全量请求 | P6 先实测 Reveal 4.3.1 data-src 加载时机；改用自定义 `Muyan` 懒加载标记（`data-page`），不依赖 Reveal 内部逻辑 |
+| Reveal 懒加载行为不确定 | 大 PDF 仍全量请求 | P6 先实测 Reveal 4.3.1 data-src 加载时机；改用自定义 `Slidrama` 懒加载标记（`data-page`），不依赖 Reveal 内部逻辑 |
 | 远程 token 安全 | 局域网未授权控制 | token 128-bit、Keychain 存储、设备列表可移除、仅局域网、提示用户勿在公共 Wi-Fi 使用 |
 | 新增覆盖层影响 Markdown 模式 | 回归风险 | 所有 PDF 专属 DOM/CSS 加 `pdf-slide` 作用域；Markdown 探针与 18 单测必跑 |
 

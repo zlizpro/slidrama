@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.6.6 · 手机遥控安全增强
+# 幕演 Slidrama v0.6.6 · 手机遥控安全增强
 
 ## 新增
 - **配对码 10 分钟有效**：过期后 `/api/pair` 返回 403 `code_expired`，手机页面提示「配对码已过期，请在 Mac 刷新手机遥控配对码」
@@ -8,4 +8,4 @@
 - 手机配对页按错误类型给出明确中文提示
 
 ## 安装
-下载 `Muyan-0.6.6-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。
+下载 `Slidrama-0.6.6-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。

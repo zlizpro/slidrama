@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.11.1 · 按钮真正统一编辑器原生风格
+# 幕演 Slidrama v0.11.1 · 按钮真正统一编辑器原生风格
 
 ## 修正
 - 统一改为编辑器工具栏同款原生按钮：`NSButton .rounded + .large`、13pt medium（主按钮 14pt semibold 蓝底白字）
@@ -10,4 +10,4 @@
 - 22 项单测 + 回归脚本 13/13 通过
 
 ## 安装
-下载 `Muyan-0.11.1-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。
+下载 `Slidrama-0.11.1-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。

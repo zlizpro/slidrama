@@ -1,6 +1,6 @@
 # Marp 借鉴路线图与开发方案
 
-> 背景：Marp（marp.app / marp-cli / marp-vscode）是“Markdown 演示生态”，强在写作语法、可迁移输出、编辑器工具链与主题生态。幕演（Muyan）强在原生 macOS 一体化编辑/演讲者 HUD/观众窗/PDF 演讲/批注/手机遥控/离线。本文只借鉴写作体验与可移植性，不替换 Reveal.js，不改架构为 Node/VS Code 插件。
+> 背景：Marp（marp.app / marp-cli / marp-vscode）是“Markdown 演示生态”，强在写作语法、可迁移输出、编辑器工具链与主题生态。幕演（Slidrama）强在原生 macOS 一体化编辑/演讲者 HUD/观众窗/PDF 演讲/批注/手机遥控/离线。本文只借鉴写作体验与可移植性，不替换 Reveal.js，不改架构为 Node/VS Code 插件。
 
 ## 阶段划分
 

@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.6.1 · P9b 计时器 / 高清缩放 / 结束页
+# 幕演 Slidrama v0.6.1 · P9b 计时器 / 高清缩放 / 结束页
 
 ## 新增
 - **计时器升级**：HUD 显示墙钟；大按钮新增「⏱ 秒表 / ⏳ 倒计时」模式切换
@@ -9,7 +9,7 @@
 - 手机遥控状态同步冻结/休息信息（上一版）
 
 ## 安装
-下载 `Muyan-0.6.1-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。
+下载 `Slidrama-0.6.1-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。
 
 ## English
 Countdown/stopwatch toggle with graded warning colors, HD PDF page bitmap above 125% zoom, and an "End of presentation" placeholder on the last slide.

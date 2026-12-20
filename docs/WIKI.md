@@ -1,4 +1,4 @@
-# 幕演（Muyan）Wiki
+# 幕演（Slidrama）Wiki
 
 > 本地优先的 Markdown 幻灯片 App · macOS · 纯 Swift + WKWebView 内嵌 Reveal.js
 > 零 Node、零浏览器、完全离线。Slides are just Markdown.
@@ -26,7 +26,7 @@
 - 渲染：swift-cmark-gfm（Markdown→HTML）+ Yams（frontmatter）+ Reveal.js 4.3.1（vendor 进 bundle）
 - 热更新：NSTextView 300ms 防抖 + FSEvents 目录监听（双源）
 - 光标跟随预览：`---` 分页索引器 → `Reveal.slide(i)`
-- 配置：UserDefaults（`muyan.*`）；主题资产镜像到 `~/Library/Application Support/Muyan/reveal/`
+- 配置：UserDefaults（`slidrama.*`）；主题资产镜像到 `~/Library/Application Support/Slidrama/reveal/`
 
 ## 当前状态
 

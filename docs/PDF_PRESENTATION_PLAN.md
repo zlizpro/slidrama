@@ -7,7 +7,7 @@
 
 让幕演直接打开 PDF 并作为幻灯片演示，复用现有唯一的「集成演讲者界面」与观众窗：
 
-- 打开 `.pdf`（菜单、拖入/`open -a Muyan deck.pdf`、命令行路径）
+- 打开 `.pdf`（菜单、拖入/`open -a Slidrama deck.pdf`、命令行路径）
 - 编辑器窗口进入 PDF 模式：隐藏 Markdown 源码/大纲，预览区展示 PDF 页面
 - 开始演讲（⌘⏎）后：预览 + 右侧 HUD + 观众窗 + 页码/下一页缩略图
 - 直接复用：翻页（点击/键盘/观众窗操作）、黑屏（只黑观众窗并冻结）、激光笔、画笔批注（按页、旁车 JSON 自动保存）、计时、观众窗移动/全屏/热插拔、PNG/PDF 导出
@@ -53,10 +53,10 @@ Document(kind: .pdf, pdfDeck: PDFDeck)  ← Document 增加 pdfDeck / isPDF
    ├─ PreviewWebView / Reveal 模板     ← 新增 .pdf-slide CSS 适配任意页面比例
    ├─ PresentationHUD                  ← 完全复用（页码/计时/下一页/画笔/激光/黑屏）
    ├─ AudienceWindowController         ← 完全复用（观众窗同步、双向操作）
-   └─ 旁车批注 JSON（<pdf>.muyan-ink.json）← 复用现有批注保存
+   └─ 旁车批注 JSON（<pdf>.slidrama-ink.json）← 复用现有批注保存
 ```
 
-### 3.1 PDFDeck（`Sources/Muyan/PDFDeck.swift`）
+### 3.1 PDFDeck（`Sources/Slidrama/PDFDeck.swift`）
 
 - `PDFDocument(url:)` 打开；失败或 0 页返回 nil
 - 逐页：`page.thumbnail(of:for:.mediaBox)` 以长边 1600px 渲染 → PNG → base64 data URI
@@ -86,7 +86,7 @@ Document(kind: .pdf, pdfDeck: PDFDeck)  ← Document 增加 pdfDeck / isPDF
 | 阶段 | 功能 | 依赖 |
 |---|---|---|
 | P0（本轮） | 打开 PDF → 集成演讲界面演示（预览/观众窗/HUD/画笔/激光/黑屏/页码/翻页/观众窗直接操作） | PDFKit + 现有全部模块 |
-| P1 | 左侧 PDF 页缩略图列表、每页备注（旁车 `<pdf>.muyan-notes.json`）、PDF 变化自动 reload、导出带笔迹 PDF | PDFOutline/PDFAnnotation、FSEvents |
+| P1 | 左侧 PDF 页缩略图列表、每页备注（旁车 `<pdf>.slidrama-notes.json`）、PDF 变化自动 reload、导出带笔迹 PDF | PDFOutline/PDFAnnotation、FSEvents |
 | P2 | PDF 书签大纲/全文搜索（PDFSelection）、白屏 W、redo、独立白画布、跨页淡入 | PDFKit、现有 Reveal 模板 |
 | P3 | 指针外观、远程遥控（类 SlidePilot Remote） | 新模块 |
 

@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.11.7
+# 幕演 Slidrama v0.11.7
 
 ## 亮点
 
@@ -43,10 +43,10 @@
 
 ## 安装
 
-1. 从 Releases 下载 `Muyan-0.11.7-arm64.dmg`
-2. 打开 DMG，把 `Muyan.app` 拖入「应用程序」覆盖旧版
+1. 从 Releases 下载 `Slidrama-0.11.7-arm64.dmg`
+2. 打开 DMG，把 `Slidrama.app` 拖入「应用程序」覆盖旧版
 3. 首次启动若被 Gatekeeper 拦截：右键 → 打开，或执行
-   `xattr -dr com.apple.quarantine /Applications/Muyan.app`
+   `xattr -dr com.apple.quarantine /Applications/Slidrama.app`
 
 ## 验证
 
@@ -68,7 +68,7 @@
 
 ---
 
-# Muyan v0.11.7 · English
+# Slidrama v0.11.7 · English
 
 ## Highlights
 
@@ -95,7 +95,7 @@
 
 ### Menu cleanup
 - View trimmed to 9 items; new Presentation menu (start/end, controls, drawing/pointer, audience/remote, PDF, crossfade, auto-advance, go back) with state-aware validation
-- File now owns Export / Import groups (annotated PDFs, PNGs, annotation JSON, `.muyan` packages, stored data); Edit Current Slide moved to Edit (`⌘E`)
+- File now owns Export / Import groups (annotated PDFs, PNGs, annotation JSON, `.slidrama` packages, stored data); Edit Current Slide moved to Edit (`⌘E`)
 
 ## Tech stack
 
@@ -112,10 +112,10 @@
 
 ## Install
 
-1. Download `Muyan-0.11.7-arm64.dmg` from Releases
-2. Open the DMG and drag `Muyan.app` into Applications
+1. Download `Slidrama-0.11.7-arm64.dmg` from Releases
+2. Open the DMG and drag `Slidrama.app` into Applications
 3. If Gatekeeper blocks first launch: right-click → Open, or run
-   `xattr -dr com.apple.quarantine /Applications/Muyan.app`
+   `xattr -dr com.apple.quarantine /Applications/Slidrama.app`
 
 ## Verification
 

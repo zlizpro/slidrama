@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.6.5 · Beamer 帧分组
+# 幕演 Slidrama v0.6.5 · Beamer 帧分组
 
 ## 新增
 - 自动识别 PDF 中连续重复文本的 overlay 构建步骤页，合并为一个「帧」（至少 3 个共享 token 且包含度 ≥85%、页面尺寸一致）
@@ -7,4 +7,4 @@
 - 预览信息栏显示「帧 X/Y · 步骤 a/b」
 
 ## 安装
-下载 `Muyan-0.6.5-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。
+下载 `Slidrama-0.6.5-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。

@@ -1,8 +1,8 @@
 # 幕演统一指令体系开发线路与技术需求
 
 > 状态：执行版开发文档（2026-12-17 定稿，v0.34.3 之后）
-> 目标：把 Reveal、Marp、Slidev 三套写法收敛为**幕演唯一的指令模型、渲染管线与原生语法（Muyan Syntax v1）**；Reveal 继续作为唯一的运行时与底层输出目标。
-> 关联：`docs/NOVICE_EDITING_PLAN.md`（零门槛编辑方案）、`docs/MUYAN_SYNTAX.md`（原生语法规范，方案定稿）、`docs/DIRECTIVES.md`（兼容写法总表）、`docs/SLIDEV_BORROW_PLAN.md`、`docs/MARP_BORROW_PLAN.md`、`docs/ROADMAP.md`
+> 目标：把 Reveal、Marp、Slidev 三套写法收敛为**幕演唯一的指令模型、渲染管线与原生语法（Slidrama Syntax v1）**；Reveal 继续作为唯一的运行时与底层输出目标。
+> 关联：`docs/NOVICE_EDITING_PLAN.md`（零门槛编辑方案）、`docs/SLIDRAMA_SYNTAX.md`（原生语法规范，方案定稿）、`docs/DIRECTIVES.md`（兼容写法总表）、`docs/SLIDEV_BORROW_PLAN.md`、`docs/MARP_BORROW_PLAN.md`、`docs/ROADMAP.md`
 
 ## 1. 目标与非目标
 
@@ -28,27 +28,27 @@
 
 硬性约束：
 1. **Markdown 是唯一文档源**：指令只是页面/文档的轻量头部，不引入独立 JSON/数据库作为真源；正文始终是普通 Markdown。
-2. **指令块可省略**：不写 `muyan` 块的页面就是普通 Markdown 页面，行为不变化；指令只增强、不强迫。
-3. **行号稳定**：` ```muyan ` 块与文档 `muyan:` 配置在送入 cmark 前必须整块置空行，保持 `data-sourcepos` 与编辑器行号/滚动同步不漂移。
+2. **指令块可省略**：不写 `slidrama` 块的页面就是普通 Markdown 页面，行为不变化；指令只增强、不强迫。
+3. **行号稳定**：` ```slidrama ` 块与文档 `slidrama:` 配置在送入 cmark 前必须整块置空行，保持 `data-sourcepos` 与编辑器行号/滚动同步不漂移。
 4. **边输入边解析不打断输入**：
-   - 半成品/语法错误的 `muyan` 块只产生 diagnostic，并沿用上一份有效指令，不清空预览、不打断输入法、不抢焦点；
+   - 半成品/语法错误的 `slidrama` 块只产生 diagnostic，并沿用上一份有效指令，不清空预览、不打断输入法、不抢焦点；
    - 解析仍走后台/防抖链路，不能在每次按键同步重渲染整份 WebView；
    - 修改指令块的当前页/片段不无故丢失：保持当前 slide/fragment 状态，预览从当前页更新。
 5. **插入成本低**：斜杠/补全只插入最小可用块（例如 2–4 行），光标落在值的位置；不生成冗长 YAML 模板，不要求用户先记字段表。
 6. **与演示实时联动**：演示模式/演讲者 HUD/观众窗/手机遥控读取同一份编译结果；在编辑器改动指令后，后续渲染立即反映到演示，无需保存/重启。
 7. **性能预算**：普通 deck 解析/合并保持纯内存同步，单次渲染相对现有 300ms 防抖不引入可感知延迟；大文件不阻塞主线程。
-8. **菜单入口不强制迁移**：旧稿继续用 `.slide`/Marp/Slidev 写法；新插入的 canonical 片段才使用 `muyan` 语法，且可在设置中切换默认插入风格（如需要）。
+8. **菜单入口不强制迁移**：旧稿继续用 `.slide`/Marp/Slidev 写法；新插入的 canonical 片段才使用 `slidrama` 语法，且可在设置中切换默认插入风格（如需要）。
 
 ## 1.4 定稿决策（2026-12-17）
 
-1. **新增幕演原生语法 `muyan`**：文档开头 `muyan:` frontmatter + 页面开头 ` ```muyan ` YAML 块，作为唯一 canonical；旧 Reveal/Marp/Slidev 写法保留为兼容输入，不新增第三种行内 shorthand。
+1. **新增幕演原生语法 `slidrama`**：文档开头 `slidrama:` frontmatter + 页面开头 ` ```slidrama ` YAML 块，作为唯一 canonical；旧 Reveal/Marp/Slidev 写法保留为兼容输入，不新增第三种行内 shorthand。
 2. **Markdown 边写边演示为硬约束**：指令块可省略、整块置空行保行号、半成品 YAML 沿用上一份有效指令、不打断输入/IME/焦点、不闪回预览。
-3. **列表分步策略**：含 `muyan` 块的页面默认 `list: normal`，需要时写 `list: steps`；不含 `muyan` 的旧稿保持现有 `*` / `1)` 自动转 fragment 的兼容行为；Deck 可设 `marpListFragments: auto|always|off` 控制旧式转换。
-4. **严格度**：`muyan` 原生块未知 key / 非法枚举 / 错误类型 = error；旧方言 = warning 并保留兼容行为。
+3. **列表分步策略**：含 `slidrama` 块的页面默认 `list: normal`，需要时写 `list: steps`；不含 `slidrama` 的旧稿保持现有 `*` / `1)` 自动转 fragment 的兼容行为；Deck 可设 `marpListFragments: auto|always|off` 控制旧式转换。
+4. **严格度**：`slidrama` 原生块未知 key / 非法枚举 / 错误类型 = error；旧方言 = warning 并保留兼容行为。
 5. **背景冲突**：warning + 确定性优先级 `gradient > image > color`，不阻断渲染。
 6. **Slidev 兼容边界**：保留核心演示子集（click markers、17 layouts、代码 fence/魔法高亮、块 frontmatter、全局层、图标）；完整 MDC / Vue 插槽 / twoslash 不承诺。
 7. **明确不做**：Slidev `dragPos` 拖拽编辑、录制 + 摄像头小窗（用户已确认不做）。
-8. **入口策略**：所有菜单/斜杠/补全/速查默认生成 `muyan` canonical 写法；旧写法仅保留在「兼容语法」；`muyan` 可省略。
+8. **入口策略**：所有菜单/斜杠/补全/速查默认生成 `slidrama` canonical 写法；旧写法仅保留在「兼容语法」；`slidrama` 可省略。
 
 ## 2. 目标架构
 
@@ -86,7 +86,7 @@
 - **指令模型/合并器**：集中处理别名、类型、枚举、默认值、覆盖规则、冲突检测。
 - **编译器**：把合并结果输出成 `CompiledSlide`：
   - Reveal 原生 `meta` 属性（只输出 Reveal 支持的 `data-*` / `class` / `style`）
-  - 幕演扩展产物（如 `.muyan-bg-gradient`、`.marp-bg-pane`、`.muyan-code-tabs` 等）
+  - 幕演扩展产物（如 `.slidrama-bg-gradient`、`.marp-bg-pane`、`.slidrama-code-tabs` 等）
   - `notes`
   - `diagnostics`
 - **渲染后端**：Reveal 原生能力优先；扩展层只补 Reveal 4.3.1 没有的能力。
@@ -129,7 +129,7 @@
 | `paginate` | `true` / `false` / `skip` | `_paginate` / `paginate` / `data-paginate` |
 | `autoScaling` | Bool | 同名 / `data-auto-scaling` |
 | `autoAnimate` + Duration/Easing/Unmatched/Id/Restart | Mixed | 同名 / `data-auto-animate*` |
-| `slideTop` / `slideBottom` | Markdown string | 块级 frontmatter（Muyan 扩展） |
+| `slideTop` / `slideBottom` | Markdown string | 块级 frontmatter（Slidrama 扩展） |
 | `layerTop` / `layerBottom` | 渲染结果 | 模型自动补齐，不直接由用户填 |
 | `dataState` | String | `.slide data-state` 透传 |
 
@@ -164,7 +164,7 @@
 
 ### 5.1 固定优先级（高 → 低）
 ```text
-1. 幕演显式语法（如未来 `<muyan>` / `muyan:` 配置块存在）
+1. 幕演显式语法（如未来 `<slidrama>` / `slidrama:` 配置块存在）
 2. 块级 Slidev frontmatter（页首 ```yaml）
 3. Reveal `.slide` 注释属性
 4. Marp 单页指令（下划线 `_xxx`）
@@ -185,7 +185,7 @@
 struct DirectiveDiagnostic {
     enum Severity { case error, warning, info }
     let severity: Severity
-    let source: DirectiveSource   // .reveal / .marp / .slidev / .muyan
+    let source: DirectiveSource   // .reveal / .marp / .slidev / .slidrama
     let key: String
     let slideIndex: Int?
     let line: Int?
@@ -213,9 +213,9 @@ struct DirectiveDiagnostic {
 
 ### R3 渲染输出契约
 - Reveal 原生只接受白名单属性（`class`, `style`, `data-background*`, `data-transition`, `data-visibility`, `data-auto-animate*`, `data-auto-scaling`, `data-state` 等）。
-- 幕演扩展输出必须使用自有 class 前缀/命名空间（`muyan-*`），并附带 CSS/JS 钩子；不得伪造 Reveal 不认识的 `data-*` 期望其自动工作。
+- 幕演扩展输出必须使用自有 class 前缀/命名空间（`slidrama-*`），并附带 CSS/JS 钩子；不得伪造 Reveal 不认识的 `data-*` 期望其自动工作。
 - 已知需由扩展层实现：`backgroundGradient`、Marp split/multi background、17 个 Slidev layouts、code tabs、icons、global layers、`autoScaling`、`paginate: skip`、`arrowMode`、`codeTheme`。
-- 扩展层输出必须考虑样式隔离，不能覆盖 `.muyan-layer`、`.marp-bg-pane` 等既有层级（见风险项）。
+- 扩展层输出必须考虑样式隔离，不能覆盖 `.slidrama-layer`、`.marp-bg-pane` 等既有层级（见风险项）。
 
 ### R4 解析鲁棒性
 - `.slide` 属性 quote-aware 切分（逗号、引号、转义）。
@@ -271,62 +271,62 @@ struct DirectiveDiagnostic {
   - `docs/COMPATIBILITY_MATRIX.md`（Phase 2 产出）：Reveal / Marp / Slidev 每项状态
 - 每次改动同步 `docs/CHANGELOG.md`、`docs/PROGRESS.md`、`docs/ROADMAP.md`。
 - 版本号冻结在 v0.34.3，直到哥明确说发布；不自动 push/tag/Release。
-- 重大重构前备份到 `~/Backups/Muyan/Muyan-backup-<timestamp>/`。
+- 重大重构前备份到 `~/Backups/Slidrama/Slidrama-backup-<timestamp>/`。
 
 ## 7. 开发线路（Phases）
 
 ### Phase 0：规范冻结与安全网（本轮已完成）
-- [x] `docs/MUYAN_SYNTAX.md` 定稿：deck/slide 语法、字段表、优先级、诊断、兼容映射、Markdown 边写边演示硬约束
+- [x] `docs/SLIDRAMA_SYNTAX.md` 定稿：deck/slide 语法、字段表、优先级、诊断、兼容映射、Markdown 边写边演示硬约束
 - [x] `docs/DIRECTIVES_UNIFICATION_PLAN.md` 定稿：架构、Phase、R1–R10、决策记录
-- [x] 基线：`MuyanTests` 50/50 + `MuyanCoreTests` 4/4；`SD_SMOKE_RDFIX`（RDFIX_OK: true）
-- [x] 重构前备份到 `~/Backups/Muyan/Muyan-backup-<timestamp>/`（已执行）
+- [x] 基线：`SlidramaTests` 50/50 + `SlidramaCoreTests` 4/4；`SD_SMOKE_RDFIX`（RDFIX_OK: true）
+- [x] 重构前备份到 `~/Backups/Slidrama/Slidrama-backup-<timestamp>/`（已执行）
 - 验收：文档评审通过；不改代码行为。
 
-### Phase 1：`muyan` 解析器 + 统一模型 + 注册表（下一步）
-**目标**：把 `muyan` 原生写法接入，同时旧写法行为完全不变。
+### Phase 1：`slidrama` 解析器 + 统一模型 + 注册表（下一步）
+**目标**：把 `slidrama` 原生写法接入，同时旧写法行为完全不变。
 
-- [x] 新增 `MuyanDirectiveParser`：
-  - [x] 解析文档 frontmatter 的 `muyan:` 命名空间（`version/theme/size/.../globalLayers/defaults/advanced`）
-  - [x] 解析每个 slide 开头的 ` ```muyan ` YAML 块（嵌套 `background` / `autoAnimate` / `layers` / `notes`）
+- [x] 新增 `SlidramaDirectiveParser`：
+  - [x] 解析文档 frontmatter 的 `slidrama:` 命名空间（`version/theme/size/.../globalLayers/defaults/advanced`）
+  - [x] 解析每个 slide 开头的 ` ```slidrama ` YAML 块（嵌套 `background` / `autoAnimate` / `layers` / `notes`）
   - [x] `size` 预设（16:9/4:3/9:16/1280x720/{width,height}）换算
   - [x] 块整块置空行，保持 sourcepos/行号同步
   - [x] 半成品 YAML 失败时沿用上一份有效指令并记录 diagnostic（不打断编辑）
 - [x] 补齐 `DirectiveDiagnostic` / `DirectiveSource` / `SlideDirectives` / 独立 `DeckDirectives` 类型 / `DirectiveRegistry`
-- [x] 固化优先级：muyan 页面块 > Slidev yaml 块 > .slide > Marp spot > Marp carried > muyan 文档显式 > muyan.defaults > 顶层 config/Marp 全局/headmatter > defaultConfig
-- [x] `muyan` 严格校验：未知 key / 错误类型 / 非法枚举 → error；背景冲突 → warning
-- [x] 列表策略：含 `muyan` 块页面默认 `list: normal`；`list: steps` 显式启用；旧稿无 `muyan` 保留 auto 兼容；Deck `marpListFragments`
+- [x] 固化优先级：slidrama 页面块 > Slidev yaml 块 > .slide > Marp spot > Marp carried > slidrama 文档显式 > slidrama.defaults > 顶层 config/Marp 全局/headmatter > defaultConfig
+- [x] `slidrama` 严格校验：未知 key / 错误类型 / 非法枚举 → error；背景冲突 → warning
+- [x] 列表策略：含 `slidrama` 块页面默认 `list: normal`；`list: steps` 显式启用；旧稿无 `slidrama` 保留 auto 兼容；Deck `marpListFragments`
 - [x] 旧方言适配器只产出原始条目，不直接写 `Slide.meta`（Compat/MarpCompat、SlidevCompat、RevealLegacyCompat 只读解析，主流程统一编译）
-- [x] 新增单测：`testMuyanSyntaxV1`（muyan deck/slide 解析、嵌套 background/autoAnimate、优先级、严格校验、列表策略）；旧稿单测全通过
-- 验收：旧单测 51/51+4/4 通过 + `SD_SMOKE_MUYANSYNTAX` MUYANSYNTAX_OK: true；golden/缓存/注册表待下一批
+- [x] 新增单测：`testSlidramaSyntaxV1`（slidrama deck/slide 解析、嵌套 background/autoAnimate、优先级、严格校验、列表策略）；旧稿单测全通过
+- 验收：旧单测 51/51+4/4 通过 + `SD_SMOKE_SLIDRAMASYNTAX` SLIDRAMASYNTAX_OK: true；golden/缓存/注册表待下一批
 
 ### Phase 2：编译出口与扩展层统一
 - [x] 所有 `meta`/HTML 只由编译器输出；旧方言适配器收口到 Compat/，无重复写 meta 路径
 - [x] 修复已知渲染缺陷：
-  - [x] 渐变 CSS 排除 `.muyan-layer` / `.marp-bg-pane` / `.marp-header` / `.marp-footer`，不改变图层定位（GRADLAYER_OK: true）
+  - [x] 渐变 CSS 排除 `.slidrama-layer` / `.marp-bg-pane` / `.marp-header` / `.marp-footer`，不改变图层定位（GRADLAYER_OK: true）
   - [x] `.slide: data-background` 与 image/color 的冗余属性归一清理（媒体背景移除 data-background）
   - [x] `data-paginate` 跨页及全局/local true/false 状态清理（local true 时自动启用页号层，PAGINATELOCAL_OK: true）
   - [x] `style scoped` 支持 `@media` / `@supports` / `@keyframes`（递归作用域，keyframes 不加前缀）
   - [x] 背景冲突固定优先级 `gradient > image > color`
-  - [x] `muyan.defaults` 与 `deck` 覆盖关系（含 defaults.list / layers）
+  - [x] `slidrama.defaults` 与 `deck` 覆盖关系（含 defaults.list / layers）
 - [x] 扩展层 CSS/JS 在 App 模板与 standalone exporter 双端同步（StandaloneHTMLExporter 直接复用 RevealJSBridge.templateHTML；paginate/autoScaling 等已同步）
 - [x] 运行时探针：默认 1280×720、gradient+layers、code fence 混合、Marp color/paginate、Slidev layout/魔法高亮、Auto-Animate 真实 morph、standalone 一致性、背景视频/双分屏均已覆盖
 - 验收：单测 + 定向探针通过；视觉截图核对关键组合。
 
 ### Phase 3：入口与诊断统一
-- [x] Muyan 指令子菜单/补全由 `DirectiveRegistry` 生成；旧兼容 Marp 斜杠子菜单已移除；通用插入分类保留固定菜单
-- [x] 新建「Muyan 指令」入口：斜杠 + 插入菜单插入最小 ` ```muyan ` 块；背景模板与文档级 `muyan:` 配置已接入；已有块通过更新/合并字段回写
-- [x] 斜杠「Muyan 指令 ▸」/ 插入菜单「Muyan 指令」子菜单已由 `DirectiveRegistry` 生成；` ```muyan ` 块内补全已接入注册表（key/枚举/嵌套上下文）；速查表新增「Muyan 原生」分类；右键菜单已接入 Muyan 指令/背景（注册表驱动），设置同步已补工具提示/提示说明
-- [x] `muyan` fence 语法高亮 + key/value 自动补全 + 嵌套 background 补全（补全含 autoAnimate/layers；高亮按 frontmatter 配色）
+- [x] Slidrama 指令子菜单/补全由 `DirectiveRegistry` 生成；旧兼容 Marp 斜杠子菜单已移除；通用插入分类保留固定菜单
+- [x] 新建「Slidrama 指令」入口：斜杠 + 插入菜单插入最小 ` ```slidrama ` 块；背景模板与文档级 `slidrama:` 配置已接入；已有块通过更新/合并字段回写
+- [x] 斜杠「Slidrama 指令 ▸」/ 插入菜单「Slidrama 指令」子菜单已由 `DirectiveRegistry` 生成；` ```slidrama ` 块内补全已接入注册表（key/枚举/嵌套上下文）；速查表新增「Slidrama 原生」分类；右键菜单已接入 Slidrama 指令/背景（注册表驱动），设置同步已补工具提示/提示说明
+- [x] `slidrama` fence 语法高亮 + key/value 自动补全 + 嵌套 background 补全（补全含 autoAnimate/layers；高亮按 frontmatter 配色）
 - [x] `DeckPreflight` 接入 `DirectiveDiagnostic`，定位 slide index/行号（key+slide；行号字段已保留）
 - [x] 兼容语速查分类统一为「兼容语法（只读）」：筛选所有 legacy 条目（Marp/Reveal/Slidev 旧写法），只读禁插，普通分类/全部继续隐藏
 - 验收：新增指令只改一处即可同步出现于所有入口；菜单默认生成 canonical，旧写法仍可用。
 
 ### Phase 4：文档、迁移与 AI 指南
-- [x] `docs/DIRECTIVES.md` 改为兼容参考并指向 `MUYAN_SYNTAX.md` / `COMPATIBILITY_MATRIX.md`；不再作为推荐语法文档
+- [x] `docs/DIRECTIVES.md` 改为兼容参考并指向 `SLIDRAMA_SYNTAX.md` / `COMPATIBILITY_MATRIX.md`；不再作为推荐语法文档
 - [x] 新增 `docs/COMPATIBILITY_MATRIX.md`：Reveal/Marp/Slidev 每项状态与限制
-- [x] 新增 built-in `muyan-kit`《幕演原生语法》canonical 模板（旧 `reveal-kit` 兼容示例保留）
-- [x] 旧稿迁移指南：`docs/MIGRATION_TO_MUYAN.md`（.slide / Marp / Slidev → muyan 对照；一键迁移暂不做）
-- [x] AI authoring 指南：`docs/AGENTS.md`（muyan 语法 + 内容→功能映射 + 自检清单）
+- [x] 新增 built-in `slidrama-kit`《幕演原生语法》canonical 模板（旧 `reveal-kit` 兼容示例保留）
+- [x] 旧稿迁移指南：`docs/MIGRATION_TO_SLIDRAMA.md`（.slide / Marp / Slidev → slidrama 对照；一键迁移暂不做）
+- [x] AI authoring 指南：`docs/AGENTS.md`（slidrama 语法 + 内容→功能映射 + 自检清单）
 - 验收：文档与实现 key 一致；测试覆盖文档示例可渲染。
 
 ### Phase 5：验证、收尾与（按指示）发布
@@ -359,22 +359,22 @@ struct DirectiveDiagnostic {
 | 重构改变旧稿渲染 | 用户已有 Markdown 突变 | golden 测试 + 逐字段旧/新对照 + 保留旧路径直到等价 |
 | 扩展层 CSS 互相覆盖 | 渐变页/背景页/图层错位 | 统一命名空间 + 明确层级规则 + 组合探针 |
 | 方言语义冲突（Slidev headmatter vs Marp carry） | 用户预期不一致 | 优先级表 + diagnostic + 迁移说明 |
-| `muyan` 块半成品导致预览闪断 | 破坏边写边演示 | 沿用上一次有效编译结果 + diagnostic，不应用半成品 |
+| `slidrama` 块半成品导致预览闪断 | 破坏边写边演示 | 沿用上一次有效编译结果 + diagnostic，不应用半成品 |
 | 范围膨胀（想 100% 兼容 Slidev） | 长期无法收口 | 明确“兼容子集”边界；MDC/dragPos/录制不做或单独立项 |
 | 文档与实现漂移 | 用户找不到/写了没效果 | 注册表生成文档，CI/测试检查文档 key 覆盖 |
 | 版本/发布混乱 | 未授权推送 | 保持 v0.34.3 本地迭代，仅按指示发布 |
 
 ## 10. 决策记录（原开放问题已定稿）
-1. **幕演原生语法**：已确认新增；采用 `muyan:` frontmatter + ` ```muyan ` slide 块两级写法，详见 `docs/MUYAN_SYNTAX.md`。
-2. **`*` / `1)` 列表**：含 `muyan` 块页面默认普通列表，`list: steps` 才分步；旧稿无 `muyan` 保持自动转换兼容；Deck 级 `marpListFragments: auto|always|off` 可调。
-3. **未知 key 策略**：`muyan` 原生 error；旧方言 warning。
+1. **幕演原生语法**：已确认新增；采用 `slidrama:` frontmatter + ` ```slidrama ` slide 块两级写法，详见 `docs/SLIDRAMA_SYNTAX.md`。
+2. **`*` / `1)` 列表**：含 `slidrama` 块页面默认普通列表，`list: steps` 才分步；旧稿无 `slidrama` 保持自动转换兼容；Deck 级 `marpListFragments: auto|always|off` 可调。
+3. **未知 key 策略**：`slidrama` 原生 error；旧方言 warning。
 4. **背景冲突**：warning + 固定优先级 `gradient > image > color`。
 5. **Slidev MDC 兼容深度**：正式不承诺/不做；仅保证已列核心子集。
 6. **Slidev dragPos / 录制+摄像头**：用户决定不做。
 
 ## 11. Definition of Done（整体完成标准）
 - [x] 只有一套解析/合并/编译路径，无重复 key switch（Compat 只做只读方言解析）
-- [x] `muyan` 原生语法（deck frontmatter + slide 块）可用，且为菜单默认 canonical
+- [x] `slidrama` 原生语法（deck frontmatter + slide 块）可用，且为菜单默认 canonical
 - [x] 三方言全部走 `DirectiveRegistry` + `DirectiveCompiler`
 - [x] 指令相关 UI 入口由注册表生成且中英双语（通用插入分类保留固定菜单）
 - [x] 诊断可定位非法/冲突/不支持项

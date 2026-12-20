@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.35.1
+# 幕演 Slidrama v0.35.1
 
 v0.35.1 聚焦编辑器工具栏收纳、`⋯` 菜单分组和斜杠补全完善。
 
@@ -23,11 +23,11 @@ v0.35.1 聚焦编辑器工具栏收纳、`⋯` 菜单分组和斜杠补全完善
 
 ## 安装
 
-1. 下载 `Muyan-0.35.1-arm64.dmg`
+1. 下载 `Slidrama-0.35.1-arm64.dmg`
 2. 拖入 Applications
 3. 首次启动（ad-hoc 签名、未公证）右键 → 打开，或执行：
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Muyan.app
+   xattr -dr com.apple.quarantine /Applications/Slidrama.app
    ```
 
 ## 从源码构建
@@ -40,7 +40,7 @@ bash Scripts/make_dmg.sh
 
 ## 校验和
 
-- 文件：`Muyan-0.35.1-arm64.dmg`
+- 文件：`Slidrama-0.35.1-arm64.dmg`
 - SHA-256：`df95d3da13d18e42911624975f07093bd52d4de519d257fbb513b26ae164957b`
 
 ## License
@@ -49,9 +49,9 @@ MIT License（Copyright © 2026 zlizpro）；内置第三方组件见 `THIRD_PAR
 
 ---
 
-# Muyan v0.35.1 · English
+# Slidrama v0.35.1 · English
 
-Muyan v0.35.1 improves narrow editor toolbars, reorganizes the overflow menu into groups, and completes slash-completion localization.
+Slidrama v0.35.1 improves narrow editor toolbars, reorganizes the overflow menu into groups, and completes slash-completion localization.
 
 ## Changes
 
@@ -74,11 +74,11 @@ Muyan v0.35.1 improves narrow editor toolbars, reorganizes the overflow menu int
 
 ## Install
 
-1. Download `Muyan-0.35.1-arm64.dmg`
+1. Download `Slidrama-0.35.1-arm64.dmg`
 2. Drag to Applications
 3. First launch (ad-hoc signed): right-click → Open, or:
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Muyan.app
+   xattr -dr com.apple.quarantine /Applications/Slidrama.app
    ```
 
 ## Build from source
@@ -91,7 +91,7 @@ bash Scripts/make_dmg.sh
 
 ## Checksum
 
-- File: `Muyan-0.35.1-arm64.dmg`
+- File: `Slidrama-0.35.1-arm64.dmg`
 - SHA-256: `df95d3da13d18e42911624975f07093bd52d4de519d257fbb513b26ae164957b`
 
 ## License

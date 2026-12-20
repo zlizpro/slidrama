@@ -24,7 +24,7 @@
 - 验证（SD_SMOKE_P2NEW）：2 页文本 PDF 搜索「关键词」→ hits=2 pages=[0,1]；UI `rows=2 hits=2 first=0 status=[2 个结果 · 第 1/2 个]`；下一个 → h=1
 
 ## P2-2 白屏 W
-- Reveal 模板：`html.muyan-whiteout body::after` 白色全屏遮罩；JS `Muyan.setWhiteout`，导航键冻结条件加入 `whiteout`
+- Reveal 模板：`html.slidrama-whiteout body::after` 白色全屏遮罩；JS `Slidrama.setWhiteout`，导航键冻结条件加入 `whiteout`
 - `AppModel.isWhitedOut` / `toggleWhiteout()`：仅黑/白观众窗，演讲者预览与 HUD 保持可见；与 blackout 互斥（进入白屏会先关黑屏，反之亦然）；进入时释放激光/画笔
 - 入口：演讲中按 **W**；HUD 工具行第 5 个按钮「白屏」（68×60，激活显示「恢复」）；显示菜单「白屏 / 恢复（W）」
 - 验证：editor preview `locked=true`（不遮盖），audience `{blackout:false, whiteout:true}`；HUD `恢复:68x60:state1`
@@ -36,21 +36,21 @@
 - 验证：画 2 笔 → undo `1` → redo `2`
 
 ## P2-4 白画布（SlidePilot DRAW-04）
-- Reveal 模板新增 `#muyan-whiteboard` 全屏白底层（z-index 99996，位于幻灯片之上、画笔层 99997 之下）；`html.muyan-whitecanvas` 显示
-- 每页两个画笔层：普通 `sN` 与白画布 `sNw`；白画布激活时 `Muyan.inkKey()` 自动带 `w` 后缀，笔迹互不混合；撤销/重做/清页都按当前可见画布操作
+- Reveal 模板新增 `#slidrama-whiteboard` 全屏白底层（z-index 99996，位于幻灯片之上、画笔层 99997 之下）；`html.slidrama-whitecanvas` 显示
+- 每页两个画笔层：普通 `sN` 与白画布 `sNw`；白画布激活时 `Slidrama.inkKey()` 自动带 `w` 后缀，笔迹互不混合；撤销/重做/清页都按当前可见画布操作
 - 同步：`whiteCanvas` 状态通过 `PreviewWebView.setWhiteCanvas`/`AudienceWindowController.setWhiteCanvas` 广播，`inkRedraw` 消息带 `white` 标记，观众窗按 `sNw` 重绘；实时笔画走 `drawInk` 直接同步
 - 入口：演讲中按 **⌃⇧K**；HUD 画笔栏新增「白画布」开关（pushOnPushOff，`whiteCanvas=1`）；显示菜单「白画布（⌃⇧K）」
 - 旁车 JSON 增加 `s0w` 等白画布键；导出带批注 PDF 只取 `sN`（白画布笔迹不混入 PDF）
-- 验证（SD_SMOKE_WC）：开启后 editor/audience 均 `muyan-whitecanvas`、`wb=block`、`key=s0w`；画一笔 n=1、旁车含 s0w；关闭回到 `key=s0` n=0；再开 n=1；undo 0 → redo 1；快照角落 (255,255,255) 白色
+- 验证（SD_SMOKE_WC）：开启后 editor/audience 均 `slidrama-whitecanvas`、`wb=block`、`key=s0w`；画一笔 n=1、旁车含 s0w；关闭回到 `key=s0` n=0；再开 n=1；undo 0 → redo 1；快照角落 (255,255,255) 白色
 
 ## P2-5 跨页淡入 / 激光外观 / 手机遥控
 ### 跨页淡入
-- 显示菜单新增「跨页淡入（0.4s）」开关（UserDefaults `muyan.crossfade`）；开启后 `RevealJSBridge.loadCall` 强制注入 `transition: fade`（`fade` 0.4s），作用于 Markdown 与 PDF 演示；切换即时重渲染预览
+- 显示菜单新增「跨页淡入（0.4s）」开关（UserDefaults `slidrama.crossfade`）；开启后 `RevealJSBridge.loadCall` 强制注入 `transition: fade`（`fade` 0.4s），作用于 Markdown 与 PDF 演示；切换即时重渲染预览
 - 验证：默认 `transition=slide` → 开启 `fade` → 关闭 `slide`
 
 ### 激光外观（指针外观）
 - 模板新增激光样式 class：`pointer-dot`（18px 黑芯白边圆点）、`pointer-ring`（30px 红色圆环）；默认红色激光
-- 预览与观众窗同步（`PreviewWebView.setLaserStyle` / `AudienceWindowController.setLaserStyle`），设置存 `muyan.laserStyle`
+- 预览与观众窗同步（`PreviewWebView.setLaserStyle` / `AudienceWindowController.setLaserStyle`），设置存 `slidrama.laserStyle`
 - 入口：显示菜单 →「激光外观 ▸ 红色激光 / 白色圆点 / 红色圆环」（带勾选状态）
 - 验证：dot → preview/audience 均 `pointer-dot 18px`；ring → 均 `pointer-ring 30px`；默认恢复 14px
 

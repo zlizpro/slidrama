@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.5.1
+# 幕演 Slidrama v0.5.1
 
 修复：演讲期间观众窗被误关闭后可直接从演讲控制栏恢复。
 
@@ -9,7 +9,7 @@
 - 关闭观众窗不会结束演讲（Esc / 结束演讲才结束）
 
 ## 安装
-下载 `Muyan-0.5.1-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。
+下载 `Slidrama-0.5.1-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。
 
 ## English
 **Fix**: the Audience window can now be restored after closing it during a talk.

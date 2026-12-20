@@ -10,7 +10,7 @@ PROJ="$(pwd)"
 echo "==> swift build -c release"
 swift build -c release
 
-BIN=".build/release/Muyan"
+BIN=".build/release/Slidrama"
 APP="$PROJ/build/Slidrama.app"
 
 rm -rf "$APP"
@@ -48,7 +48,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 		<string>zh-Hans</string>
 		<string>en</string>
 	</array>
-	<key>CFBundleIdentifier</key><string>dev.muyan.app</string>
+	<key>CFBundleIdentifier</key><string>dev.slidrama.app</string>
 	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundleIconName</key><string>AppIcon</string>
 	<key>CFBundleVersion</key><string>0.35.1</string>

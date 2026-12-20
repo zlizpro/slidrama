@@ -2,7 +2,7 @@
 
 > 状态：规划文档（2026-12-17，v0.34.3 之后未发布阶段）
 > 目标：让第一次打开幕演、完全不懂 Markdown 的用户，也能不靠教程完成一份可演示的稿子；同时保留 Markdown 源码真源，让熟练用户随时展开并控制一切。
-> 关联：`docs/MUYAN_SYNTAX.md`、`docs/AGENTS.md`、`docs/DIRECTIVES_UNIFICATION_PLAN.md`、`docs/COMPATIBILITY_MATRIX.md`
+> 关联：`docs/SLIDRAMA_SYNTAX.md`、`docs/AGENTS.md`、`docs/DIRECTIVES_UNIFICATION_PLAN.md`、`docs/COMPATIBILITY_MATRIX.md`
 
 ## 1. 背景
 
@@ -10,7 +10,7 @@
 
 - 标题要打 `#`？分页要打 `---`？
 - 两栏、背景、动画要写 `layout:` / `background:` / YAML 缩进？
-- `muyan` 块、frontmatter 是什么？写错会不会坏？
+- `slidrama` 块、frontmatter 是什么？写错会不会坏？
 - 图片怎么放？备注在哪？设置藏在哪里？
 
 核心问题不是“用户笨”，而是**界面把 Markdown 语法当成了使用前提**。
@@ -21,8 +21,8 @@
 1. **零学习启动**：不需要先学 Markdown 语法，打开就能新建并做出一份演示。
 2. **常见操作可发现**：布局、背景、换页、动画、插入图片、分页、备注等常见操作都有可见按钮/卡片/表单。
 3. **不惩罚错误**：输入中途出错不打断输入、不清空预览；错误提示用人话 + 可一键修复。
-4. **渐进式源码**：用户随时能展开看 Markdown / `muyan` 源码；高级用户不被削弱。
-5. **单真源**：仍然只有一份 `.md` 文档，所有可视化操作都转成 canonical Markdown / `muyan` 写回。
+4. **渐进式源码**：用户随时能展开看 Markdown / `slidrama` 源码；高级用户不被削弱。
+5. **单真源**：仍然只有一份 `.md` 文档，所有可视化操作都转成 canonical Markdown / `slidrama` 写回。
 6. **离线可用**：不依赖任何在线 AI 或网络即可完成新手流程。
 
 ### 2.2 非目标
@@ -35,9 +35,9 @@
 
 1. **用户看到的是“页面”，不是“语法”**
    - 页面缩略图、设置卡片、按钮、表单是第一层。
-   - `muyan` / `.slide` / Marp / Slidev 旧写法收在「源码视图」或折叠卡片里。
+   - `slidrama` / `.slide` / Marp / Slidev 旧写法收在「源码视图」或折叠卡片里。
 2. **所有可视化操作都写回 Markdown**
-   - 复用现有纯函数：`MarkdownPipeline.updateDeckConfig`、`updateMuyanDeckFields`、`updateMuyanSlideField`、`updateMuyanSlideBackground`、`updateBlockYamlField/Background` 等。
+   - 复用现有纯函数：`MarkdownPipeline.updateDeckConfig`、`updateSlidramaDeckFields`、`updateSlidramaSlideField`、`updateSlidramaSlideBackground`、`updateBlockYamlField/Background` 等。
    - 不引入第二份文档真源；不改变正文。
 3. **操作必须可见**
    - 遵循既有 UI 偏好：主按钮大、带文字标签、样式与现有原生控件一致；选项多用下拉框；不把关键功能只藏在快捷键/菜单里。
@@ -86,8 +86,8 @@
 - **中间写作区**：
   - 顶部是「本页设置」卡片（当前页的布局/背景/换页/可见性/页码/列表/自动动画）；
   - 下方是正文编辑；
-  - `muyan` 块在简洁视图折叠成可读卡片，不默认展示 YAML；
-  - 顶部有「文档设置」卡片，折叠 frontmatter 的 `muyan:` 配置。
+  - `slidrama` 块在简洁视图折叠成可读卡片，不默认展示 YAML；
+  - 顶部有「文档设置」卡片，折叠 frontmatter 的 `slidrama:` 配置。
 - **右侧预览**：实时同步；点击预览页可跳转左侧对应页面/光标。
 - **窗口顶部/工具栏**：`＋ 插入`、`本页设置`、`文档设置`、`开始演示`、搜索命令入口（⌘K）。
 
@@ -118,11 +118,11 @@
   - 复制页：复制当前 slide 源文本（含首部指令块）
   - 删除页：二次确认/可撤销；至少保留 1 页
   - 上移/下移/拖动排序
-  - 设为封面/章节/结束：写 `layout:` 到 muyan 块（无块则创建）
+  - 设为封面/章节/结束：写 `layout:` 到 slidrama 块（无块则创建）
 - 不要求用户手写 `---`；同时保留大纲/文本模式（可切换或折叠）。
 
 ### 5.3 本页设置卡片（核心）
-- 数据来源：当前页的 `MuyanSlideSpec`（解析 `muyan` 块得到）；若当前页使用旧写法（`.slide` / block yaml / Marp），卡片显示当前生效值并标注「兼容写法」。
+- 数据来源：当前页的 `SlidramaSlideSpec`（解析 `slidrama` 块得到）；若当前页使用旧写法（`.slide` / block yaml / Marp），卡片显示当前生效值并标注「兼容写法」。
 - 表单字段（下拉/色板/开关，不暴露 YAML）：
   - 布局 `layout`
   - 背景：纯色（预设+自定义色）/ 渐变预设 / 图片选择 / 清除
@@ -134,12 +134,12 @@
   - 演讲备注（独立多行输入）
   - 顶部/底部层（可选折叠在“更多”）
 - 写入规则：
-  - 页面已有 `muyan` 块 → 用 `updateMuyanSlideField` / `updateMuyanSlideBackground` 修改，不重复 key
+  - 页面已有 `slidrama` 块 → 用 `updateSlidramaSlideField` / `updateSlidramaSlideBackground` 修改，不重复 key
   - 页面是旧 block yaml → 用 `updateBlockYamlField/Background`
   - 页面只有 `.slide` 注释 → 用 `updateSlideMeta`
-  - 无任何指令 → 交互写入时创建最小 ` ```muyan ` 块
+  - 无任何指令 → 交互写入时创建最小 ` ```slidrama ` 块
 - 所有写入走现有 `applyTextReplacementPreservingCaret`，保留撤销、自动保存和预览稳定。
-- 「展开源码」直接定位并展开对应的 `muyan` 块。
+- 「展开源码」直接定位并展开对应的 `slidrama` 块。
 
 ### 5.4 文档设置卡片
 - 折叠文档顶部 frontmatter；展示：
@@ -149,7 +149,7 @@
   - 页码显示
   - 方向键模式 / 代码主题 / 自动缩放
   - 全局顶部/底部层
-- 写回 `MarkdownPipeline.updateDeckConfig`（已有：优先 muyan 块，旧稿顶层）。
+- 写回 `MarkdownPipeline.updateDeckConfig`（已有：优先 slidrama 块，旧稿顶层）。
 - 主题面板/设置中心与卡片保持同步。
 
 ### 5.5 插入工具栏与选区工具条
@@ -172,14 +172,14 @@
 - 底层复用 `DirectiveRegistry` 和现有动作；命令面板只是另一个可见入口，不另发明语法。
 
 ### 5.7 错误处理与预检
-- 未闭合/半成品 muyan YAML：沿用上一份有效设置 + 温和状态条，不弹英文 YAML 错误。
+- 未闭合/半成品 slidrama YAML：沿用上一份有效设置 + 温和状态条，不弹英文 YAML 错误。
 - 预检面板：人话问题列表 + 「修复」按钮（例如补缺失版本、移除冲突背景、修正非法枚举、转换旧写法）。
 - 半成品/错误不阻塞输入、不抢焦点、不闪回第一页。
 
 ### 5.8 简洁视图 / 源码视图
 - 设置项 `SettingsStore.simpleEditingMode`（或 View 菜单切换）：
-  - 简洁视图：折叠 `muyan` 块和 frontmatter 显示为卡片；保留正文编辑。
-  - 源码视图：完全现有 Markdown 编辑体验；显示 `muyan` 源码、frontmatter、兼容写法。
+  - 简洁视图：折叠 `slidrama` 块和 frontmatter 显示为卡片；保留正文编辑。
+  - 源码视图：完全现有 Markdown 编辑体验；显示 `slidrama` 源码、frontmatter、兼容写法。
 - 两视图共用同一份 `textView` 文本和撤销栈，切换不写文件格式、不转换正文。
 - 首次启动默认简洁视图；老用户可一键切源码/关闭引导。（待拍板：老用户升级默认值）
 
@@ -192,8 +192,8 @@
             ↓
 PageActionService / DeckActionService
             ↓
-MarkdownPipeline 纯函数（updateDeckConfig / updateMuyanSlideField /
-updateMuyanSlideBackground / updateBlockYamlField / updateSlideMeta …）
+MarkdownPipeline 纯函数（updateDeckConfig / updateSlidramaSlideField /
+updateSlidramaSlideBackground / updateBlockYamlField / updateSlideMeta …）
             ↓
 新 Markdown 文本 → applyTextReplacementPreservingCaret
             ↓
@@ -201,7 +201,7 @@ updateMuyanSlideBackground / updateBlockYamlField / updateSlideMeta …）
 ```
 
 - 不新增独立文档 JSON；不保存两套状态。
-- 页面设置卡片从当前编译结果 + 当前页 `muyan` 解析值回显；写入后同步刷新。
+- 页面设置卡片从当前编译结果 + 当前页 `slidrama` 解析值回显；写入后同步刷新。
 - 所有新控制入口尽量从 `DirectiveRegistry` 取值/枚举，避免再次出现“UI 有、解析没有”的漂移。
 
 ### 6.2 需要新增/改造的组件
@@ -218,7 +218,7 @@ updateMuyanSlideBackground / updateBlockYamlField / updateSlideMeta …）
 | `PreflightFixService` | 诊断 → 人话修复动作 |
 
 ### 6.3 关键实现注意
-1. **折叠 `muyan` 块不能破坏文本/source maps**：
+1. **折叠 `slidrama` 块不能破坏文本/source maps**：
    - 优先方案：`MarkdownTextView` 支持“折叠显示范围”，文本存储保持原样，只在渲染层隐藏/替换为卡片视图；光标进入块内自动展开（类似代码折叠）。
    - 备选方案（P0 降级）：不在编辑器内隐藏行，只在写作区上方显示「本页设置」卡片，源码块仍可见但弱化显示；P1 再做折叠。
 2. **缩略图性能**：复用 `RevealJSBridge.templateHTML()` / slide html，在本地 WKWebView 渲染，不访问网络；懒加载+缓存，避免编辑按键卡顿。
@@ -242,11 +242,11 @@ updateMuyanSlideBackground / updateBlockYamlField / updateSlideMeta …）
 - 验收：新用户不看文档，5 分钟内完成 4 页演示（封面/目录/图文/结束）并进入演示；所有操作可撤销；旧稿不破坏。
 
 ### P1：更顺滑的编辑体验
-- [x] `muyan` 块 / frontmatter 在简洁视图中折叠（「显示 → 折叠设置块」/设置→编辑，默认关闭；光标进入展开；仅改显示属性）
+- [x] `slidrama` 块 / frontmatter 在简洁视图中折叠（「显示 → 折叠设置块」/设置→编辑，默认关闭；光标进入展开；仅改显示属性）
 - [x] 命令面板（顶部「命令…」按钮，中文/英文关键词过滤；复用斜杠菜单动作）
 - [x] 页面缩略图拖动排序、右键菜单
-- [x] 拖拽/粘贴图片自动入 `assets/`（已有智能粘贴）；本页设置条背景图片选择器（复制到 assets 并写入 muyan/block yaml，自动识别已有图片背景）
-- [x] Preflight 修复按钮：一键修复溢出页 `autoScaling` + `muyan.size` 引号 + background 冲突 + 非法枚举/布尔值（`PreflightRepair.fixInvalidEnums`）；未闭合/半成品 YAML 仍只诊断不清洗
+- [x] 拖拽/粘贴图片自动入 `assets/`（已有智能粘贴）；本页设置条背景图片选择器（复制到 assets 并写入 slidrama/block yaml，自动识别已有图片背景）
+- [x] Preflight 修复按钮：一键修复溢出页 `autoScaling` + `slidrama.size` 引号 + background 冲突 + 非法枚举/布尔值（`PreflightRepair.fixInvalidEnums`）；未闭合/半成品 YAML 仍只诊断不清洗
 - [x] 缩略图/预览联动：点侧栏行 → 光标/预览/状态栏同步；点预览元素 → 侧栏行与光标定位；缩略图异步刷新不丢选中
 - 验收：连续操作 100 次编辑无卡顿/不丢焦点；IME 输入正常；缩略图不阻塞输入。
 
@@ -259,8 +259,8 @@ updateMuyanSlideBackground / updateBlockYamlField / updateSlideMeta …）
 ## 8. 兼容与数据规则
 
 1. 简洁视图只是显示层/操作层，**不修改旧稿格式**；旧 `.slide` / Marp / Slidev 写法照常渲染。
-2. 新操作优先写 canonical `muyan`；页已有旧写法时：
-   - 简单字段（transition/background/visibility/paginate/list/autoScaling/autoAnimate）写入优先级最高的现有块（muyan > block yaml > `.slide`）；
+2. 新操作优先写 canonical `slidrama`；页已有旧写法时：
+   - 简单字段（transition/background/visibility/paginate/list/autoScaling/autoAnimate）写入优先级最高的现有块（slidrama > block yaml > `.slide`）；
    - 不删除旧字段以外的内容。
 3. 编辑期间：
    - 文本仍是唯一真源，可随时切源码视图查看/修改
@@ -284,7 +284,7 @@ updateMuyanSlideBackground / updateBlockYamlField / updateSlideMeta …）
 - 探针：
   - `SD_SMOKE_PAGEACTIONS`：新页/复制/删除/排序后 slide 数与源文本正确
   - `SD_SMOKE_SLIDECARD`：卡片修改布局/背景/换页 → Markdown 更新 + 预览生效
-  - `SD_SMOKE_DECKCARD`：文档卡片修改 → `muyan:`/顶层正确
+  - `SD_SMOKE_DECKCARD`：文档卡片修改 → `slidrama:`/顶层正确
   - `SD_SMOKE_INSERTTOOLBAR`：按钮/拖拽插入图片与区块
   - `SD_SMOKE_SIMPLEMODE`：简洁/源码视图切换不丢文本/撤销栈
 - 真实交互验收：用鼠标完成“新建→加页→改两栏→加背景→插图片→备注→开始演示”，全程不用键盘语法；再用源码视图确认生成的 Markdown 干净。
@@ -294,13 +294,13 @@ updateMuyanSlideBackground / updateBlockYamlField / updateSlideMeta …）
 
 1. **老用户默认视图**：新用户默认简洁视图；已有用户升级后首次启动询问一次，之后记住选择。
 2. **页面缩略图侧栏位置**：与大纲做「页面 / 大纲」分段切换，默认「页面」。
-3. **旧写法页面编辑**：表单只改对应旧字段，不强制转换；用户主动点「转为 Muyan 设置」才转换。
+3. **旧写法页面编辑**：表单只改对应旧字段，不强制转换；用户主动点「转为 Slidrama 设置」才转换。
 4. **P0 折叠程度**：先做写作区上方设置卡片 + 块仍可见；P1 再做编辑器内折叠。
 5. **首批模板卡片**：工作汇报 / 教学课件 / 分享演讲 / 产品介绍。
 
 ## 12. Definition of Done（整体）
 - [ ] 第一次打开的用户不用学 Markdown 能完成一份 4 页演示
-- [ ] 常用页面/文档操作全部有可见入口，且写回合法 Markdown/muyan
+- [ ] 常用页面/文档操作全部有可见入口，且写回合法 Markdown/slidrama
 - [ ] 源码视图永远可用，文本真源不被隐藏格式替代
 - [ ] 旧写法稿件编辑不丢属性、不强制迁移
 - [ ] 输入/IME/焦点/撤销/预览稳定

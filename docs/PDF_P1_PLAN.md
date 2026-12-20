@@ -7,7 +7,7 @@
 
 | # | 功能 | SlidePilot 对应 | 状态 |
 |---|---|---|---|
-| P1-1 | PDF 每页备注（HUD 可编辑，旁车 `<pdf>.muyan-notes.json` 自动保存/读取；PDF 重载保留） | NOTES | ✅ 已完成 |
+| P1-1 | PDF 每页备注（HUD 可编辑，旁车 `<pdf>.slidrama-notes.json` 自动保存/读取；PDF 重载保留） | NOTES | ✅ 已完成 |
 | P1-2 | PDF 书签大纲 + 页面跳转菜单（HUD 页码旁 ▾；书签层级 + 全部页面） | LAY-06 / LAY-12 | ✅ 已完成 |
 | P1-3 | PDF 变化自动重载并保留当前页 | DOC-08 | ✅ 已完成（P0 打磨） |
 | P1-4 | 页面缩略图导航面板（点击跳页/当前页高亮） | LAY-06 / LAY-11 | ✅ 已完成（悬浮面板；显示菜单「PDF 页面缩略图」/ HUD 页码 ▾ →「页面缩略图…」） |
@@ -18,7 +18,7 @@
 
 ### P1-1 PDF 备注 sidecar
 - `PDFDeck` 增加 `notesByPage`，`deck` 改为按需构建（Slides 的 notes 注入备注文本，不重渲染页面位图）
-- 旁车文件：`<pdf>.muyan-notes.json`（`{"1": "..."}` 形式；空则删除）
+- 旁车文件：`<pdf>.slidrama-notes.json`（`{"1": "..."}` 形式；空则删除）
 - `AppModel.applyNote` 在 PDF 模式下写入 `PDFDeck.notesByPage` + 保存旁车，不触碰 PDF
 - 打开 PDF 自动读取旁车备注；PDF 自动重载时保留备注
 - HUD 备注框在 PDF 模式恢复可编辑（不再禁用）
@@ -48,7 +48,7 @@ P1_REOPEN_NOTES: ["这是第二页备注"]（重新打开 PDF 备注恢复）
 - 入口：显示菜单「PDF 页面缩略图」；演讲中 HUD 页码 `▾` 菜单顶部「页面缩略图…」；关闭面板可再用入口打开
 
 ### P1-5 导出带笔迹 PDF（保留矢量）
-- 统一**画笔坐标映射**：新增 `Muyan.inkFrame()`；画笔坐标从「整窗口归一化」改为「当前幻灯片/PDF 页面实际内容矩形归一化」：
+- 统一**画笔坐标映射**：新增 `Slidrama.inkFrame()`；画笔坐标从「整窗口归一化」改为「当前幻灯片/PDF 页面实际内容矩形归一化」：
   - PDF 页：取 `.pdf-slide img` 的 `object-fit: contain` 内容矩形（去掉黑边/letterbox）
   - Markdown：取 `.reveal .slides` 舞台矩形
   - 预览窗口、观众窗、导出三处坐标统一，跨宽高比不再错位

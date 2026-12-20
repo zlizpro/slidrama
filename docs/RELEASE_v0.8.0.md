@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.8.0 · 演讲控制台 HUD 改版（方案 A）
+# 幕演 Slidrama v0.8.0 · 演讲控制台 HUD 改版（方案 A）
 
 ## 新界面
 - **头部**：演讲控制 + 时钟 + 观众窗 / 移动 幽灵按钮
@@ -14,4 +14,4 @@
 - 22 项单测 + `Scripts/regression.sh` 13 项回归全部通过
 
 ## 安装
-下载 `Muyan-0.8.0-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。
+下载 `Slidrama-0.8.0-arm64.dmg`，拖入「应用程序」覆盖旧版（macOS 14+ · Apple Silicon）。

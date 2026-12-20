@@ -24,7 +24,7 @@ graph TD
     end
 
     FS["FileWatcher\nFSEvents 目录监听"]
-    SET["SettingsStore\nUserDefaults muyan.*"]
+    SET["SettingsStore\nUserDefaults slidrama.*"]
     TH["ThemeSheet / NewDeckSheet\n主题·动画·模板选择"]
     DOC["AppModel + Document\n当前文件/书签/三窗协调"]
 
@@ -68,11 +68,11 @@ graph TD
 
 ## 关键数据流
 
-1. **编辑→预览**：输入 300ms → `MarkdownPipeline.render` → `loadCall(jumpTo:)` → `Muyan.load()`（destroy→重建 DOM→initialize→落在光标页）
-2. **光标→预览**：选区变化 120ms → `slideIndex` → `Muyan.goto(i)`（不重渲染）
+1. **编辑→预览**：输入 300ms → `MarkdownPipeline.render` → `loadCall(jumpTo:)` → `Slidrama.load()`（destroy→重建 DOM→initialize→落在光标页）
+2. **光标→预览**：选区变化 120ms → `slideIndex` → `Slidrama.goto(i)`（不重渲染）
 3. **外部改动→编辑**：FSEvents（300ms 防抖）→ 比对磁盘/缓冲 → 干净则静默重载，脏则冲突横幅
 4. **主题应用**：工具栏/面板 → `updateFrontmatter` 只改头两行 → 走正常编辑管线（可撤销、自动保存）
-5. **主题发现**：扫描 `~/Library/Application Support/Muyan/reveal/theme/*.css` → 未知文件生成通用卡片
+5. **主题发现**：扫描 `~/Library/Application Support/Slidrama/reveal/theme/*.css` → 未知文件生成通用卡片
 6. **三窗同步**：演讲者窗 `slidechanged`（WKScriptMessage 桥）→ `AppModel.presenterMoved` → 观众窗 `goto`；渲染完成时 `publish(deck)` 推给观众/演讲者（必须显式 `jumpTo` 保页）
 7. **备注回写**：暂停 NOTES 编辑 400ms → `updateNote` 只改该页注释 → 走编辑器管线
 8. **快编面板**：⌘E 浮层全文档编辑 → 350ms 防抖 → `updateTextFromPresenter` → 编辑器整替 → 三窗跟随
@@ -82,7 +82,7 @@ graph TD
 12. **资产 staging**：`__manifest.txt`（路径+大小）对比 → 变化才覆盖式同步（保留用户主题）
 13. **首启引导**：didFinishLaunching → 无文档且未标记 → 欢迎页；三个入口复用 ⌘N/打开目录/示例拷贝
 14. **导出**：逐页 `Reveal.slide(i)` → 0.28s → `takeSnapshot`（16:9 中心裁切）→ PNG 或 PDFKit 合成；导出期关转场、结束还原
-15. **最近/模板**：UserDefaults `muyan.recentFiles` + 菜单代理动态生成；模板扫描 App Support/Muyan/templates
+15. **最近/模板**：UserDefaults `slidrama.recentFiles` + 菜单代理动态生成；模板扫描 App Support/Slidrama/templates
 16. **演示模式**：`startPresentation()` 统一编排（屏幕分配/单屏降级/Esc 监听）；`endPresentation()` 关窗回编辑器，窗口关闭回调兜底；结束时 `jumpToSlide(讲者当前页)`
 17. **下一页缩略图**：演讲者窗内第二个 PreviewWebView 载同一 deck，`nextTargetIndex()` 随翻页 goTo（末页钳制）
 18. **观众窗放映形态**：borderless + 铺满副屏 + level mainMenu+1 + 忽略鼠标（不进原生全屏 Space，避免另一屏被压黑）；仅在该 displayID 隐藏光标

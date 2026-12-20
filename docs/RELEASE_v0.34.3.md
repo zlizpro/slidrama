@@ -1,4 +1,4 @@
-# 幕演 Muyan v0.34.3
+# 幕演 Slidrama v0.34.3
 
 v0.34.3 修复演讲者界面顶部栏左侧背景色与整体顶部栏不一致的问题。
 
@@ -23,11 +23,11 @@ v0.34.3 修复演讲者界面顶部栏左侧背景色与整体顶部栏不一致
 
 ## 安装
 
-1. 下载 `Muyan-0.34.3-arm64.dmg`
+1. 下载 `Slidrama-0.34.3-arm64.dmg`
 2. 拖入 Applications
 3. 首次启动（ad-hoc 签名、未公证）右键 → 打开，或执行：
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Muyan.app
+   xattr -dr com.apple.quarantine /Applications/Slidrama.app
    ```
 
 ## 从源码构建
@@ -40,7 +40,7 @@ bash Scripts/make_dmg.sh
 
 ## 校验和
 
-- 文件：`Muyan-0.34.3-arm64.dmg`
+- 文件：`Slidrama-0.34.3-arm64.dmg`
 - SHA-256：`39db8ad9498563d8398925db2cd4b9ada3b6914aa8b7b825fee0a68deb8f30ee`
 
 ## License
@@ -49,7 +49,7 @@ MIT License（Copyright © 2026 zlizpro）；内置第三方组件见 `THIRD_PAR
 
 ---
 
-# Muyan v0.34.3 · English
+# Slidrama v0.34.3 · English
 
 Fixes the presenter top-bar background mismatch on the left side.
 
@@ -74,11 +74,11 @@ Fixes the presenter top-bar background mismatch on the left side.
 
 ## Install
 
-1. Download `Muyan-0.34.3-arm64.dmg`
+1. Download `Slidrama-0.34.3-arm64.dmg`
 2. Drag to Applications
 3. First launch (ad-hoc signed): right-click → Open, or:
    ```bash
-   xattr -dr com.apple.quarantine /Applications/Muyan.app
+   xattr -dr com.apple.quarantine /Applications/Slidrama.app
    ```
 
 ## Build from source
@@ -91,7 +91,7 @@ bash Scripts/make_dmg.sh
 
 ## Checksum
 
-- File: `Muyan-0.34.3-arm64.dmg`
+- File: `Slidrama-0.34.3-arm64.dmg`
 - SHA-256: `39db8ad9498563d8398925db2cd4b9ada3b6914aa8b7b825fee0a68deb8f30ee`
 
 ## License
