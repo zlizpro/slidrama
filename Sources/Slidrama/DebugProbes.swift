@@ -6844,6 +6844,45 @@ extension AppDelegate {
                 }
             }
         }
+        if ProcessInfo.processInfo.environment["SD_SMOKE_SHARECENTER"] == "1" {
+            setvbuf(stdout, nil, _IONBF, 0)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                MainActor.assumeIsolated { AppModel.shared.openPath(URL(fileURLWithPath: "sample/slides.md").path) }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                MainActor.assumeIsolated {
+                    NSApp.activate(ignoringOtherApps: true)
+                    AppModel.shared.editorWindow?.presentShareCenter()
+                }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) {
+                MainActor.assumeIsolated {
+                    guard let win = AppModel.shared.editorWindow?.window,
+                          let sheet = win.attachedSheet,
+                          let root = sheet.contentView else {
+                        print("SHARECENTER_OK: false reason=no-sheet")
+                        exit(0)
+                    }
+                    var popups: [NSPopUpButton] = []
+                    var buttons: [NSButton] = []
+                    func walk(_ v: NSView) {
+                        if let p = v as? NSPopUpButton { popups.append(p) }
+                        if let b = v as? NSButton { buttons.append(b) }
+                        for sub in v.subviews { walk(sub) }
+                    }
+                    walk(root)
+                    let popupFrame = popups.first.map { $0.convert($0.bounds, to: root) } ?? .zero
+                    let buttonFrames = buttons.map { $0.convert($0.bounds, to: root) }
+                    let titleOK = popups.first?.titleOfSelectedItem?.isEmpty == false
+                    let buttonsOK = buttonFrames.count >= 2 && buttonFrames.allSatisfy { $0.width >= 50 && $0.height >= 20 && root.bounds.contains($0) }
+                    let ok = sheet.frame.width >= 400 && sheet.frame.height >= 170
+                        && popupFrame.width >= 300 && popupFrame.height >= 20 && titleOK && buttonsOK
+                    print("SHARECENTER_SHEET: frame=\(sheet.frame) popup=\(popupFrame) items=\(popups.first?.numberOfItems ?? 0) buttons=\(buttonFrames)")
+                    print("SHARECENTER_OK: \(ok) buttons=\(buttonsOK) title=\(titleOK) sheet=\(Int(sheet.frame.width))x\(Int(sheet.frame.height))")
+                    exit(0)
+                }
+            }
+        }
 
     }
 }

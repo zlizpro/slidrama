@@ -8,7 +8,7 @@
 
 ## 快照
 
-> 未发布（v0.37.0 之后）：修复导出中心弹窗塌缩/控件重叠（ExportCenter 使用显式 accessoryView 容器）；新增 `SD_SMOKE_EXPORTCENTER` 探针验证。
+> 未发布（v0.37.0 之后）：修复导出中心与分享中心弹窗塌缩/控件重叠（均使用显式 accessoryView 容器）；其余弹窗已审计；新增 `SD_SMOKE_EXPORTCENTER` 与 `SD_SMOKE_SHARECENTER` 探针验证。
 
 > v0.37.0（2026-12-20）：新增 Intel x86_64 支持；按架构分别构建（`build_app.sh` 默认主机架构，`SLIDRAMA_ARCH=x86_64` 交叉构建；`make_dmg.sh` 分别出 `-arm64.dmg` / `-x86_64.dmg` 并只安装主机架构）；已用 Rosetta 验证 x86_64 探针；详见 `docs/RELEASE_v0.37.0.md`。
 

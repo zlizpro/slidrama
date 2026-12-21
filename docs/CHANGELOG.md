@@ -3,6 +3,8 @@
 ### 未发布
 - 修复导出中心（File → 导出 → 导出中心…）弹窗塌缩、控件重叠导致无法使用：`NSAlert.accessoryView` 改用显式 400×176 容器 frame 并约束内部 NSStackView；现在格式/范围/页码/两个复选框/导出取消按钮全部完整显示
 - 新增 `SD_SMOKE_EXPORTCENTER` 探针：断言 sheet = 432×314、下拉框/复选框/按钮宽度与容器 bounds 正常
+- 排查其余 11 处 `NSAlert.accessoryView` 弹窗：发现「分享中心」同样把 `frame = .zero` 的下拉框直接作为 accessoryView（仅加宽度约束），已改为 380×32 显式容器；其余弹窗均已使用显式 frame，无同类塌缩
+- 新增 `SD_SMOKE_SHARECENTER` 探针：断言 sheet = 412×187、下拉框 380×28、继续/取消按钮 frame 正常
 
 # v0.37.0 · 2026-12-20
 

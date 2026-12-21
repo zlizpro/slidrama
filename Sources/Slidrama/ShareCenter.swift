@@ -26,14 +26,18 @@ final class ShareCenterController: NSObject {
         items.append(("package", L10n.t("导出数据包 .slidrama", "Export Data Package (.slidrama)")))
         popup.removeAllItems()
         popup.addItems(withTitles: items.map(\.1))
-        popup.widthAnchor.constraint(equalToConstant: 360).isActive = true
+        // Give NSAlert an explicitly sized accessory container; a zero-frame
+        // popup with only a width constraint collapses inside the alert.
+        popup.frame = NSRect(x: 0, y: 2, width: 380, height: 28)
+        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 380, height: 32))
+        accessory.addSubview(popup)
 
         let a = NSAlert()
         a.messageText = L10n.t("分享中心", "Share Center")
         let status = L10n.t("手机遥控：\(remoteOn ? "已开启" : "未开启") · 局域网分享：\(lanOn ? "已开启" : "未开启")",
                              "Phone Remote: \(remoteOn ? "On" : "Off") · LAN Share: \(lanOn ? "On" : "Off")")
         a.informativeText = status + "\n" + L10n.t("选择一种方式后继续", "Choose a method to continue")
-        a.accessoryView = popup
+        a.accessoryView = accessory
         a.addButton(withTitle: L10n.t("继续", "Continue"))
         a.addButton(withTitle: L10n.t("取消", "Cancel"))
         self.alert = a
