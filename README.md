@@ -4,7 +4,7 @@
 
 **本地优先的 macOS 演示 App**：内置 Markdown 编辑器 + Reveal.js 实时预览 + 集成演讲者界面 + 观众窗，同时支持把 **PDF 直接作为演示文稿** 播放。纯 Swift 实现，零 Node、零浏览器依赖，资源全部内嵌，首次启动即可完全离线使用。
 
-> 当前版本：**v0.37.0**（macOS 14+ · Apple Silicon / Intel；分别提供 arm64 与 x86_64 两个独立 DMG）；main 分支持续增加功能，最新能力见下方功能说明。
+> 当前版本：**v0.37.1**（macOS 14+ · Apple Silicon / Intel；分别提供 arm64 与 x86_64 两个独立 DMG）；main 分支持续增加功能，最新能力见下方功能说明。
 >
 > 英文品牌名：**Slidrama**（原名 Muyan）。内部模块、Bundle ID 已统一为 Slidrama；旧文档中的 `muyan:` 语法、`.muyan` 数据包/旁车与旧设置会自动兼容并迁移。
 
@@ -45,7 +45,7 @@
 
 ## 安装（DMG）
 
-1. 从 [Releases](https://github.com/zlizpro/slidrama/releases) 下载对应架构的 DMG：Apple Silicon 选 `Slidrama-0.37.0-arm64.dmg`，Intel Mac 选 `Slidrama-0.37.0-x86_64.dmg`
+1. 从 [Releases](https://github.com/zlizpro/slidrama/releases) 下载对应架构的 DMG：Apple Silicon 选 `Slidrama-0.37.1-arm64.dmg`，Intel Mac 选 `Slidrama-0.37.1-x86_64.dmg`
 2. 打开 DMG，把 **Slidrama.app** 拖入 **Applications**
 3. 首次启动若被 Gatekeeper 拦截（本应用为 ad-hoc 签名、未做 Apple 公证），在「应用程序」里**右键 → 打开**，或执行：
 

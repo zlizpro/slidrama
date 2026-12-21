@@ -49,7 +49,7 @@ enum UpdateChecker {
            !v.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             return v
         }
-        return "0.37.0"
+        return "0.37.1"
     }
 
     /// Strips a leading `v`/`V` and whitespace from a release tag.

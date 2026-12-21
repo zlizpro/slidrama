@@ -1,3 +1,14 @@
+# v0.37.1 · 2026-12-21
+
+## 发布摘要
+- 修复「导出中心」弹窗塌缩、控件重叠导致无法使用：`NSAlert.accessoryView` 改为显式 400×176 容器 + 内部 NSStackView 约束；格式/范围/页码/复选框/导出取消按钮全部正常显示
+- 修复「分享中心」弹窗同类问题：下拉框改用显式 380×32 容器，选项与继续/取消按钮正常显示
+- 审计其余 10 处 `NSAlert.accessoryView` 弹窗，均已有显式 frame，无同类塌缩
+- 新增 `SD_SMOKE_EXPORTCENTER`（sheet=432×314）与 `SD_SMOKE_SHARECENTER`（sheet=412×187）探针
+- 验证：`swift test` 98/98 + 4/4；两架构 DMG 校验；按要求未跑全量 regression
+- 发布包：`Slidrama-0.37.1-arm64.dmg`（SHA-256 `7bde2ad618ae455d7e7c836deb982c9d8cd99fe096c19e27e26da6505ae47feb`）；`Slidrama-0.37.1-x86_64.dmg`（SHA-256 `e9c0dd410b1781721a8b1b795f84560d0dfed025d15172387d20ddcbef5702d5`）
+- 发布说明：`docs/RELEASE_v0.37.1.md`
+
 ## 2026-12-21
 
 ### 未发布
