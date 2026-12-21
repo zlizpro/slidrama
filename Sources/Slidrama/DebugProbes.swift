@@ -6788,6 +6788,62 @@ extension AppDelegate {
                 }
             }
         }
+        if ProcessInfo.processInfo.environment["SD_SMOKE_EXPORTCENTER"] == "1" {
+            setvbuf(stdout, nil, _IONBF, 0)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                MainActor.assumeIsolated { AppModel.shared.openPath(URL(fileURLWithPath: "sample/slides.md").path) }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                MainActor.assumeIsolated {
+                    NSApp.activate(ignoringOtherApps: true)
+                    AppModel.shared.editorWindow?.presentExportCenter()
+                }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) {
+                MainActor.assumeIsolated {
+                    guard let win = AppModel.shared.editorWindow?.window,
+                          let sheet = win.attachedSheet,
+                          let root = sheet.contentView else {
+                        print("EXPORTCENTER_OK: false reason=no-sheet")
+                        exit(0)
+                    }
+                    struct Info { let cls: String; let text: String; let frame: CGRect }
+                    func collect(_ v: NSView) -> [Info] {
+                        var out: [Info] = []
+                        let cls = String(describing: type(of: v))
+                        var text = ""
+                        if let b = v as? NSButton { text = b.title }
+                        else if let p = v as? NSPopUpButton { text = p.titleOfSelectedItem ?? "" }
+                        else if let t = v as? NSTextField { text = t.stringValue }
+                        out.append(Info(cls: cls, text: text, frame: v.convert(v.bounds, to: sheet.contentView)))
+                        for sub in v.subviews { out += collect(sub) }
+                        return out
+                    }
+                    let all = collect(root)
+                    let buttonInfos = all.filter { $0.cls.contains("Button") && !$0.text.isEmpty }
+                    let popups = all.filter { $0.cls.contains("PopUp") }
+                    print("EXPORTCENTER_SHEET: frame=\(sheet.frame) content=\(root.frame)")
+                    for i in all where !i.text.isEmpty {
+                        print("EXPORTCENTER_ITEM: \(i.cls) text=[\(i.text)] frame=\(i.frame)")
+                    }
+                    let exports = buttonInfos.first { $0.text.contains("导出…") }
+                    let cancels = buttonInfos.first { $0.text == "取消" }
+                    let check1 = buttonInfos.first { $0.text.contains("含演讲备注") || $0.text.contains("speaker notes") }
+                    let check2 = buttonInfos.first { $0.text.contains("动画片段") || $0.text.contains("per fragment") }
+                    let popupOK = popups.contains { $0.frame.width >= 250 }
+                    let checkOK = (check1?.frame.width ?? 0) >= 100 && (check2?.frame.width ?? 0) >= 100
+                    let buttonsOK = (exports?.frame.width ?? 0) >= 60 && (cancels?.frame.width ?? 0) >= 50
+                    let boundsOK = root.bounds.width >= 380 && root.bounds.height >= 160
+                    let ok = sheet.frame.width >= 420 && sheet.frame.height >= 250 && popupOK && checkOK && buttonsOK && boundsOK
+                    print("EXPORTCENTER_OK: \(ok) sheet=\(Int(sheet.frame.width))x\(Int(sheet.frame.height)) popup=\(popupOK) checks=\(checkOK) buttons=\(buttonsOK) bounds=\(boundsOK)")
+                    if ProcessInfo.processInfo.environment["SD_SMOKE_EXPORTCENTER_HOLD"] == "1" {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 7.0) { exit(0) }
+                    } else {
+                        exit(0)
+                    }
+                }
+            }
+        }
 
     }
 }

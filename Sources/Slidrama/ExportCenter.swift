@@ -78,10 +78,23 @@ final class ExportCenterController: NSObject {
         form.addArrangedSubview(notesCheck)
         form.addArrangedSubview(fragmentsCheck)
 
+        // NSAlert does not size an Auto Layout accessory view by itself; without an
+        // explicit container frame the stack collapses and rows/buttons overlap.
+        let accessory = NSView(frame: NSRect(x: 0, y: 0, width: 400, height: 176))
+        form.translatesAutoresizingMaskIntoConstraints = false
+        accessory.addSubview(form)
+        NSLayoutConstraint.activate([
+            form.leadingAnchor.constraint(equalTo: accessory.leadingAnchor),
+            form.topAnchor.constraint(equalTo: accessory.topAnchor),
+            form.trailingAnchor.constraint(lessThanOrEqualTo: accessory.trailingAnchor),
+            form.bottomAnchor.constraint(lessThanOrEqualTo: accessory.bottomAnchor)
+        ])
+        accessory.layoutSubtreeIfNeeded()
+
         let a = NSAlert()
         a.messageText = L10n.t("导出", "Export")
         a.informativeText = L10n.t("选择格式、范围与选项后继续", "Choose a format, range and options to continue")
-        a.accessoryView = form
+        a.accessoryView = accessory
         a.addButton(withTitle: L10n.t("导出…", "Export…"))
         a.addButton(withTitle: L10n.t("取消", "Cancel"))
         self.alert = a
