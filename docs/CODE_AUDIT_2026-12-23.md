@@ -44,3 +44,11 @@
   - SlideThumbnailService 仍固定 0.22s/页等待
   - FileWatcher C 回调与 deinit 的理论 use-after-free 窗口
   - 测试 102 条（新增 4 条回归）；仍缺 UI 流程/缩略图/PDFSchemeHandler 停止语义的自动化测试
+
+
+## 续修（16:36，剩余 1–3 项）
+- `AppModel.breakTimer` 改 Timer + RunLoop.main.add(_:forMode: .common)（滚动/菜单时休息倒计时不再停）
+- `Document.saveAsync(completion:)`：串行后台队列 `dev.slidrama.documentwrite` 写盘，顺序写；EditorWindowController.save 用 saveAsync，写完后才触发 DeckHistory 快照（保持先后）；同步 save() 保留
+- `AppModel.openPath`：≤64KB 同步读（保持小文档/探针即时性），>64KB 后台读 + openGeneration 防过期；`openPDF`：PDFDeck 解析 + OCR 缓存加载挪后台，主线程 apply，`pdfOpenGeneration` 防过期，并去掉 document! 强解包
+- `SlidramaDirectiveParser.clearSlideCache()` 接入 `reloadDocument()`（lastValidSlides 随文档切换清理）
+- 验证：SD_SMOKE_PDF / PDFSWITCH / PDFOCR / EDITOR2 / MARP0 通过；swift test 102/0；build_app OK

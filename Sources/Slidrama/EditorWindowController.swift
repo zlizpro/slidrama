@@ -4173,6 +4173,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         thumbWorkItem?.cancel()
         slideThumbnails = [:]
         SlideThumbnailService.shared.invalidateAll()
+        SlidramaDirectiveParser.clearSlideCache()
         if !doc.isPDF { pdfNavigator?.hide() }
         applyPDFChromeVisibility()
         if doc.isPDF {
@@ -4683,8 +4684,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             }
         }
         doc.text = textView.string
-        doc.save()
-        DeckHistory.snapshotAfterSave(url: doc.fileURL)
+        let url = doc.fileURL
+        doc.saveAsync { DeckHistory.snapshotAfterSave(url: url) }
         isDirty = false
         lastSaveAt = Date()
         updateWindowTitle()

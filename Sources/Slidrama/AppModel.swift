@@ -53,6 +53,31 @@ final class Document {
         }
     }
 
+    /// Serial background writer so a save never blocks the main thread on large
+    /// files / network volumes. Writes are ordered; `completion` runs on the
+    /// main queue after this write lands (used to order history snapshots).
+    private static let writeQueue = DispatchQueue(label: "dev.slidrama.documentwrite", qos: .utility)
+
+    @discardableResult
+    func saveAsync(completion: (@MainActor () -> Void)? = nil) -> Bool {
+        guard !isPDF else { return false }
+        guard fileURL.lastPathComponent != ".DS_Store" else { return false }
+        let payload = text
+        let url = fileURL
+        let box = DocumentSaveCompletion(completion)
+        Document.writeQueue.async {
+            do {
+                try payload.write(to: url, atomically: true, encoding: .utf8)
+            } catch {
+                print("Slidrama: save failed: \(error)")
+            }
+            if let completion = box.value {
+                DispatchQueue.main.async { MainActor.assumeIsolated { completion() } }
+            }
+        }
+        return true
+    }
+
 }
 
 enum StageState: String, Equatable {
@@ -271,29 +296,48 @@ final class AppModel {
         editorWindow?.refreshPDFOCRStatus()
     }
 
+    private var pdfOpenGeneration = 0
+
     func openPDF(url: URL, bookmark: Data? = nil) {
-        guard let pdf = PDFDeck(url: url, splitMode: splitNotesMode(for: url)) else {
-            NSAlert(error: L10n.t("无法打开 PDF（可能已加密、损坏或为空）",
-                                  "Can't open PDF (encrypted, damaged, or empty).")).runModal()
-            return
+        pdfOpenGeneration += 1
+        let gen = pdfOpenGeneration
+        let split = splitNotesMode(for: url)
+        let notes = loadPDFNotes(for: url)
+        // PDF parsing / pagination can be slow on big files: do it off-main,
+        // then hop back to apply on the main actor.
+        let box = PDFOpenResultBox()
+        DispatchQueue.global(qos: .userInitiated).async {
+            box.pdf = PDFDeck(url: url, splitMode: split)
+            box.ocr = PDFOCRService.load(for: url)
+            DispatchQueue.main.async { MainActor.assumeIsolated {
+                guard self.pdfOpenGeneration == gen else { return }
+                guard let pdf = box.pdf else {
+                    NSAlert(error: L10n.t("无法打开 PDF（可能已加密、损坏或为空）",
+                                          "Can't open PDF (encrypted, damaged, or empty).")).runModal()
+                    return
+                }
+                pdf.notesByPage = notes
+                pdf.ocrTextsByPage = box.ocr
+                RecentFiles.add(url.deletingLastPathComponent().path)
+                self.welcomeWindow?.close()
+                self.welcomeWindow = nil
+                self.editorWindow?.showWindow(nil)
+                PDFSchemeHandler.setAllowedPDF(url)
+                let doc = Document(folderURL: url.deletingLastPathComponent(),
+                                   fileURL: url, text: "", bookmark: bookmark, pdfDeck: pdf)
+                self.document = doc
+                self.editorWindow?.reloadDocument()
+                self.audienceWindow?.reload(document: doc)
+                self.editorWindow?.startWatching()
+                self.startPDFOCRIfNeeded(url: url)
+                NSApplication.shared.activate(ignoringOtherApps: true)
+            } }
         }
-        pdf.notesByPage = loadPDFNotes(for: url)
-        pdf.ocrTextsByPage = PDFOCRService.load(for: url)
-        RecentFiles.add(url.deletingLastPathComponent().path)
-        welcomeWindow?.close()
-        welcomeWindow = nil
-        editorWindow?.showWindow(nil)
-        PDFSchemeHandler.setAllowedPDF(url)
-        document = Document(folderURL: url.deletingLastPathComponent(),
-                            fileURL: url, text: "", bookmark: bookmark, pdfDeck: pdf)
-        editorWindow?.reloadDocument()
-        audienceWindow?.reload(document: document!)
-        editorWindow?.startWatching()
-        startPDFOCRIfNeeded(url: url)
-        NSApplication.shared.activate(ignoringOtherApps: true)
     }
 
     /// Open by filesystem path (CLI arg / `open -a Slidrama`).
+    private var openGeneration = 0
+
     func openPath(_ path: String) {
         let url = URL(fileURLWithPath: path)
         var isDir: ObjCBool = false
@@ -310,9 +354,24 @@ final class AppModel {
         } else {
             file = url
         }
-        guard let file, let data = try? Data(contentsOf: file) else { return }
-        open(fileURL: file, folderURL: folder,
-             text: String(decoding: data, as: UTF8.self), bookmark: nil)
+        guard let file else { return }
+        let size = ((try? FileManager.default.attributesOfItem(atPath: file.path))?[.size] as? NSNumber)?.intValue ?? 0
+        if size <= 64 * 1024 {
+            guard let data = try? Data(contentsOf: file) else { return }
+            open(fileURL: file, folderURL: folder,
+                 text: String(decoding: data, as: UTF8.self), bookmark: nil)
+            return
+        }
+        openGeneration += 1
+        let gen = openGeneration
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let data = try? Data(contentsOf: file)
+            DispatchQueue.main.async { MainActor.assumeIsolated {
+                guard let self, self.openGeneration == gen, let data else { return }
+                self.open(fileURL: file, folderURL: folder,
+                          text: String(decoding: data, as: UTF8.self), bookmark: nil)
+            } }
+        }
     }
 
     func save() {
@@ -1093,9 +1152,12 @@ final class AppModel {
         breakRemaining = m * 60
         breakTimer?.invalidate()
         updateBreakTick()
-        breakTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+        let tick = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.updateBreakTick() }
         }
+        // Common modes keep the break countdown ticking during scrolling/menus.
+        RunLoop.main.add(tick, forMode: .common)
+        breakTimer = tick
     }
 
     private func updateBreakTick() {
@@ -2333,4 +2395,17 @@ private final class OCRRunFlag: @unchecked Sendable {
         defer { lock.unlock() }
         return cancelled
     }
+}
+
+
+/// Carries optional save completion callback into the background write queue.
+private final class DocumentSaveCompletion: @unchecked Sendable {
+    let value: (@MainActor () -> Void)?
+    init(_ value: (@MainActor () -> Void)?) { self.value = value }
+}
+
+/// Result box for async PDF open.
+private final class PDFOpenResultBox: @unchecked Sendable {
+    var pdf: PDFDeck?
+    var ocr: [String: String] = [:]
 }
