@@ -1372,10 +1372,6 @@ enum RevealJSBridge {
         "window.Slidrama && window.Slidrama.goto(\(index), \(fragment));"
     }
 
-    static func currentSlideIndexJS() -> String {
-        "JSON.stringify({h: window.Slidrama.current[0], total: window.Slidrama.total})"
-    }
-
     private static func escapeJS(_ json: String) -> String {
         // The JSON is embedded inside a single-quoted JS string literal:
         // escape backslashes and single quotes.

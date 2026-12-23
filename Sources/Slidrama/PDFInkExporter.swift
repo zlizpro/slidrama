@@ -142,7 +142,7 @@ enum PDFInkExporter {
             path.line(to: p1)
         }
         guard started else { return }
-        let ann = PDFAnnotationInk(bounds: box, forType: .ink, withProperties: nil)
+        let ann = PDFAnnotation(bounds: box, forType: .ink, withProperties: nil)
         ann.color = color.withAlphaComponent(hi ? 0.35 : 1.0)
         let border = PDFBorder()
         border.lineWidth = max(0.8, rawWidth * box.width / 1000.0 * (hi ? 3 : 1))

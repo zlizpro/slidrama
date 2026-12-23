@@ -1081,7 +1081,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
     @objc func showStoredDataAction() { AppModel.shared.showStoredDataManager() }
 
     @objc func rerunPDFOCRAction() { AppModel.shared.rerunPDFOCR() }
-    @objc func openAudienceWindow() { AppModel.shared.ensureAudienceWindow().showWindow(nil) }
 
     @objc func moveAudienceToCurrentSpace() { AppModel.shared.moveAudienceToCurrentSpace() }
 

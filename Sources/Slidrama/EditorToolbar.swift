@@ -279,8 +279,6 @@ extension EditorWindowController: NSToolbarDelegate {
 
     // MARK: - actions
 
-    @objc func toolbarNewDeck() { AppModel.shared.presentNewDeck() }
-    @objc func toolbarOpen() { AppModel.shared.openFolder() }
     @objc func toolbarPresent() {
         // Three states: not presenting -> start; presenting without the
         // presenter view -> resume it; presenting with the view -> end.
@@ -316,8 +314,6 @@ extension EditorWindowController: NSToolbarDelegate {
             item.toolTip = L10n.t("一键开始演讲：集成演讲界面 + 观众窗（⌘⏎）", "Start presenting: integrated speaker view + audience window (⌘⏎)")
         }
     }
-
-    @objc func toolbarAudience() { AppModel.shared.ensureAudienceWindow().showWindow(nil) }
 
     @objc func toolbarThemeChanged() {
         guard !isSyncingToolbar else { return }

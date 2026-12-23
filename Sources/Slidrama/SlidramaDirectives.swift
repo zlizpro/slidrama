@@ -637,11 +637,6 @@ enum SlidramaDirectiveParser {
         return SlidramaSlideParseResult(blockFound: true, spec: spec)
     }
 
-    static func extractSlideBlock(from slideLines: inout [String], slideIndex: Int,
-                                  diagnostics: inout [DirectiveDiagnostic]) -> SlidramaSlideSpec? {
-        extractSlideBlockResult(from: &slideLines, slideIndex: slideIndex, diagnostics: &diagnostics).spec
-    }
-
     static func parseSlideMap(_ dict: [String: Any], slideIndex: Int?, keyPrefix: String,
                               diagnostics: inout [DirectiveDiagnostic]) -> SlidramaSlideSpec? {
         var spec = SlidramaSlideSpec()

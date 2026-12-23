@@ -93,10 +93,6 @@ final class CommandPaletteController: NSWindowController, NSTableViewDataSource,
         window?.makeFirstResponder(searchField)
     }
 
-    func focusSearch() {
-        window?.makeFirstResponder(searchField)
-    }
-
     func update(entries: [Entry]) {
         allEntries = entries
         applyFilter(searchField.stringValue)

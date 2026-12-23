@@ -1452,6 +1452,28 @@ final class AppModel {
     }
 
     func handleRemoteAction(_ action: String, params: [String: String] = [:]) {
+        if handleRemoteNavigation(action, params: params) { return }
+        if handleRemoteStageToggle(action) { return }
+        if handleRemoteInkAction(action, params: params) { return }
+        switch action {
+        case "timer": editorWindow?.toggleTimerPauseFromRemote()
+        case "zoomin": if document?.isPDF == true { zoomPDF(by: 0.25) }
+        case "zoomout": if document?.isPDF == true { zoomPDF(by: -0.25) }
+        case "zoomreset": if document?.isPDF == true { setPDFZoom(scale: 1, panX: 0, panY: 0) }
+        case "pointer":
+            if let xs = params["x"], let ys = params["y"], let x = Double(xs), let y = Double(ys) {
+                showRemotePointer(x: x, y: y, on: params["on"] != "0")
+            }
+        case "settimer":
+            if let ms = params["minutes"], let m = Int(ms), m > 0 {
+                editorWindow?.configureTimerFromRemote(minutes: min(180, m))
+            }
+        default: break
+        }
+    }
+
+    /// start/next/prev/jump/up/down/back/end.
+    private func handleRemoteNavigation(_ action: String, params: [String: String]) -> Bool {
         switch action {
         case "start": if !isPresenting { startPresentation() }
         case "next", "stepnext":
@@ -1462,55 +1484,60 @@ final class AppModel {
             if !isPresenting { startPresentation() } else { editorWindow?.remoteNextSlide() }
         case "slideprev": if isPresenting { editorWindow?.remotePrevSlide() }
         case "jump":
-            if let is_ = params["index"], let idx = Int(is_), idx >= 0 {
-                if !isPresenting {
-                    startPresentation()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
-                        MainActor.assumeIsolated { self?.editorWindow?.remoteJump(idx) }
-                    }
-                } else {
-                    editorWindow?.remoteJump(idx)
+            guard let is_ = params["index"], let idx = Int(is_), idx >= 0 else { break }
+            if !isPresenting {
+                startPresentation()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                    MainActor.assumeIsolated { self?.editorWindow?.remoteJump(idx) }
                 }
+            } else {
+                editorWindow?.remoteJump(idx)
             }
         case "up": if isPresenting { editorWindow?.remoteVertical("up") }
         case "down": if isPresenting { editorWindow?.remoteVertical("down") }
         case "back": goBackPresentation()
+        case "end": endPresentation()
+        default: return false
+        }
+        return true
+    }
+
+    private func handleRemoteStageToggle(_ action: String) -> Bool {
+        switch action {
         case "black": toggleBlackout()
         case "white": toggleWhiteout()
         case "whitecanvas": toggleWhiteCanvas()
         case "freeze": toggleFreezeAudience()
-        case "timer": editorWindow?.toggleTimerPauseFromRemote()
-        case "zoomin": if document?.isPDF == true { zoomPDF(by: 0.25) }
-        case "zoomout": if document?.isPDF == true { zoomPDF(by: -0.25) }
-        case "zoomreset": if document?.isPDF == true { setPDFZoom(scale: 1, panX: 0, panY: 0) }
-        case "pointer":
-            if let xs = params["x"], let ys = params["y"], let x = Double(xs), let y = Double(ys) {
-                let on = params["on"] != "0"
-                showRemotePointer(x: x, y: y, on: on)
-            }
-        case "settimer":
-            if let ms = params["minutes"], let m = Int(ms), m > 0 { editorWindow?.configureTimerFromRemote(minutes: min(180, m)) }
-        case "inkseg":
-            guard let xs = params["x0"], let ys = params["y0"], let xe = params["x1"], let ye = params["y1"],
-                  let x0 = Double(xs), let y0 = Double(ys), let x1 = Double(xe), let y1 = Double(ye) else { break }
-            let color: String
-            if let c = params["color"], c.range(of: #"^#[0-9A-Fa-f]{6}$"#, options: .regularExpression) != nil { color = c } else { color = "#ff3b30" }
-            let width = max(1, min(24, Double(params["width"] ?? "") ?? 4))
-            let brush = params["brush"] == "highlighter" ? "highlighter" : "pen"
-            if !isWhiteCanvasOn && isPresenting {
-                toggleWhiteCanvas()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
-                    MainActor.assumeIsolated {
-                        self?.editorWindow?.remoteInkSegment(x0: x0, y0: y0, x1: x1, y1: y1, color: color, width: width, brush: brush)
-                    }
+        default: return false
+        }
+        return true
+    }
+
+    private func handleRemoteInkAction(_ action: String, params: [String: String]) -> Bool {
+        switch action {
+        case "inkseg": handleRemoteInkSegment(params)
+        case "inkend": editorWindow?.remoteInkEnd()
+        default: return false
+        }
+        return true
+    }
+
+    private func handleRemoteInkSegment(_ params: [String: String]) {
+        guard let xs = params["x0"], let ys = params["y0"], let xe = params["x1"], let ye = params["y1"],
+              let x0 = Double(xs), let y0 = Double(ys), let x1 = Double(xe), let y1 = Double(ye) else { return }
+        let color: String
+        if let c = params["color"], c.range(of: #"^#[0-9A-Fa-f]{6}$"#, options: .regularExpression) != nil { color = c } else { color = "#ff3b30" }
+        let width = max(1, min(24, Double(params["width"] ?? "") ?? 4))
+        let brush = params["brush"] == "highlighter" ? "highlighter" : "pen"
+        if !isWhiteCanvasOn && isPresenting {
+            toggleWhiteCanvas()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+                MainActor.assumeIsolated {
+                    self?.editorWindow?.remoteInkSegment(x0: x0, y0: y0, x1: x1, y1: y1, color: color, width: width, brush: brush)
                 }
-            } else {
-                editorWindow?.remoteInkSegment(x0: x0, y0: y0, x1: x1, y1: y1, color: color, width: width, brush: brush)
             }
-        case "inkend":
-            editorWindow?.remoteInkEnd()
-        case "end": endPresentation()
-        default: break
+        } else {
+            editorWindow?.remoteInkSegment(x0: x0, y0: y0, x1: x1, y1: y1, color: color, width: width, brush: brush)
         }
     }
 

@@ -108,12 +108,14 @@ final class SlideThumbnailService {
         waitReady(deadline: Date().addingTimeInterval(6)) { [weak self] ready in
             guard let self else { return }
             guard ready, let web = self.web else { self.finish(job, images: [:]); return }
-            web.push(deck: job.deck, jumpTo: 0, demo: false, clean: false) { [weak self] in
-                guard let self else { return }
+            web.push(deck: job.deck, jumpTo: 0, demo: false, clean: false) {
                 guard job.generation == self.generation else { self.snapshotNext(index: 0, images: [:], job: job); return }
-                // Brief settle after the JS push before taking the first snapshot.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
-                    self?.snapshotNext(index: 0, images: [:], job: job)
+                // Offscreen renderer: turn transitions off so each slide jump is
+                // instant and the snapshot never catches a half-finished animation.
+                web.evaluateJavaScript("(function(){try{Reveal.configure({transition:'none', backgroundTransition:'none'});}catch(e){}})()") { _, _ in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                        self.snapshotNext(index: 0, images: [:], job: job)
+                    }
                 }
             }
         }
@@ -140,21 +142,25 @@ final class SlideThumbnailService {
             snapshotNext(index: index + 1, images: next, job: job)
             return
         }
-        web.goToSlide(index, fragment: 0)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) { [weak self] in
-            guard let self, let web = self.web else { self?.finish(job, images: images); return }
-            guard job.generation == self.generation else { self.finish(job, images: images); return }
-            let cfg = WKSnapshotConfiguration()
-            cfg.rect = web.bounds
-            cfg.snapshotWidth = NSNumber(value: 320)
-            web.takeSnapshot(with: cfg) { image, _ in
-                DispatchQueue.main.async {
-                    var next = images
-                    if job.generation == self.generation, let image {
-                        self.storeImage(image, for: k)
-                        next[index] = image
+        web.goToSlide(index, fragment: 0) { [weak self] in
+            guard let self else { return }
+            // Transitions are disabled for this offscreen renderer; give the
+            // web process one short beat to composite the new slide, then snap.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) { [weak self] in
+                guard let self, let web = self.web else { self?.finish(job, images: images); return }
+                guard job.generation == self.generation else { self.finish(job, images: images); return }
+                let cfg = WKSnapshotConfiguration()
+                cfg.rect = web.bounds
+                cfg.snapshotWidth = NSNumber(value: 320)
+                web.takeSnapshot(with: cfg) { image, _ in
+                    DispatchQueue.main.async {
+                        var next = images
+                        if job.generation == self.generation, let image {
+                            self.storeImage(image, for: k)
+                            next[index] = image
+                        }
+                        self.snapshotNext(index: index + 1, images: next, job: job)
                     }
-                    self.snapshotNext(index: index + 1, images: next, job: job)
                 }
             }
         }

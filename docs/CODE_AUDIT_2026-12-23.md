@@ -52,3 +52,12 @@
 - `AppModel.openPath`：≤64KB 同步读（保持小文档/探针即时性），>64KB 后台读 + openGeneration 防过期；`openPDF`：PDFDeck 解析 + OCR 缓存加载挪后台，主线程 apply，`pdfOpenGeneration` 防过期，并去掉 document! 强解包
 - `SlidramaDirectiveParser.clearSlideCache()` 接入 `reloadDocument()`（lastValidSlides 随文档切换清理）
 - 验证：SD_SMOKE_PDF / PDFSWITCH / PDFOCR / EDITOR2 / MARP0 通过；swift test 102/0；build_app OK
+
+
+## 低优先项清理（16:42）
+- 删残留死代码：EditorToolbar(toolbarNewDeck/toolbarOpen/toolbarAudience)、SlideSettingsBar(layoutOptions/moreDeckSettings/moreCommands)、SlidramaDataPackage.inkURL、PreviewWebView.currentSlideIndex、RevealJSBridge.currentSlideIndexJS、CommandPalette.focusSearch、MarkdownEditing.speakerNote、LibrarySearchWindow.getTask、AppDelegate.openAudienceWindow、SlidramaDirectives.extractSlideBlock
+- 拆复杂函数：DeckPreflight.check（预编译正则 + 拆 5 个 helper，每页不再现编译 8 个 NSRegularExpression）、MarkdownDiagnostics.check（拆 5 段 helper + 预编译图片正则）、AppModel.handleRemoteAction（拆导航/舞台/墨迹/缩放）已低于阈值；SlideComposer.migrate 抽出 migrateLeftovers。仍剩两个巨型解析器未拆：SlidramaDirectives.parseDeck (247 行/复杂度 109)、MarkdownPipeline.render (264 行/复杂度 64) —— 交互局部太多，需要专门重构+回归
+- PDFKit 废弃 API 清零：PDFDeck 用 KVC 读 legacy destination（不再引用 PDFAnnotationLink）；PDFInkExporter 用 `PDFAnnotation(bounds:forType:.ink)` 替代 PDFAnnotationInk → 生产构建 0 warning
+- 缩略图逐页等待：离屏渲染器关闭 Reveal transition（configure transition:'none'），goToSlide 带 completion 回调 + 40ms 合成等待替代固定 0.22s
+- PDFSchemeHandler：stop 标记进线程安全 StopTracker（主线程 & renderQueue 共享），已取消的排队任务不再光栅化
+- 验证：swift test 102/0；SD_SMOKE_MARP12/15/0、THUMBRENDER、EDITOR2、PDF、PDFEXPORT 通过；release build 0 warning；build_app OK

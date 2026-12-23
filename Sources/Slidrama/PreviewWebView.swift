@@ -361,17 +361,12 @@ final class PreviewWebView: WKWebView, WKNavigationDelegate, WKScriptMessageHand
     }
 
     /// Move the deck to a slide without re-rendering (cursor-follow sync).
-    func goToSlide(_ index: Int, fragment: Int = 0) {
-        evaluateJavaScript(RevealJSBridge.gotoCall(index, fragment: fragment), completionHandler: nil)
-    }
-
-    /// Current `[indexh, total]` as a JSON string (poll-based sync for M1;
-    /// the message-handler bridge lands with M2's three-window sync).
-    func currentSlideIndex() -> Task<String, Never> {
-        Task { [weak self] in
-            guard let self else { return "" }
-            let result = try? await self.evaluateJavaScript(RevealJSBridge.currentSlideIndexJS())
-            return (result as? String) ?? "{}"
+    /// With `completion`, it fires after the browser has painted two frames of
+    /// the new slide (used by thumbnail snapshots instead of a fixed delay).
+    func goToSlide(_ index: Int, fragment: Int = 0, completion: (() -> Void)? = nil) {
+        guard pageReady else { completion?(); return }
+        evaluateJavaScript(RevealJSBridge.gotoCall(index, fragment: fragment)) { _, _ in
+            completion?()
         }
     }
 

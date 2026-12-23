@@ -95,8 +95,6 @@ final class LibrarySearchWindowController: NSWindowController, NSTableViewDataSo
         runSearch(query: searchField.stringValue)
     }
 
-    func getTask() -> Task<Void, Never>? { task }
-
     func runSearch(query: String) {
         task?.cancel()
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)

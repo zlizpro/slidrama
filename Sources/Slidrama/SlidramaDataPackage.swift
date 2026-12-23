@@ -45,9 +45,6 @@ enum SlidramaDataPackageStore {
     static func notesURL(for pdfURL: URL) -> URL {
         pdfURL.deletingPathExtension().appendingPathExtension("slidrama-notes.json")
     }
-    static func inkURL(for pdfURL: URL) -> URL {
-        pdfURL.deletingPathExtension().appendingPathExtension("slidrama-ink.json")
-    }
     static func settingsSnapshot() -> [String: String] {
         let d = UserDefaults.standard
         var out: [String: String] = [:]

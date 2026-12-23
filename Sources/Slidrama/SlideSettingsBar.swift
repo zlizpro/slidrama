@@ -205,13 +205,6 @@ final class SlideSettingsBar: NSView {
         pop.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
     }
 
-    private func layoutOptions() -> [DockPopoverRow.Option] {
-        DirectiveRegistry.layoutValues.map { v in
-            let title = v == "default" ? L10n.t("默认布局", "Default") : DirectiveRegistry.localizedValueTitle(v, key: "layout")
-            return .init(value: v, title: title, swatch: nil)
-        }
-    }
-
     private func backgroundOptions() -> [DockPopoverRow.Option] {
         var options: [DockPopoverRow.Option] = [
             .init(value: "clear", title: L10n.t("跟随主题", "Theme"), swatch: nil),
@@ -485,9 +478,6 @@ final class SlideSettingsBar: NSView {
             break
         }
     }
-
-    @objc private func moreDeckSettings() { onDeckSettings?(moreButton) }
-    @objc private func moreCommands() { onCommandPalette?() }
 
 
     @objc private func insertMenuItem(_ sender: NSMenuItem) {

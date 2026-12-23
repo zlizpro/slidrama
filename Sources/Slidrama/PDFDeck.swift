@@ -373,7 +373,11 @@ final class PDFDeck {
             if let goto = ann.action as? PDFActionGoTo, let destPage = goto.destination.page {
                 let idx = pdf.index(for: destPage)
                 if idx != NSNotFound { kind = "page"; target = String(idx) }
-            } else if let linkAnn = ann as? PDFAnnotationLink, let destPage = linkAnn.destination?.page {
+            } else if let dest = (ann as AnyObject).value(forKey: "destination") as? PDFDestination,
+                      let destPage = dest.page {
+                // Legacy PDFAnnotationLink stored its destination on the
+                // subclass (deprecated class); read it via KVC so we keep
+                // supporting those links without the deprecated API.
                 let idx = pdf.index(for: destPage)
                 if idx != NSNotFound { kind = "page"; target = String(idx) }
             } else if let urlAction = ann.action as? PDFActionURL, let url = urlAction.url {

@@ -582,6 +582,24 @@ enum SlideComposer {
             new.values["source"] = .text(oldSource); consumed.insert("source")
         }
 
+        new.extra = migrateLeftovers(
+            oldTitle: oldTitle, oldSubtitle: oldSubtitle, oldBullets: oldBullets,
+            oldLeftTitle: oldLeftTitle, oldLeftBullets: oldLeftBullets,
+            oldRightTitle: oldRightTitle, oldRightBullets: oldRightBullets,
+            oldQuote: oldQuote, oldSource: oldSource,
+            oldImagePath: oldImagePath, oldImageCaption: oldImageCaption,
+            oldIframe: oldIframe, oldExtra: oldExtra, consumed: consumed)
+        return new
+    }
+
+    /// Unmapped source content preserved as markdown `extra`.
+    private static func migrateLeftovers(oldTitle: String, oldSubtitle: String, oldBullets: [String],
+                                         oldLeftTitle: String, oldLeftBullets: [String],
+                                         oldRightTitle: String, oldRightBullets: [String],
+                                         oldQuote: String, oldSource: String,
+                                         oldImagePath: String, oldImageCaption: String,
+                                         oldIframe: String, oldExtra: String,
+                                         consumed: Set<String>) -> String {
         var leftovers: [String] = []
         if !oldExtra.isEmpty { leftovers.append(oldExtra) }
         if !oldTitle.isEmpty && !consumed.contains("title") { leftovers.append("# " + oldTitle) }
@@ -608,9 +626,8 @@ enum SlideComposer {
         if !oldIframe.isEmpty && !consumed.contains("iframe") {
             leftovers.append("<iframe src=\"\(oldIframe)\" title=\"Embedded page\"></iframe>")
         }
-        new.extra = leftovers.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return leftovers.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             .joined(separator: "\n\n")
-        return new
     }
 
     // MARK: - Serialization

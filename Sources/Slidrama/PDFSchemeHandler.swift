@@ -54,13 +54,13 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
     /// and bounds CPU/memory spikes while scrolling.
     private let renderQueue = DispatchQueue(label: "dev.slidrama.pdfscheme.render", qos: .userInitiated)
 
-    /// Tasks WebKit told us to stop (main-actor confined). A stopped task is
-    /// never messaged again.
-    private var stoppedTasks: [ObjectIdentifier: Date] = [:]
+    /// Tasks WebKit told us to stop. Shared with the render queue so queued
+    /// renders for cancelled tasks are skipped instead of rasterized.
+    private let tracker = StopTracker()
 
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
         let box = TaskBox(task: urlSchemeTask)
-        guard stoppedTasks[box.id] == nil else { return }
+        guard !tracker.isStopped(box.id) else { return }
         guard let url = urlSchemeTask.request.url,
               let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let file = comps.queryItems?.first(where: { $0.name == "file" })?.value,
@@ -84,14 +84,17 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
             return
         }
         let renderDim = splitActive ? min(4800, maxDim * 2) : maxDim
+        let tracker = self.tracker
         renderQueue.async { [weak self] in
+            // Skip renders that were cancelled while queued.
+            guard !tracker.isStopped(box.id) else { return }
             let data = PDFSchemeHandler.renderPage(file: file, index: index, renderDim: renderDim, split: split)
             if let data {
                 PDFSchemeHandler.cache.setObject(data as NSData, forKey: keyStr as NSString, cost: data.count)
             }
             DispatchQueue.main.async {
                 // Drop the result if WebKit stopped the task while we rendered.
-                guard let self, self.stoppedTasks[box.id] == nil else { return }
+                guard let self, !tracker.isStopped(box.id) else { return }
                 if let data {
                     self.respond(box.task, url: url, data: data)
                 } else {
@@ -138,16 +141,11 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {
-        let id = ObjectIdentifier(urlSchemeTask as AnyObject)
-        stoppedTasks[id] = Date()
-        if stoppedTasks.count > 256 {
-            let cutoff = Date().addingTimeInterval(-120)
-            stoppedTasks = stoppedTasks.filter { $0.value > cutoff }
-        }
+        tracker.mark(ObjectIdentifier(urlSchemeTask as AnyObject))
     }
 
     private func respond(_ task: WKURLSchemeTask, url: URL, data: Data) {
-        guard stoppedTasks[ObjectIdentifier(task as AnyObject)] == nil else { return }
+        guard !tracker.isStopped(ObjectIdentifier(task as AnyObject)) else { return }
         let response = URLResponse(url: url, mimeType: "image/png", expectedContentLength: data.count, textEncodingName: nil)
         task.didReceive(response)
         task.didReceive(data)
@@ -155,7 +153,30 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     private func fail(_ task: WKURLSchemeTask) {
-        guard stoppedTasks[ObjectIdentifier(task as AnyObject)] == nil else { return }
+        guard !tracker.isStopped(ObjectIdentifier(task as AnyObject)) else { return }
         task.didFailWithError(NSError(domain: "dev.slidrama.pdfscheme", code: 1, userInfo: nil))
+    }
+}
+
+
+/// Thread-safe set of stopped scheme tasks (pruned when it grows).
+private final class StopTracker: @unchecked Sendable {
+    private let lock = NSLock()
+    private var stopped: [ObjectIdentifier: Date] = [:]
+
+    func mark(_ id: ObjectIdentifier) {
+        lock.lock()
+        stopped[id] = Date()
+        if stopped.count > 256 {
+            let cutoff = Date().addingTimeInterval(-120)
+            stopped = stopped.filter { $0.value > cutoff }
+        }
+        lock.unlock()
+    }
+
+    func isStopped(_ id: ObjectIdentifier) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return stopped[id] != nil
     }
 }
