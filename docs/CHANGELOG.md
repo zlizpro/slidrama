@@ -22,6 +22,7 @@
 - 演示工具栏按钮加间距：`EditorToolbar.padded()` 给 `p.page/p.overview/p.curtain/p.audience` 的 custom-view 按钮各包一层左右 6pt 内边距容器（按钮不再贴在一起；实机 OCR 幕布→观众窗间距 83→103px）
 - 演讲中隐藏编辑器工具行（方案 A）：`enterPresentationMode` / `exitPresentationMode` / `exitPresentationModeKeepingTalk` 调用 `refreshSlideSettingsBar()`，演讲全程不再显示 本页/新页/排版/插入/命令面板 这一行（之前因未刷新而残留且宽度不跟随被裁切）；`toggleOutline` 在演讲态展开侧栏时同时隐藏 `sidebarSegment/sidebarPlus/sidebarCollapse` 并切到 compact 表头（不再露出 幻灯片|演示库/＋/‹）；新增 `debugPresentEditChromeInfo()` + `SD_SMOKE_PRESENTBAR` 探针验证（IN barHidden=true → TOGGLED barHidden=true segHidden=true compactHeader=true → AFTER_END barHidden=false 全恢复）
 - 演讲态收紧顶部预留（方案 A）：`applyPresentationContentInsets()` 统一切换——编辑器 `scroll.top` 约束 38→6（不再为隐藏的工具行留白）、`previewInfo` 演讲时隐藏（HUD 已有页码信息）、预览 `stage.top` 由 `info.bottom+6` 切到 `safeArea.top+8`；退出演讲（含 KeepingTalk）恢复。探针 `PRESENTBAR_IN` scrollTopConst=6 infoHidden=true stageTopTalk=true → AFTER_END 恢复 38/false/false；HOLD 截图 OCR「16:9·第N页·实时」消失、预览标题上移 12px；SPLIT2_VERTICAL preview 638x359、SPLIT2_SIDE 127x710
+- 工具栏下加分隔线：透明标题栏 + 自定义 content host 下系统不画 titlebar separator，新增 `ToolbarHairlineView`（1pt，`NSColor.separatorColor`，随外观刷新）钉在 `contentHost.safeAreaLayoutGuide.topAnchor`（工具栏底），横跨内容列（与 toolbar 的 sidebarTrackingSeparator 在侧栏右缘相接），编辑态与演示态都生效；新增 `SD_SMOKE_EDIT_SHOT` 探针（浅色 appearance）
 
 # v0.37.1 · 2026-12-21
 

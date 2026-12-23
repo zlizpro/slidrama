@@ -594,6 +594,19 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let contentItem = NSSplitViewItem(viewController: contentVC)
         contentItem.minimumThickness = 480
         outer.addSplitViewItem(contentItem)
+        // Hairline under the toolbar across the content column: with a
+        // transparent titlebar + custom content host AppKit does not draw a
+        // titlebar separator, so pin our own system-coloured line right under
+        // the safe area (where the sidebar-tracking separator in the toolbar ends).
+        let hair = ToolbarHairlineView()
+        hair.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(hair)
+        NSLayoutConstraint.activate([
+            hair.topAnchor.constraint(equalTo: host.safeAreaLayoutGuide.topAnchor),
+            hair.leadingAnchor.constraint(equalTo: host.leadingAnchor),
+            hair.trailingAnchor.constraint(equalTo: host.trailingAnchor),
+            hair.heightAnchor.constraint(equalToConstant: 1),
+        ])
         outerSplitVC = outer
         sidebarVC = sVC
         sidebarItem = sItem
@@ -6814,3 +6827,16 @@ final class SlideThumbCell: NSTableCellView {
     }
 }
 
+
+
+/// 1pt system separator pinned under the toolbar (content column only).
+final class ToolbarHairlineView: NSView {
+    override var wantsUpdateLayer: Bool { true }
+    override func updateLayer() {
+        layer?.backgroundColor = NSColor.separatorColor.cgColor
+    }
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+}

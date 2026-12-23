@@ -115,3 +115,7 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 - 左：`scroll.top` 38→6（工具行隐藏后不留 38pt 死空）；右：演讲隐藏 `previewInfo`，`stage.top` 切 `safeArea.top+8`（存 `stageTopInfo/stageTopTalk` 双约束）
 - `applyPresentationContentInsets(_:)` 在 enter/exit（两处）调用；退出后工具行 + info 行 + 38pt 全部恢复
 - 验证：`SD_SMOKE_PRESENTBAR` scrollTopConst 6↔38、infoHidden true↔false、stageTopTalk true↔false；HOLD OCR 无 info 行、预览标题 279→267；SPLIT2_VERTICAL preview 638x359、SIDE 127x710、AFTER_END 390x219
+
+## 工具栏-内容分隔线（15:39 哥反馈区隔不明显）
+- 试过 `window.titlebarSeparatorStyle = .line`（透明标题栏下实测不绘制），回退 `.none`；改为自绘 `ToolbarHairlineView`（系统 separatorColor 1pt）钉在 contentHost safeArea 顶（=工具栏底），只跨内容列不压侧栏
+- 验证：浅色截图行扫描 y=90 处 235→212/219（编辑态+演示态都有），侧栏列保持 220 不受影响；`SD_SMOKE_EDIT_SHOT` 可复现编辑态截图

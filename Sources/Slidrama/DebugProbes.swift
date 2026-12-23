@@ -65,6 +65,20 @@ extension AppDelegate {
                 }
             }
 
+            if ProcessInfo.processInfo.environment["SD_SMOKE_EDIT_SHOT"] == "1" {
+                NSApp.appearance = NSAppearance(named: .aqua)
+                UserDefaults.standard.set(true, forKey: "slidrama.presentationIntegrated")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    MainActor.assumeIsolated { AppModel.shared.openPath(URL(fileURLWithPath: "sample/slides.md").path) }
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
+                    MainActor.assumeIsolated {
+                        print("EDIT_SHOT: sep=\(AppModel.shared.editorWindow?.window?.titlebarSeparatorStyle.rawValue ?? -1) \(AppModel.shared.editorWindow?.debugHeaderLayout() ?? "-")")
+                        fflush(stdout)
+                    }
+                }
+            }
+
             if ProcessInfo.processInfo.environment["SD_SMOKE_SCREENPLUG"] == "1" {
                 UserDefaults.standard.set(true, forKey: "slidrama.presentationIntegrated")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
