@@ -1,6 +1,12 @@
 ## 2026-12-23
 
-### 未发布
+# v0.38.0 · 2026-12-23
+
+## 发布摘要
+- 原生 NSToolbar 接管窗口顶部 + 原生侧栏通顶（方案 A/T、备忘录式侧栏开关、模式分段 M1/V1、演示者界面按钮语义 U1、按钮间距、工具栏分隔线）
+- 演讲态隐藏编辑器工具行、收紧顶部空白；演示者预览保持原布局（按要求回退 16:9 改动）
+- 三轮代码体检：RemoteControlServer 竞争/死锁/SSE、PDFSchemeHandler 停止安全与后台渲染、LAN 分享异步化、OCR 可取消；缩略图 LRU/离屏释放、DeckHistory 后台快照、观察者/Timer 生命周期；删死代码/警告清零/去强解包/DebugProbes 移出发布包/新增回归单测（102 tests）
+- 低优先项清理：PDFKit 废弃 API 清零（生产构建 0 warning）、剩余死代码、拆辅助函数、缩略图 completion 驱动、取消的 PDF 渲染跳过
 - 侧边栏重构为原生 `NSSplitViewController` 侧栏（`NSSplitViewItem(sidebarWithViewController:)` + `NSVisualEffectView(.sidebar)` 玻璃材质）：原生折叠/展开动画、分隔线可拖动；幻灯片列表与演示库树改 `.sourceList` 样式；编辑/PDF 宽 236pt、演讲竖向 168pt；顶部自绘 60pt 工具栏与隐藏 NSToolbar 原样保留
 - 编辑器 | 预览 split 移入 content item；`leftPane` 只含编辑器；预览 / PDF 模式下隐藏 `leftPane`、大纲由原生侧栏承载；演讲竖向布局不再搬动侧栏视图（删除旧 `verticalSide*` 约束组）
 - 修复 `jumpToSlide` PDF 分支把已隐藏的 `leftPane` 重新显示（新布局下 PDF 模式会多出空编辑器列）
