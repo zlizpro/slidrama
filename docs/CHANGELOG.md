@@ -1,3 +1,12 @@
+## 2026-12-23
+
+### 未发布
+- 侧边栏重构为原生 `NSSplitViewController` 侧栏（`NSSplitViewItem(sidebarWithViewController:)` + `NSVisualEffectView(.sidebar)` 玻璃材质）：原生折叠/展开动画、分隔线可拖动；幻灯片列表与演示库树改 `.sourceList` 样式；编辑/PDF 宽 236pt、演讲竖向 168pt；顶部自绘 60pt 工具栏与隐藏 NSToolbar 原样保留
+- 编辑器 | 预览 split 移入 content item；`leftPane` 只含编辑器；预览 / PDF 模式下隐藏 `leftPane`、大纲由原生侧栏承载；演讲竖向布局不再搬动侧栏视图（删除旧 `verticalSide*` 约束组）
+- 修复 `jumpToSlide` PDF 分支把已隐藏的 `leftPane` 重新显示（新布局下 PDF 模式会多出空编辑器列）
+- 新增 `SD_SMOKE_NATIVESIDEBAR` 探针（NS_INIT/NS_COLLAPSED/NS_EXPANDED/NS_PREVIEW/NS_SPLIT + header 布局）；定向复验 PDFOUTLINE / PDFPRESENTSIDE / SPLIT2 / MDPREVIEW / SIDEBAR 通过
+- 方案文档 `docs/NATIVE_SIDEBAR_PLAN.md`
+
 # v0.37.1 · 2026-12-21
 
 ## 发布摘要

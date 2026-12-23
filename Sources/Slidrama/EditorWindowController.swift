@@ -27,8 +27,11 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     private var isDirty = false
     private var outlineScroll: NSScrollView?
     private var outlineTable: NSTableView?
-    private var outlineWidth: NSLayoutConstraint?
-    private var sideView: NSView?
+    private var sideView: NSVisualEffectView?
+    private var sidebarVC: NSViewController?
+    private var sidebarItem: NSSplitViewItem?
+    private var outerSplitVC: NSSplitViewController?
+    private var contentHost: NSView?
     private var sidebarSegment: NSSegmentedControl?
     private var deckOutline: NSOutlineView?
     private var deckScroll: NSScrollView?
@@ -96,11 +99,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     private var splitRootTrailing: NSLayoutConstraint?
     private var splitRootLeading: NSLayoutConstraint?
     private var splitHUDTrailing: NSLayoutConstraint?
-    private var splitSideLeading: NSLayoutConstraint?
-    private var verticalSideConstraints: [NSLayoutConstraint] = []
-    private var verticalEditorLeadingConstraints: [NSLayoutConstraint] = []
-    private var savedLeftConstraintsForVertical: [NSLayoutConstraint] = []
-    private var verticalSideMovedToRoot = false
     private var presentationVerticalActive = false
     private var hudPaneConstraints: [NSLayoutConstraint] = []
     private var hudWidthConstraint: NSLayoutConstraint?
@@ -251,6 +249,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         outline.headerView = nil
         outline.rowHeight = 56
         outline.backgroundColor = .clear
+        outline.style = .sourceList
         outline.dataSource = self
         outline.delegate = self
         let outlineScrollView = NSScrollView()
@@ -287,7 +286,11 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         outline.menu = outlineMenu
 
         // Sidebar: segmented switch between the slide list and a deck tree.
-        let side = NSView()
+        // Native sidebar material so it blends with the window like system apps.
+        let side = NSVisualEffectView()
+        side.material = .sidebar
+        side.blendingMode = .behindWindow
+        side.state = .followsWindowActiveState
         let seg = NSSegmentedControl(labels: [L10n.t("幻灯片", "Slides"), L10n.t("演示库", "Library")],
                                      trackingMode: .selectOne, target: self, action: #selector(sidebarSegmentChanged(_:)))
         seg.selectedSegment = 0
@@ -319,6 +322,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         deck.headerView = nil
         deck.rowHeight = 22
         deck.backgroundColor = .clear
+        deck.style = .sourceList
         deck.dataSource = self
         deck.delegate = self
         let deckContext = NSMenu()
@@ -344,7 +348,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
 
         let left = NSView()
         leftPane = left
-        left.addSubview(side)
         left.addSubview(scroll)
 
         // Breadcrumb row: file identity + save state (mockup parity).
@@ -390,17 +393,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         left.addSubview(diag)
         diagButton = diag
         scroll.translatesAutoresizingMaskIntoConstraints = false
-        let ow = side.widthAnchor.constraint(equalToConstant: 236)
-        outlineWidth = ow
         let topRegular = outlineScrollView.topAnchor.constraint(equalTo: seg.bottomAnchor, constant: 6)
         outlineTopRegular = topRegular
         outlineTopCompact = outlineScrollView.topAnchor.constraint(equalTo: side.topAnchor, constant: 4)
-        side.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            side.topAnchor.constraint(equalTo: left.topAnchor),
-            side.bottomAnchor.constraint(equalTo: left.bottomAnchor),
-            side.leadingAnchor.constraint(equalTo: left.leadingAnchor),
-            ow,
             seg.topAnchor.constraint(equalTo: side.topAnchor, constant: 6),
             seg.heightAnchor.constraint(equalToConstant: 28),
             seg.leadingAnchor.constraint(equalTo: side.leadingAnchor, constant: 8),
@@ -421,7 +417,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             deckScrollView.trailingAnchor.constraint(equalTo: side.trailingAnchor),
             scroll.topAnchor.constraint(equalTo: left.topAnchor, constant: 38),
             scroll.bottomAnchor.constraint(equalTo: statusLabel.topAnchor, constant: -4),
-            scroll.leadingAnchor.constraint(equalTo: side.trailingAnchor),
+            scroll.leadingAnchor.constraint(equalTo: left.leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: left.trailingAnchor),
             statusLabel.leadingAnchor.constraint(equalTo: scroll.leadingAnchor, constant: 12),
             statusLabel.bottomAnchor.constraint(equalTo: left.bottomAnchor, constant: -6),
@@ -563,25 +559,58 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let root = NSView(frame: window?.contentRect(forFrameRect: window?.frame ?? .zero) ?? .zero)
         root.autoresizingMask = [.width, .height]
         window?.contentView = root
-        let rootTrail = splitView.trailingAnchor.constraint(equalTo: root.trailingAnchor)
+
+        // Native sidebar: NSSplitViewController with a .sidebar item (system
+        // vibrancy, collapse animation), hosting the existing editor | preview
+        // split as its content. The custom 60pt header stays above, untouched.
+        let outer = NSSplitViewController()
+        outer.splitView.isVertical = true
+        outer.splitView.dividerStyle = .thin
+        let sVC = NSViewController()
+        sVC.view = side
+        let sItem = NSSplitViewItem(sidebarWithViewController: sVC)
+        sItem.canCollapse = true
+        sItem.minimumThickness = 168
+        sItem.maximumThickness = 360
+        outer.addSplitViewItem(sItem)
+        let contentVC = NSViewController()
+        let host = NSView()
+        contentVC.view = host
+        splitView.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(splitView)
+        let rootTrail = splitView.trailingAnchor.constraint(equalTo: host.trailingAnchor)
         splitRootTrailing = rootTrail
-        let rootLead = splitView.leadingAnchor.constraint(equalTo: root.leadingAnchor)
+        let rootLead = splitView.leadingAnchor.constraint(equalTo: host.leadingAnchor)
         splitRootLeading = rootLead
+        NSLayoutConstraint.activate([
+            splitView.topAnchor.constraint(equalTo: host.topAnchor),
+            splitView.bottomAnchor.constraint(equalTo: host.bottomAnchor),
+            rootLead, rootTrail,
+        ])
+        let contentItem = NSSplitViewItem(viewController: contentVC)
+        contentItem.minimumThickness = 480
+        outer.addSplitViewItem(contentItem)
+        outerSplitVC = outer
+        sidebarVC = sVC
+        sidebarItem = sItem
+        contentHost = host
+
         let header = makeHeaderBar()
         header.translatesAutoresizingMaskIntoConstraints = false
         headerBar = header
-        splitView.translatesAutoresizingMaskIntoConstraints = false
+        let outerView = outer.view
+        outerView.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(header)
-        root.addSubview(splitView)
+        root.addSubview(outerView)
         NSLayoutConstraint.activate([
             header.topAnchor.constraint(equalTo: root.topAnchor),
             header.leadingAnchor.constraint(equalTo: root.leadingAnchor),
             header.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             header.heightAnchor.constraint(equalToConstant: 60),
-            splitView.topAnchor.constraint(equalTo: header.bottomAnchor),
-            rootLead,
-            rootTrail,
-            splitView.bottomAnchor.constraint(equalTo: root.bottomAnchor),
+            outerView.topAnchor.constraint(equalTo: header.bottomAnchor),
+            outerView.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            outerView.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            outerView.bottomAnchor.constraint(equalTo: root.bottomAnchor),
         ])
         // Floating editor-scope dock: only spans the Markdown editor column.
         // Its frame is managed manually in layoutEditorDock() rather than with
@@ -615,6 +644,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let savedRaw = UserDefaults.standard.object(forKey: "slidrama.editorMode") as? Int
         let saved = savedRaw.flatMap(EditorMode.init(rawValue:)) ?? .split
         setEditorMode(saved, persist: false)
+        window?.contentView?.layoutSubtreeIfNeeded()
+        if saved != .preview {
+            applySidebar(collapsed: !outlineVisible, width: outlineVisible ? 236 : nil)
+        }
         window?.delegate = self
         NotificationCenter.default.addObserver(self, selector: #selector(libraryChanged),
                                                name: Notification.Name("SlidramaLibraryChanged"), object: nil)
@@ -912,8 +945,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     }
 
     private func enterVerticalPresentationLayout() {
-        guard !presentationVerticalActive, let sv = splitView, let left = leftPane, let right = previewPane,
-              let root = window?.contentView else { return }
+        guard !presentationVerticalActive, let sv = splitView, let left = leftPane else { return }
         presentationVerticalActive = true
         // Keep the HUD full height on the right, outside the vertical split,
         // and reserve its width so preview/editor share the centre column.
@@ -925,32 +957,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             splitHUDTrailing?.isActive = true
             previewToHUDRight?.isActive = false
         }
-        // Keep the slide outline as a dedicated left column spanning the
-        // full height, outside the vertical preview/editor stack.
-        if let side = sideView, side.superview === left {
-            savedLeftConstraintsForVertical = left.constraints
-            side.removeFromSuperview()
-            root.addSubview(side)
-            side.translatesAutoresizingMaskIntoConstraints = false
-            verticalSideConstraints = [
-                side.leadingAnchor.constraint(equalTo: root.leadingAnchor),
-                side.topAnchor.constraint(equalTo: sv.topAnchor),
-                side.bottomAnchor.constraint(equalTo: root.bottomAnchor),
-                side.widthAnchor.constraint(equalToConstant: 168),
-            ]
-            NSLayoutConstraint.activate(verticalSideConstraints)
-            side.isHidden = false
-            splitRootLeading?.isActive = false
-            splitSideLeading = sv.leadingAnchor.constraint(equalTo: side.trailingAnchor)
-            splitSideLeading?.isActive = true
-            var temp: [NSLayoutConstraint] = []
-            if let front = frontBar {
-                temp.append(front.leadingAnchor.constraint(equalTo: left.leadingAnchor, constant: 8))
-            }
-            temp.append(scrollView.leadingAnchor.constraint(equalTo: left.leadingAnchor, constant: 8))
-            NSLayoutConstraint.activate(temp)
-            verticalEditorLeadingConstraints = temp
-            verticalSideMovedToRoot = true
+        // The slide outline stays in the native sidebar column (full height,
+        // already outside the editor/preview split) at the compact 168pt.
+        if outlineVisible {
+            applySidebar(collapsed: false, width: 168)
         }
         // The vertical preview pane uses the centered 16:9 canvas layout.
         useCanvasLayout(true)
@@ -982,23 +992,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
                 _ = left
             }
             sv.isVertical = true
-        }
-        // Put the outline back inside the left pane before restoring the
-        // editor/preview side-by-side layout.
-        if verticalSideMovedToRoot, let left = leftPane, let side = sideView, let root = window?.contentView {
-            NSLayoutConstraint.deactivate(verticalEditorLeadingConstraints)
-            verticalEditorLeadingConstraints = []
-            NSLayoutConstraint.deactivate(verticalSideConstraints)
-            verticalSideConstraints = []
-            splitSideLeading?.isActive = false
-            splitSideLeading = nil
-            splitRootLeading?.isActive = true
-            side.removeFromSuperview()
-            left.addSubview(side, positioned: .below, relativeTo: scrollView)
-            NSLayoutConstraint.activate(savedLeftConstraintsForVertical)
-            savedLeftConstraintsForVertical = []
-            verticalSideMovedToRoot = false
-            _ = root
         }
         sv.adjustSubviews()
         if restoringSidebar {
@@ -1032,13 +1025,12 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         hudWidthConstraint?.constant = hudW
         if savedOutlineVisible || isPDFMode {
             if presentationVerticalActive {
-                sideView?.isHidden = false
+                applySidebar(collapsed: false, width: 168)
                 outlineScroll?.isHidden = false
                 deckScroll?.isHidden = true
             } else {
                 let showOutline = isPDFMode ? true : width >= 1150
-                sideView?.isHidden = !showOutline
-                outlineWidth?.constant = showOutline ? 168 : 0
+                applySidebar(collapsed: !showOutline, width: showOutline ? 168 : nil)
                 outlineScroll?.isHidden = !showOutline
                 deckScroll?.isHidden = true
             }
@@ -1050,16 +1042,13 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             if presentationMode {
                 applyPresentationResponsiveLayout()
                 window?.contentView?.layoutSubtreeIfNeeded()
-                splitView.adjustSubviews()
-                splitView.setPosition(168, ofDividerAt: 0)
+                applySidebar(collapsed: false, width: 168)
                 return
             }
-            leftPane?.isHidden = false
             previewPane?.isHidden = false
             setPreviewOutlineSidebar(false)
             window?.contentView?.layoutSubtreeIfNeeded()
-            splitView.adjustSubviews()
-            splitView.setPosition(236, ofDividerAt: 0)
+            applySidebar(collapsed: false, width: 236)
             return
         }
         if presentationMode { applyPresentationResponsiveLayout() }
@@ -3707,7 +3696,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         return "slides=\(deck.slides.count) theme=\(theme) slideNumber=\(nums) meta0=\(m0) header=\(hasH) scoped=\(scoped) overflow=\(overflowSlides.sorted())"
     }
     func debugPDFPresentSidebar() -> String {
-        "leftHidden=\(leftPane?.isHidden ?? true) previewHidden=\(previewPane?.isHidden ?? true) sideHidden=\(sideView?.isHidden ?? true) outlineHidden=\(outlineScroll?.isHidden ?? true) outlineW=\(Int(outlineWidth?.constant ?? -1)) rows=\(outlineItems.count) splitX=\(Int(splitView.subviews.first?.frame.width ?? -1)) preview=\(Int(preview.frame.width))x\(Int(preview.frame.height))"
+        "leftHidden=\(leftPane?.isHidden ?? true) previewHidden=\(previewPane?.isHidden ?? true) sideHidden=\(isSidebarCollapsed) outlineHidden=\(outlineScroll?.isHidden ?? true) outlineW=\(Int(sidebarThickness)) rows=\(outlineItems.count) splitX=\(Int(splitView.subviews.first?.frame.width ?? -1)) preview=\(Int(preview.frame.width))x\(Int(preview.frame.height))"
     }
     func debugCompletionInfo() -> String { debugCompletionSnapshot() }
     func debugCompletionAccept() { completionPopup.acceptSelected() }
@@ -3733,7 +3722,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         "frozen=\(AppModel.shared.isAudienceFrozen) auto=\(AppModel.shared.isAudienceFrozenAuto) dirty=\(isDirty) pendingDeck=\(AppModel.shared.hasPendingDeckWhileFrozen)"
     }
     func debugPresentationSplitInfo() -> String {
-        "vertical=\(presentationVerticalActive) isVertical=\(splitView.isVertical) sub0=\(splitView.subviews.first === previewPane ? "preview" : (splitView.subviews.first === leftPane ? "editor" : "?")) split=\(Int(splitView.bounds.width))x\(Int(splitView.bounds.height)) pos0=\(Int(splitView.subviews.first?.frame.height ?? 0))/w=\(Int(splitView.subviews.first?.frame.width ?? 0)) hudHostRoot=\(hud?.superview === window?.contentView) sideHidden=\(sideView?.isHidden ?? true) sideSupRoot=\(sideView?.superview === window?.contentView) sideFrame=\(Int(sideView?.frame.width ?? 0))x\(Int(sideView?.frame.height ?? 0)) preview=\(Int(preview.frame.width))x\(Int(preview.frame.height)) hud=\(Int(hud?.frame.width ?? 0))x\(Int(hud?.frame.height ?? 0))"
+        "vertical=\(presentationVerticalActive) isVertical=\(splitView.isVertical) sub0=\(splitView.subviews.first === previewPane ? "preview" : (splitView.subviews.first === leftPane ? "editor" : "?")) split=\(Int(splitView.bounds.width))x\(Int(splitView.bounds.height)) pos0=\(Int(splitView.subviews.first?.frame.height ?? 0))/w=\(Int(splitView.subviews.first?.frame.width ?? 0)) hudHostRoot=\(hud?.superview === window?.contentView) sideHidden=\(isSidebarCollapsed) sideSupRoot=\(sideView?.superview != nil) sideFrame=\(Int(sidebarThickness))x\(Int(sideView?.frame.height ?? 0)) preview=\(Int(preview.frame.width))x\(Int(preview.frame.height)) hud=\(Int(hud?.frame.width ?? 0))x\(Int(hud?.frame.height ?? 0))"
     }
     func debugSimulateNotesMouseExit() { hud?.debugSimulateNotesMouseExit() }
     func debugFocusInfo() -> String {
@@ -3847,11 +3836,11 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     func debugPDFOutlineInfo() -> String {
         let sel = outlineTable?.selectedRow ?? -1
         let pages = pdfOutlinePages.map(String.init).joined(separator: ",")
-        return "leftHidden=\(leftPane?.isHidden ?? true) outlineHidden=\(outlineScroll?.isHidden ?? true) scrollHidden=\(scrollView.isHidden) rows=\(outlineItems.count) pages=[\(pages)] selected=\(sel) splitX=\(Int(splitView.arrangedSubviews.first?.frame.width ?? 0))"
+        return "leftHidden=\(leftPane?.isHidden ?? true) outlineHidden=\(outlineScroll?.isHidden ?? true) scrollHidden=\(scrollView.isHidden) rows=\(outlineItems.count) pages=[\(pages)] selected=\(sel) sidebarW=\(Int(sidebarThickness)) splitX=\(Int(splitView.arrangedSubviews.first?.frame.width ?? 0))"
     }
 
     func debugMDPreviewState() -> String {
-        "mode=\(editorMode.rawValue) leftHidden=\(leftPane?.isHidden ?? true) previewHidden=\(previewPane?.isHidden ?? true) scrollHidden=\(scrollView.isHidden) frontHidden=\(frontBar?.isHidden ?? true) sideHidden=\(sideView?.isHidden ?? true) outlineHidden=\(outlineScroll?.isHidden ?? true) deckHidden=\(deckScroll?.isHidden ?? true) outlineRows=\(outlineItems.count) splitX=\(Int(splitView.bounds.width > 0 ? splitView.arrangedSubviews.first?.frame.width ?? 0 : 0))"
+        "mode=\(editorMode.rawValue) leftHidden=\(leftPane?.isHidden ?? true) previewHidden=\(previewPane?.isHidden ?? true) scrollHidden=\(scrollView.isHidden) frontHidden=\(frontBar?.isHidden ?? true) sideHidden=\(isSidebarCollapsed) outlineHidden=\(outlineScroll?.isHidden ?? true) deckHidden=\(deckScroll?.isHidden ?? true) outlineRows=\(outlineItems.count) splitX=\(Int(splitView.bounds.width > 0 ? splitView.arrangedSubviews.first?.frame.width ?? 0 : 0))"
     }
 
     func debugPDFUIState() -> String {
@@ -4167,35 +4156,32 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         modeControl?.selectedSegment = mode.rawValue
         guard !presentationMode else { return }
         if isPDFMode {
-            leftPane?.isHidden = false
             previewPane?.isHidden = false
             setPreviewOutlineSidebar(false)
             window?.contentView?.layoutSubtreeIfNeeded()
-            splitView.adjustSubviews()
-            splitView.setPosition(236, ofDividerAt: 0)
+            applySidebar(collapsed: false, width: 236)
             return
         }
         switch mode {
         case .edit:
-            setPreviewOutlineSidebar(true)
             leftPane?.isHidden = false
             previewPane?.isHidden = true
-        case .split:
             setPreviewOutlineSidebar(true)
+        case .split:
             leftPane?.isHidden = false
             previewPane?.isHidden = false
+            setPreviewOutlineSidebar(true)
+            window?.contentView?.layoutSubtreeIfNeeded()
+            splitView.adjustSubviews()
             splitView.setPosition(max(420, splitView.bounds.width * 0.45), ofDividerAt: 0)
         case .preview:
-            leftPane?.isHidden = false
             previewPane?.isHidden = false
             setPreviewOutlineSidebar(false)
             window?.contentView?.layoutSubtreeIfNeeded()
-            splitView.adjustSubviews()
-            splitView.setPosition(236, ofDividerAt: 0)
-            DispatchQueue.main.async { [weak self] in
-                self?.splitView.setPosition(236, ofDividerAt: 0)
-            }
+            applySidebar(collapsed: false, width: 236)
         }
+        window?.contentView?.layoutSubtreeIfNeeded()
+        splitView.adjustSubviews()
         if persist { UserDefaults.standard.set(mode.rawValue, forKey: "slidrama.editorMode") }
         refreshSlideSettingsBar()
     }
@@ -4219,18 +4205,22 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         savedPillMinWidth?.constant = normalEditorLayout ? 82 : 0
         if normalEditorLayout {
             let library = sidebarSegment?.selectedSegment == 1
+            applySidebar(collapsed: !outlineVisible, width: outlineVisible ? 236 : nil)
             outlineScroll?.isHidden = library
             deckScroll?.isHidden = !library
             updateStatusBar()
         } else {
-            sideView?.isHidden = false
+            // Outline-only layout (Preview / PDF): the editor pane goes away,
+            // the native sidebar column carries the outline at 236pt.
+            leftPane?.isHidden = true
+            previewPane?.isHidden = false
+            applySidebar(collapsed: false, width: 236)
             sidebarSegment?.isHidden = false
             sidebarSegment?.selectedSegment = 0
             outlineScroll?.isHidden = false
             deckScroll?.isHidden = true
             outlineTopCompact?.isActive = false
             outlineTopRegular?.isActive = true
-            outlineWidth?.constant = 236
             diagButton?.isHidden = true
         }
         refreshSlideSettingsBar()
@@ -4344,14 +4334,13 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         // the window has its real size or the top of the sidebar gets clipped.
         window?.contentView?.layoutSubtreeIfNeeded()
         if isPDFMode {
-            leftPane?.isHidden = false
             previewPane?.isHidden = false
             setPreviewOutlineSidebar(false)
             window?.contentView?.layoutSubtreeIfNeeded()
-            splitView.adjustSubviews()
-            splitView.setPosition(236, ofDividerAt: 0)
+            applySidebar(collapsed: false, width: 236)
             return
         }
+        applySidebar(collapsed: !outlineVisible, width: outlineVisible ? 236 : nil)
         splitView.adjustSubviews()
         if splitView.subviews.count == 2 {
             splitView.setPosition(window!.frame.width * 0.45, ofDividerAt: 0)
@@ -4412,12 +4401,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         if doc.isPDF {
             textView.isEditable = false
             textView.string = ""
-            leftPane?.isHidden = false
             previewPane?.isHidden = false
             setPreviewOutlineSidebar(false)
             window?.contentView?.layoutSubtreeIfNeeded()
-            splitView.adjustSubviews()
-            splitView.setPosition(236, ofDividerAt: 0)
+            applySidebar(collapsed: false, width: 236)
             previewSlideIndex = 0
             jumpOverride = 0
             isDirty = false
@@ -4593,7 +4580,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     /// Land the editor on a slide (after a talk ends): caret + preview jump.
     func jumpToSlide(_ index: Int) {
         if isPDFMode {
-            leftPane?.isHidden = false
             previewPane?.isHidden = false
             previewSlideIndex = index
             pdfNavigator?.updateSelection(index)
@@ -4973,8 +4959,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         outlineVisible = showTalkSidebar
         if showTalkSidebar {
             // Keep a narrow outline as a live table of contents while talking.
-            sideView?.isHidden = false
-            outlineWidth?.constant = 168
+            applySidebar(collapsed: false, width: 168)
             sidebarSegment?.isHidden = true
             sidebarPlus?.isHidden = true
             sidebarCollapse?.isHidden = true
@@ -4983,8 +4968,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             outlineScroll?.isHidden = false
             deckScroll?.isHidden = true
         } else {
-            sideView?.isHidden = true
-            outlineWidth?.constant = 0
+            applySidebar(collapsed: true)
             outlineTopRegular?.isActive = true
             outlineTopCompact?.isActive = false
         }
@@ -5060,8 +5044,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         hud?.isHidden = false
         if isPDFMode {
             window?.contentView?.layoutSubtreeIfNeeded()
-            sv.adjustSubviews()
-            sv.setPosition(168, ofDividerAt: 0)
+            applySidebar(collapsed: false, width: 168)
         } else {
             sv.setPosition(0, ofDividerAt: 0)
         }
@@ -5108,11 +5091,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         splitView.setPosition(savedSplitX, ofDividerAt: 0)
         restoreSidebarAfterPresentation()
         if isPDFMode {
-            leftPane?.isHidden = false
             previewPane?.isHidden = false
             setPreviewOutlineSidebar(false)
-            splitView.adjustSubviews()
-            splitView.setPosition(236, ofDividerAt: 0)
+            window?.contentView?.layoutSubtreeIfNeeded()
+            applySidebar(collapsed: false, width: 236)
         }
         // Keep the deck on the last presented page.
         AppModel.shared.presenterMoved(to: AppModel.shared.presentedIndex)
@@ -5143,11 +5125,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         splitView.setPosition(savedSplitX, ofDividerAt: 0)
         restoreSidebarAfterPresentation()
         if isPDFMode {
-            leftPane?.isHidden = false
             previewPane?.isHidden = false
             setPreviewOutlineSidebar(false)
-            splitView.adjustSubviews()
-            splitView.setPosition(236, ofDividerAt: 0)
+            window?.contentView?.layoutSubtreeIfNeeded()
+            applySidebar(collapsed: false, width: 236)
         }
         jumpToSlide(lastSlide)
         if let m = suppressedMode { suppressedMode = nil; setEditorMode(m, persist: false) }
@@ -5284,8 +5265,19 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         preview.evaluateJavaScript(js, completionHandler: nil)
     }
 
+    func debugNativeSidebarInfo() -> String {
+        let win = window?.frame ?? .zero
+        let hdr = headerBar?.frame ?? .zero
+        let sFrame = sideView?.frame ?? .zero
+        let outer = outerSplitVC?.splitView
+        let outerW = Int(outer?.bounds.width ?? 0)
+        let lp = leftPane?.frame ?? .zero
+        let pp = previewPane?.frame ?? .zero
+        return "win=\(Int(win.width))x\(Int(win.height)) hdr=\(Int(hdr.width))x\(Int(hdr.height)) collapsed=\(isSidebarCollapsed) sbW=\(Int(sidebarThickness)) sideFrame=\(Int(sFrame.width))x\(Int(sFrame.height)) outer=\(outerW) inner=\(Int(splitView.bounds.width)) left=\(Int(lp.width))x\(Int(lp.height))h=\(leftPane?.isHidden ?? true) preview=\(Int(pp.width))x\(Int(pp.height))h=\(previewPane?.isHidden ?? true) toolbarVisible=\(window?.toolbar?.isVisible ?? false) material=\(sideView?.material == .sidebar) mode=\(editorMode.rawValue) outlineVisible=\(outlineVisible)"
+    }
+
     func debugResponsiveInfo() -> String {
-        "winW=\(Int(window?.frame.width ?? 0)) hudW=\(Int(hudWidthConstraint?.constant ?? -1)) sideHidden=\(sideView?.isHidden ?? true) outlineW=\(Int(outlineWidth?.constant ?? -1)) previewW=\(Int(preview.frame.width))"
+        "winW=\(Int(window?.frame.width ?? 0)) hudW=\(Int(hudWidthConstraint?.constant ?? -1)) sideHidden=\(isSidebarCollapsed) outlineW=\(Int(sidebarThickness)) previewW=\(Int(preview.frame.width))"
     }
 
     func debugMoveButton() -> String { "moveHidden=\(hud?.debugMoveHidden ?? true) moveFrame=\(hud?.debugMoveFrame ?? .zero) windowedAud=\(AppModel.shared.audienceWindow?.isWindowedDisplay ?? false) audMask=\(AppModel.shared.audienceWindow?.window.map { Int($0.styleMask.rawValue) } ?? -1)" }
@@ -5491,7 +5483,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         if let seg = sidebarSegment { sidebarSegmentChanged(seg) }
     }
 
-    func debugSidebarVisible() -> Bool { sideView?.isHidden == false && sideView?.superview != nil }
+    func debugSidebarVisible() -> Bool { !isSidebarCollapsed && sideView?.superview != nil }
 
     func debugDeckCount() -> Int {
         reloadDeckTree()
@@ -5499,6 +5491,33 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     }
 
     @objc private func libraryChanged() { reloadDeckTree() }
+
+    // MARK: - native sidebar helpers
+
+    private var isSidebarCollapsed: Bool { sidebarItem?.isCollapsed ?? true }
+    private var sidebarThickness: CGFloat {
+        guard let item = sidebarItem, !item.isCollapsed else { return 0 }
+        return item.viewController.view.frame.width
+    }
+
+    /// Collapse / expand the native sidebar item and optionally set its width.
+    private func applySidebar(collapsed: Bool, width: CGFloat? = nil, animated: Bool = false) {
+        guard let item = sidebarItem else { return }
+        if collapsed {
+            if !item.isCollapsed {
+                if animated { item.animator().isCollapsed = true } else { item.isCollapsed = true }
+            }
+            return
+        }
+        if item.isCollapsed {
+            item.isCollapsed = false
+        }
+        if let w = width {
+            window?.contentView?.layoutSubtreeIfNeeded()
+            outerSplitVC?.splitView.adjustSubviews()
+            outerSplitVC?.splitView.setPosition(w, ofDividerAt: 0)
+        }
+    }
 
     private func restoreSidebarAfterPresentation() {
         updateSidebarHeaderButton()
@@ -5510,14 +5529,12 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         outlineTopRegular?.isActive = true
         if savedOutlineVisible {
             outlineVisible = true
-            sideView?.isHidden = false
-            outlineWidth?.constant = 236
+            applySidebar(collapsed: false, width: 236)
             outlineScroll?.isHidden = sidebarSegment?.selectedSegment == 1
             deckScroll?.isHidden = sidebarSegment?.selectedSegment != 1
         } else {
             outlineVisible = false
-            sideView?.isHidden = true
-            outlineWidth?.constant = 0
+            applySidebar(collapsed: true)
         }
     }
 
@@ -5526,8 +5543,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         if !presentationMode {
             SettingsStore.sidebarVisible = outlineVisible
         }
-        sideView?.isHidden = !outlineVisible
-        outlineWidth?.constant = outlineVisible ? (presentationMode ? 168 : 236) : 0
+        applySidebar(collapsed: !outlineVisible,
+                     width: outlineVisible ? (presentationMode ? 168 : 236) : nil,
+                     animated: true)
         updateSidebarHeaderButton()
         if presentationMode {
             presentTopBar?.setSidebar(visible: outlineVisible, available: !isPDFMode)
@@ -5538,8 +5556,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         guard presentationMode, !isPDFMode else { return }
         outlineVisible.toggle()
         SettingsStore.presentationSidebarVisible = outlineVisible
-        sideView?.isHidden = !outlineVisible
-        outlineWidth?.constant = outlineVisible ? 168 : 0
+        applySidebar(collapsed: !outlineVisible, width: outlineVisible ? 168 : nil, animated: true)
         sidebarSegment?.isHidden = true
         sidebarPlus?.isHidden = true
         sidebarCollapse?.isHidden = true

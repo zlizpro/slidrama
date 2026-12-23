@@ -3966,6 +3966,46 @@ extension AppDelegate {
         }
 
 
+        if ProcessInfo.processInfo.environment["SD_SMOKE_NATIVESIDEBAR"] == "1" {
+            setvbuf(stdout, nil, _IONBF, 0)
+            let md = "/tmp/slidrama_nativesidebar.md"
+            try? "# 第一页\n\n内容\n\n---\n\n## 第二页\n\n内容\n\n---\n\n## 第三页\n\n内容".write(toFile: md, atomically: true, encoding: .utf8)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { MainActor.assumeIsolated { AppModel.shared.openPath(md) } }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) {
+                MainActor.assumeIsolated {
+                    guard let ed = AppModel.shared.editorWindow else { return }
+                    print("NS_INIT: \(ed.debugNativeSidebarInfo())")
+                    ed.toggleOutline()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+                        MainActor.assumeIsolated {
+                            print("NS_COLLAPSED: \(ed.debugNativeSidebarInfo())")
+                            ed.toggleOutline()
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+                                MainActor.assumeIsolated {
+                                    print("NS_EXPANDED: \(ed.debugNativeSidebarInfo())")
+                                    ed.setEditorMode(.preview, persist: false)
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                                        MainActor.assumeIsolated {
+                                            print("NS_PREVIEW: \(ed.debugNativeSidebarInfo())")
+                                            ed.setEditorMode(.split, persist: false)
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                                                MainActor.assumeIsolated {
+                                                    print("NS_SPLIT: \(ed.debugNativeSidebarInfo())")
+                                                    print("NS_HEADER: \(ed.debugHeaderLayout())")
+                                                    exit(0)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+
         if ProcessInfo.processInfo.environment["SD_OPEN_PREVIEW"] == "1" {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                 MainActor.assumeIsolated {
