@@ -157,72 +157,6 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    private func makeToolButton(title: String, symbol: String, action: Selector) -> NSButton {
-        let b = NSButton(title: title, target: self, action: action)
-        b.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
-        b.imagePosition = .imageAbove
-        b.imageScaling = .scaleProportionallyDown
-        b.bezelStyle = .rounded
-        b.controlSize = .regular
-        b.font = .systemFont(ofSize: 11, weight: .medium)
-        b.lineBreakMode = .byTruncatingTail
-        b.translatesAutoresizingMaskIntoConstraints = false
-        b.heightAnchor.constraint(equalToConstant: 48).isActive = true
-        return b
-    }
-
-    private func styleGhost(_ b: NSButton, title: String, symbol: String, action: Selector, tip: String) -> NSButton {
-        let btn = NSButton(title: title, target: self, action: action)
-        btn.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
-        btn.imagePosition = .imageLeading
-        btn.imageScaling = .scaleProportionallyDown
-        btn.isBordered = false
-        btn.font = .systemFont(ofSize: 11, weight: .medium)
-        btn.contentTintColor = .secondaryLabelColor
-        btn.toolTip = tip
-        btn.translatesAutoresizingMaskIntoConstraints = false
-        btn.heightAnchor.constraint(equalToConstant: 28).isActive = true
-        return btn
-    }
-
-    private func makeSegmentButton(title: String, symbol: String, action: Selector) -> NSButton {
-        let b = NSButton(title: title, target: self, action: action)
-        b.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
-        b.imagePosition = .imageAbove
-        b.imageScaling = .scaleProportionallyDown
-        b.isBordered = false
-        b.wantsLayer = true
-        b.layer?.cornerRadius = 9
-        b.font = .systemFont(ofSize: 10, weight: .semibold)
-        b.contentTintColor = .secondaryLabelColor
-        b.translatesAutoresizingMaskIntoConstraints = false
-        b.heightAnchor.constraint(equalToConstant: 38).isActive = true
-        return b
-    }
-
-    private func makeTileButton(title: String, symbol: String, action: Selector) -> NSButton {
-        let b = NSButton(title: title, target: self, action: action)
-        b.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
-        b.imagePosition = .imageAbove
-        b.imageScaling = .scaleProportionallyDown
-        b.isBordered = false
-        b.wantsLayer = true
-        b.layer?.cornerRadius = 12
-        b.layer?.borderWidth = 1
-        b.font = .systemFont(ofSize: 11, weight: .semibold)
-        b.contentTintColor = .labelColor
-        b.translatesAutoresizingMaskIntoConstraints = false
-        b.heightAnchor.constraint(equalToConstant: 56).isActive = true
-        return b
-    }
-
-    private func makeCaption(_ text: String) -> NSTextField {
-        let l = NSTextField(labelWithString: text)
-        l.font = .systemFont(ofSize: 9.5, weight: .semibold)
-        l.textColor = .tertiaryLabelColor
-        return l
-    }
-
     private func build() {
         // ── Timer row: big clickable time dropdown + pause + reset ───────────
         let timeBtn = FlatBigButton()
@@ -756,10 +690,6 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
         }
     }
 
-    func setInkBrushEnabled(_ on: Bool) {
-        inkBar?.isHidden = !on
-        inkBarContainer?.isHidden = !on
-    }
     @objc private func laserTapped() { onToggleLaser?() }
 
     func setInkActive(_ on: Bool) {
@@ -776,10 +706,6 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
                                 : L10n.t("激光笔（L）", "Laser pointer (L)")
         refreshToolStyles()
     }
-
-    @objc private func blackoutTapped() { onBlackout?() }
-
-    @objc private func whiteoutTapped() { onWhiteout?() }
 
     func setWhiteoutActive(_ on: Bool) {
         whiteoutButton?.state = on ? .on : .off
@@ -811,27 +737,6 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
     }
 
     @objc private func audienceTapped() { onToggleAudience?() }
-
-    @objc private func freezeTapped() { onToggleFreeze?() }
-
-    @objc private func breakTapped() {
-        if breakRemaining != nil {
-            onEndBreak?()
-            return
-        }
-        let menu = NSMenu(title: L10n.t("休息倒计时", "Break Countdown"))
-        for m in [5, 10, 15, 30] {
-            let it = menu.addItem(withTitle: L10n.t("\(m) 分钟", "\(m) minutes"), action: #selector(breakMinutesChosen(_:)), keyEquivalent: "")
-            it.target = self
-            it.tag = m
-        }
-        menu.addItem(.separator())
-        let custom = menu.addItem(withTitle: L10n.t("自定义分钟数…", "Custom minutes…"), action: #selector(customBreakChosen), keyEquivalent: "")
-        custom.target = self
-        if let btn = breakButton {
-            menu.popUp(positioning: nil, at: NSPoint(x: 0, y: btn.bounds.height + 4), in: btn)
-        }
-    }
 
     @objc private func breakMinutesChosen(_ item: NSMenuItem) { onStartBreak?(item.tag) }
 
@@ -882,63 +787,6 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
 
     var debugAudienceTitle: String { audienceButton?.title ?? "" }
     func debugClickAudience() { audienceTapped() }
-
-    @objc private func showMoveMenu(_ sender: NSButton) {
-        let menu = NSMenu(title: L10n.t("移动观众窗到", "Move Audience Window to"))
-        let displays = displayLister?() ?? []
-        if displays.count > 0 {
-            let header = NSMenuItem(title: L10n.t("显示器", "Displays"), action: nil, keyEquivalent: "")
-            header.isEnabled = false
-            menu.addItem(header)
-            for d in displays {
-                var title = d.label
-                if d.isCurrent { title += L10n.t("（观众窗在此）", " (audience)") }
-                else if d.isEditorScreen { title += L10n.t("（主窗口）", " (presenter)") }
-                let item = NSMenuItem(title: title, action: #selector(displayChosen(_:)), keyEquivalent: "")
-                item.target = self
-                item.representedObject = NSNumber(value: d.id)
-                menu.addItem(item)
-            }
-            menu.addItem(.separator())
-        }
-        let spaces = spaceLister?() ?? []
-        var addedSpace = false
-        for d in displays {
-            let mine = spaces.filter { $0.displayID == d.id }
-            if mine.isEmpty { continue }
-            let header = NSMenuItem(title: L10n.t("桌面 · \(d.label)", "Desktops · \(d.label)"), action: nil, keyEquivalent: "")
-            header.isEnabled = false
-            menu.addItem(header)
-            for space in mine {
-                let suffix = space.isCurrent ? L10n.t("（当前）", " (current)") : ""
-                let item = NSMenuItem(title: space.label + suffix,
-                                      action: #selector(spaceChosen(_:)), keyEquivalent: "")
-                item.target = self
-                item.representedObject = NSNumber(value: space.id)
-                menu.addItem(item)
-            }
-            addedSpace = true
-        }
-        if !addedSpace {
-            let spaceHeader = NSMenuItem(title: L10n.t("桌面", "Desktops"), action: nil, keyEquivalent: "")
-            spaceHeader.isEnabled = false
-            if !spaces.isEmpty { menu.addItem(spaceHeader) }
-            for space in spaces {
-                let suffix = space.isCurrent ? L10n.t("（当前）", " (current)") : ""
-                let item = NSMenuItem(title: space.label + suffix,
-                                      action: #selector(spaceChosen(_:)), keyEquivalent: "")
-                item.target = self
-                item.representedObject = NSNumber(value: space.id)
-                menu.addItem(item)
-            }
-        }
-        if menu.items.isEmpty {
-            let empty = NSMenuItem(title: L10n.t("（没有可用桌面）", "(No desktops)"), action: nil, keyEquivalent: "")
-            empty.isEnabled = false
-            menu.addItem(empty)
-        }
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
-    }
 
     @objc private func spaceChosen(_ item: NSMenuItem) {
         guard let n = item.representedObject as? NSNumber else { return }
@@ -1341,34 +1189,6 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
         refreshTimerLabel()
     }
 
-    @objc private func showPageJumpMenu(_ sender: NSButton) {
-        let items = pageJumpProvider?() ?? []
-        guard !items.isEmpty else { return }
-        let menu = NSMenu(title: L10n.t("跳转", "Jump"))
-        if onOpenPDFSearch != nil {
-            let searchItem = NSMenuItem(title: L10n.t("搜索 PDF…", "Search PDF…"), action: #selector(openPDFSearchChosen), keyEquivalent: "")
-            searchItem.target = self
-            menu.addItem(searchItem)
-        }
-        if onOpenThumbnails != nil {
-            let thumbItem = NSMenuItem(title: L10n.t("页面缩略图…", "Page Thumbnails…"), action: #selector(openThumbnailsChosen), keyEquivalent: "")
-            thumbItem.target = self
-            menu.addItem(thumbItem)
-        }
-        if onOpenPDFSearch != nil || onOpenThumbnails != nil { menu.addItem(.separator()) }
-        for item in items {
-            if item.index < 0 {
-                menu.addItem(.separator())
-                continue
-            }
-            let mi = NSMenuItem(title: item.title, action: #selector(pageJumpChosen(_:)), keyEquivalent: "")
-            mi.target = self
-            mi.representedObject = NSNumber(value: item.index)
-            menu.addItem(mi)
-        }
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
-    }
-
     @objc private func openThumbnailsChosen() { onOpenThumbnails?() }
     @objc private func openPDFSearchChosen() { onOpenPDFSearch?() }
 
@@ -1404,20 +1224,6 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
 
     @objc private func toggleTimerModeFromMenu() { toggleTimerModeTapped() }
     @objc private func resetTimerFromMenu() { resetTimerTapped() }
-
-    @objc private func showTimerTargetMenu(_ sender: NSButton) {
-        let menu = NSMenu(title: L10n.t("目标时长", "Timer Target"))
-        let options = timerMode == "countdown" ? [5, 10, 15, 20, 30, 45, 60] : [0, 5, 10, 15, 20, 30, 45, 60]
-        for minutes in options {
-            let title = minutes == 0 ? L10n.t("不设目标", "No target") : L10n.t("\(minutes) 分钟", "\(minutes) min")
-            let item = NSMenuItem(title: title, action: #selector(timerTargetChosen(_:)), keyEquivalent: "")
-            item.target = self
-            item.tag = minutes
-            item.state = (minutes * 60) == timerTarget ? .on : .off
-            menu.addItem(item)
-        }
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: sender.bounds.height + 4), in: sender)
-    }
 
     @objc private func timerTargetChosen(_ item: NSMenuItem) {
         var sec = item.tag * 60
@@ -1508,8 +1314,6 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
         timer = nil
     }
 
-    func focusNotes() { window?.makeFirstResponder(notes) }
-
     func debugEditButtonScreenPoint() -> NSPoint? {
         guard let button = editSlideButton, let window, button.window != nil else { return nil }
         let rectInWindow = button.convert(button.bounds, to: nil)
@@ -1541,13 +1345,6 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
         guard (notification.object as AnyObject) === notes else { return }
         noteTask?.cancel()
         notes.placeholderString = notes.placeholderString
-    }
-
-    func textDidEndEditing(_ notification: Notification) {
-        guard (notification.object as AnyObject) === notes else { return }
-        noteTask?.cancel()
-        onNoteChanged?(currentNotesText)
-        if let nav = lastNavigation { updateNotesClickHighlight(fragmentVisible: nav.fragmentVisible) }
     }
 
     func commitNotesIfEditing(returnFocus: Bool = true) {

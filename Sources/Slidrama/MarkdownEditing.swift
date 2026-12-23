@@ -60,8 +60,13 @@ enum MarkdownEditing {
 
     // MARK: - list continuation
 
-    private static let listPrefix = try! NSRegularExpression(
-        pattern: "^(\\s*)((?:(?:[-*+])|(?:\\d+\\.))\\s+)(.*)$")
+    private static let listPrefix: NSRegularExpression = {
+        do {
+            return try NSRegularExpression(pattern: "^(\\s*)((?:(?:[-*+])|(?:\\d+\\.))\\s+)(.*)$")
+        } catch {
+            fatalError("Slidrama: invalid list prefix regex")
+        }
+    }()
 
     /// What to insert after a newline on a list line.
     /// Returns nil when the line is not a list item.
@@ -519,7 +524,6 @@ enum MarkdownEditing {
         let query = prefix.substring(from: slash + 1)
         guard !query.contains(" "), !query.contains("\t"), !query.contains("/") else { return nil }
         let beforeSlash = prefix.substring(to: slash) as NSString
-        let slashAbs = lineStart + slash
 
         func valueCandidates(for rawKey: String) -> (values: [String], detail: String)? {
             let key = rawKey.hasPrefix("_") ? String(rawKey.dropFirst()) : rawKey
@@ -762,7 +766,7 @@ enum MarkdownEditing {
             }
             return ns.substring(with: NSRange(location: lr.location, length: len))
         }
-        var lr = ns.lineRange(for: NSRange(location: loc, length: 0))
+        let lr = ns.lineRange(for: NSRange(location: loc, length: 0))
         guard contentLine(lr).trimmingCharacters(in: .whitespaces).hasPrefix("|") else { return nil }
         var blockStart = lr.location
         var blockEnd = lr.location + lr.length

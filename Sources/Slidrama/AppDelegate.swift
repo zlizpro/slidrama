@@ -48,7 +48,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
             AppModel.shared.openPath(path)
         }
 
+#if DEBUG || SLIDRAMA_SMOKE
         installDebugProbes()
+#endif
         if SettingsStore.autoCheckUpdate &&
             !ProcessInfo.processInfo.environment.keys.contains(where: { $0.hasPrefix("SD_SMOKE") }) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
@@ -404,8 +406,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
         mainMenu.addItem(editItem)
         let editMenu = NSMenu(title: L10n.t("编辑", "Edit"))
         editItem.submenu = editMenu
-        editMenu.addItem(withTitle: L10n.t("撤销", "Undo"), action: Selector("undo:"), keyEquivalent: "z")
-        editMenu.addItem(withTitle: L10n.t("重做", "Redo"), action: Selector("redo:"), keyEquivalent: "Z")
+        editMenu.addItem(withTitle: L10n.t("撤销", "Undo"), action: NSSelectorFromString("undo:"), keyEquivalent: "z")
+        editMenu.addItem(withTitle: L10n.t("重做", "Redo"), action: NSSelectorFromString("redo:"), keyEquivalent: "Z")
         editMenu.addItem(.separator())
         editMenu.addItem(withTitle: L10n.t("剪切", "Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         editMenu.addItem(withTitle: L10n.t("拷贝", "Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")

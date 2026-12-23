@@ -1111,7 +1111,7 @@ public enum MarkdownPipeline {
     /// color/image/gradient by keeping the highest-priority one
     /// (gradient > image > color) and removing the shadowed simple lines.
     static func fixSlidramaBackgroundConflicts(in text: String) -> String {
-        var lines = text.components(separatedBy: "\n")
+        let lines = text.components(separatedBy: "\n")
         var inSlidrama = false
         var remove = Set<Int>()
         var i = 0

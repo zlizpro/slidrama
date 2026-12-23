@@ -773,27 +773,6 @@ final class AppModel {
         DispatchQueue.main.async { [weak self] in self?.updateDisplayAwake() }
     }
 
-    /// Nothing left on screen: quietly restore the editor (no extra closes).
-    private func finishPresentation() {
-        audienceDedicatedSpaceID = nil
-        NotificationCenter.default.removeObserver(self, name: NSApplication.didChangeScreenParametersNotification, object: nil)
-        screenObserverInstalled = false
-        isPresenting = false
-        onPresentationChange?(false)
-        if let monitor = escMonitor {
-            NSEvent.removeMonitor(monitor)
-            escMonitor = nil
-        }
-        editorWindow?.showWindow(nil)
-        editorWindow?.exitPresentationMode(lastSlide: lastPresentedIndex)
-        editorWindow?.jumpToSlide(lastPresentedIndex)
-        if let ed = editorWindow?.window {
-            if ed.isMiniaturized { ed.deminiaturize(nil) }
-            ed.makeKeyAndOrderFront(nil)
-        }
-        NSApp.activate(ignoringOtherApps: true)
-    }
-
     /// Bring the editor back without ending the talk (closing one window
     /// should never leave the user with no editor).
     func restoreEditorWindow() {
@@ -818,11 +797,6 @@ final class AppModel {
         } else {
             editorWindow?.showWindow(nil)
         }
-    }
-
-    /// ⌘E: edit the deck from inside the talk.
-    func quickEdit() {
-        editCurrentSlide()
     }
 
     /// Toggle the projector window; Audience is click-through on purpose.
@@ -878,13 +852,6 @@ final class AppModel {
         }
         updateDisplayAwake()
         NSApp.activate(ignoringOtherApps: true)
-    }
-
-    private static func centeredFrame(for window: NSWindow, on screen: NSScreen) -> NSRect {
-        let size = window.frame.size
-        let vf = screen.visibleFrame
-        return NSRect(x: vf.midX - size.width / 2, y: vf.midY - size.height / 2,
-                      width: size.width, height: size.height)
     }
 
     // MARK: - welcome / onboarding
@@ -1468,15 +1435,16 @@ final class AppModel {
             if let c = params["color"], c.range(of: #"^#[0-9A-Fa-f]{6}$"#, options: .regularExpression) != nil { color = c } else { color = "#ff3b30" }
             let width = max(1, min(24, Double(params["width"] ?? "") ?? 4))
             let brush = params["brush"] == "highlighter" ? "highlighter" : "pen"
-            let draw: () -> Void = { [weak self] in
-                MainActor.assumeIsolated {
-                    self?.editorWindow?.remoteInkSegment(x0: x0, y0: y0, x1: x1, y1: y1, color: color, width: width, brush: brush)
-                }
-            }
             if !isWhiteCanvasOn && isPresenting {
                 toggleWhiteCanvas()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: draw)
-            } else { draw() }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
+                    MainActor.assumeIsolated {
+                        self?.editorWindow?.remoteInkSegment(x0: x0, y0: y0, x1: x1, y1: y1, color: color, width: width, brush: brush)
+                    }
+                }
+            } else {
+                editorWindow?.remoteInkSegment(x0: x0, y0: y0, x1: x1, y1: y1, color: color, width: width, brush: brush)
+            }
         case "inkend":
             editorWindow?.remoteInkEnd()
         case "end": endPresentation()
@@ -1495,7 +1463,7 @@ final class AppModel {
                (flags & IFF_LOOPBACK) == 0 {
                 var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
                 if getnameinfo(addr, socklen_t(addr.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0 {
-                    let ip = String(cString: host)
+                    let ip = String(decoding: host.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
                     if !ip.isEmpty { return ip }
                 }
             }
@@ -1926,7 +1894,7 @@ final class AppModel {
     }
 
     func showImportDataPackagePanel() {
-        guard let doc = document else { return }
+        guard document != nil else { return }
         let panel = NSOpenPanel()
         panel.title = L10n.t("导入文档数据包", "Import Data Package")
         panel.allowedContentTypes = [UTType(filenameExtension: "slidrama") ?? .json, UTType(filenameExtension: "muyan") ?? .json, .json]
@@ -2280,14 +2248,6 @@ final class AppModel {
         ed.applyTextReplacementPreservingCaret(updated, quiet: true)
     }
 
-    /// Quick-edit panel (presenter window) committed new text: push it into
-    /// the shared editor buffer so every window follows.
-    func updateTextFromPresenter(_ text: String) {
-        guard let ed = editorWindow else { return }
-        guard text != ed.currentText() else { return }
-        ed.applyTextReplacement(text)
-    }
-
     /// Newly rendered deck: hand it to the other windows (they keep their
     /// own current page; Reveal reload preserves it).
     func publish(deck: MarkdownDeck) {
@@ -2338,18 +2298,6 @@ final class AppModel {
             // unsaved edits: ask the user
             editorWindow?.showConflictBanner(diskText: diskText)
         }
-    }
-
-    func resolveConflict(overwriteMe: Bool, diskText: String) {
-        guard let doc = document else { return }
-        if overwriteMe {
-            editorWindow?.loadText(diskText)
-        } else {
-            doc.save()   // keep mine: write buffer to disk
-            doc.externalModified = 0
-        }
-        editorWindow?.hideConflictBanner()
-        reloadAll()
     }
 
     func reloadAll() {

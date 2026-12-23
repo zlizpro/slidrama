@@ -134,7 +134,8 @@ final class ExportCenterController: NSObject {
                 let w = NSAlert()
                 w.messageText = L10n.t("页码范围无效", "Invalid slide range")
                 w.informativeText = L10n.t("请使用 1,3-5 这样的格式", "Use a format like 1,3-5")
-                w.beginSheetModal(for: editor.window!)
+                guard let win = editor.window else { return }
+                w.beginSheetModal(for: win)
                 return
             }
             indices = parsed

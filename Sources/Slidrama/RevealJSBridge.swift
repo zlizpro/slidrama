@@ -1372,11 +1372,6 @@ enum RevealJSBridge {
         "window.Slidrama && window.Slidrama.goto(\(index), \(fragment));"
     }
 
-    /// Restore the current slide index after a hot reload.
-    static func restoreSlide(index: Int) -> String {
-        "window.Slidrama.current = [\(index), 0];"
-    }
-
     static func currentSlideIndexJS() -> String {
         "JSON.stringify({h: window.Slidrama.current[0], total: window.Slidrama.total})"
     }

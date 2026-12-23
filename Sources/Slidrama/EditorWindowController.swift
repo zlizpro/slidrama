@@ -96,7 +96,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     private var completionSession: CompletionSessionKind?
     private var slashEntriesCache: [SlashEntry] = []
     private var slashMenuCache: NSMenu?
-    private var completionRefreshScheduled = false
     private var splitRootTrailing: NSLayoutConstraint?
     private var splitRootLeading: NSLayoutConstraint?
     private var splitHUDTrailing: NSLayoutConstraint?
@@ -1444,7 +1443,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     /// Insert or update a field in the document's `slidrama:` frontmatter block.
     func insertOrUpdateSlidramaDeckDirective(key: String, value: String) {
         let text = currentText()
-        let ns = text as NSString
         let needsQuote = value.hasPrefix("#") || value.contains(":") || value.contains(",") || value.contains("[") || value.contains("{")
         let rendered = needsQuote ? "\"\(value.replacingOccurrences(of: "\"", with: "\\\""))\"" : value
         let newLine = "\(key): \(rendered)"
@@ -3006,42 +3004,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         applySlideMetaText(newText)
     }
 
-    @objc private func slashSetSlideBackground(_ sender: NSMenuItem) {
-        let hex = (sender.representedObject as? String) ?? ""
-        let idx = currentCursorSlideIndex()
-        let text = textView.string
-        let newText: String
-        if MarkdownPipeline.slideHasSlidramaBlock(idx, in: text) {
-            newText = MarkdownPipeline.updateSlidramaSlideBackground(slideIndex: idx, colorHex: hex.isEmpty ? nil : hex, gradient: nil, in: text)
-        } else if MarkdownPipeline.slideHasBlockYaml(idx, in: text) {
-            newText = MarkdownPipeline.updateBlockYamlBackground(slideIndex: idx, colorHex: hex.isEmpty ? nil : hex, gradient: nil, in: text)
-        } else {
-            newText = MarkdownPipeline.updateSlideMeta(
-                slideIndex: idx,
-                updates: ["data-background": hex.isEmpty ? nil : hex, "data-background-gradient": nil],
-                in: text)
-        }
-        applySlideMetaText(newText)
-    }
-
-    @objc private func slashSetSlideGradient(_ sender: NSMenuItem) {
-        let value = (sender.representedObject as? String) ?? ""
-        let idx = currentCursorSlideIndex()
-        let text = textView.string
-        let newText: String
-        if MarkdownPipeline.slideHasSlidramaBlock(idx, in: text) {
-            newText = MarkdownPipeline.updateSlidramaSlideBackground(slideIndex: idx, colorHex: nil, gradient: value.isEmpty ? nil : value, in: text)
-        } else if MarkdownPipeline.slideHasBlockYaml(idx, in: text) {
-            newText = MarkdownPipeline.updateBlockYamlBackground(slideIndex: idx, colorHex: nil, gradient: value.isEmpty ? nil : value, in: text)
-        } else {
-            newText = MarkdownPipeline.updateSlideMeta(
-                slideIndex: idx,
-                updates: ["data-background": nil, "data-background-gradient": value.isEmpty ? nil : value],
-                in: text)
-        }
-        applySlideMetaText(newText)
-    }
-
     // MARK: - per-slide transition / background
 
     @objc private func outlineContextPageAction(_ sender: NSMenuItem) {
@@ -3809,6 +3771,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         }
         well.isEnabled = bgPopup.indexOfSelectedItem == customIndex
 
+        @MainActor
         class BgPopupTarget: NSObject {
             weak var popup: NSPopUpButton?
             weak var well: NSColorWell?
@@ -4121,13 +4084,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         textView.scrollRangeToVisible(range)
     }
 
-    @objc private func jumpToBody() {
-        guard let range = bodyStartRange() else { return }
-        textView.setSelectedRange(range)
-        textView.scrollRangeToVisible(range)
-        window?.makeFirstResponder(textView)
-    }
-
     override func showWindow(_ sender: Any?) {
         super.showWindow(sender)
         // NSSplitView keeps the subview frames it was born with; lay out once
@@ -4143,7 +4099,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         applySidebar(collapsed: !outlineVisible, width: outlineVisible ? 236 : nil)
         splitView.adjustSubviews()
         if splitView.subviews.count == 2 {
-            splitView.setPosition(window!.frame.width * 0.45, ofDividerAt: 0)
+            splitView.setPosition((window?.frame.width ?? splitView.bounds.width) * 0.45, ofDividerAt: 0)
         }
     }
 
@@ -5134,9 +5090,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let bar = slideSettingsBar
         let lp = leftPane?.frame ?? .zero
         let sw = scrollView.frame.width
-        let scrollTopGap = Int((scrollView.convert(scrollView.bounds, to: nil).maxY - (leftPane?.safeAreaInsets.top ?? 0)).rounded())
-        let stageTopGap = Int(((previewStage?.convert(previewStage?.bounds ?? .zero, to: nil).maxY ?? 0) - (window?.contentView?.bounds.height ?? 0) - (previewPane?.safeAreaInsets.top ?? 0)).rounded())
-        return "presenting=\(presentationMode) barExists=\(bar != nil) barHidden=\(bar?.isHidden ?? true) barW=\(Int(bar?.frame.width ?? 0)) barH=\(Int(bar?.frame.height ?? 0)) scrollW=\(Int(sw)) leftPaneW=\(Int(lp.width)) editorHidden=\(leftPane?.isHidden ?? true) scrollTopConst=\(Int(scrollTopConstraint?.constant ?? -1)) scrollGapTop=\(scrollTopGap) infoHidden=\(previewInfo?.isHidden ?? false) stageTopTalk=\(stageTopTalkConstraint?.isActive ?? false) scrollDocTop=\(Int((scrollView.convert(scrollView.bounds, to: previewPane).maxY).rounded())) previewTop=\(Int((preview.convert(preview.bounds, to: previewPane).maxY).rounded())) previewH=\(Int(preview.frame.height)) segHidden=\(sidebarSegment?.isHidden ?? true) plusHidden=\(sidebarPlus?.isHidden ?? true) collapseHidden=\(sidebarCollapse?.isHidden ?? true) compactHeader=\(outlineTopCompact?.isActive ?? false) outlineVisible=\(outlineVisible) sideW=\(Int(sidebarThickness))"
+        return "presenting=\(presentationMode) barExists=\(bar != nil) barHidden=\(bar?.isHidden ?? true) barW=\(Int(bar?.frame.width ?? 0)) barH=\(Int(bar?.frame.height ?? 0)) scrollW=\(Int(sw)) leftPaneW=\(Int(lp.width)) editorHidden=\(leftPane?.isHidden ?? true) scrollTopConst=\(Int(scrollTopConstraint?.constant ?? -1)) infoHidden=\(previewInfo?.isHidden ?? false) stageTopTalk=\(stageTopTalkConstraint?.isActive ?? false) previewH=\(Int(preview.frame.height)) segHidden=\(sidebarSegment?.isHidden ?? true) plusHidden=\(sidebarPlus?.isHidden ?? true) collapseHidden=\(sidebarCollapse?.isHidden ?? true) compactHeader=\(outlineTopCompact?.isActive ?? false) outlineVisible=\(outlineVisible) sideW=\(Int(sidebarThickness))"
     }
 
     func debugResponsiveInfo() -> String {
@@ -5517,7 +5471,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let panel = NSSavePanel()
         panel.nameFieldStringValue = doc.fileURL.deletingPathExtension().lastPathComponent + ".html"
         panel.allowedContentTypes = [.html]
-        panel.beginSheetModal(for: window!) { [weak self] resp in
+        beginSheet(panel) { [weak self] resp in
             guard resp == .OK, let url = panel.url else { return }
             do {
                 let n = try self?.exportStandaloneHTML(to: url) ?? 0
@@ -5533,11 +5487,17 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let panel = NSSavePanel()
         panel.nameFieldStringValue = doc.fileURL.deletingPathExtension().lastPathComponent + "-notes.txt"
         panel.allowedContentTypes = [.plainText]
-        panel.beginSheetModal(for: window!) { [weak self] resp in
+        beginSheet(panel) { [weak self] resp in
             guard resp == .OK, let url = panel.url else { return }
             let n = self?.exportNotesTXT(to: url) ?? 0
             self?.reportExport(.success(n), url: url)
         }
+    }
+
+    /// Sheet presentation that never force-unwraps the window.
+    private func beginSheet(_ panel: NSSavePanel, completion: @escaping (NSApplication.ModalResponse) -> Void) {
+        guard let window else { completion(.cancel); return }
+        panel.beginSheetModal(for: window, completionHandler: completion)
     }
 
     /// Build the self-contained HTML off the main thread, then start the LAN
@@ -5720,7 +5680,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let panel = NSSavePanel()
         panel.nameFieldStringValue = (AppModel.shared.document?.fileURL.deletingPathExtension().lastPathComponent ?? "deck") + "-editable.pptx"
         if let type = UTType(filenameExtension: "pptx") { panel.allowedContentTypes = [type] }
-        panel.beginSheetModal(for: window!) { [weak self] resp in
+        beginSheet(panel) { [weak self] resp in
             guard resp == .OK, let url = panel.url else { return }
             do {
                 let n = try self?.exportEditablePPTX(to: url) ?? 0
@@ -5736,7 +5696,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let panel = NSSavePanel()
         panel.nameFieldStringValue = (AppModel.shared.document?.fileURL.deletingPathExtension().lastPathComponent ?? "deck") + ".pptx"
         if let type = UTType(filenameExtension: "pptx") { panel.allowedContentTypes = [type] }
-        panel.beginSheetModal(for: window!) { [weak self] resp in
+        beginSheet(panel) { [weak self] resp in
             guard resp == .OK, let url = panel.url else { return }
             self?.exportSlides(asPDF: false, to: url, asPPTX: true) { result in
                 self?.reportExport(result, url: url)
@@ -5760,7 +5720,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let panel = NSSavePanel()
         panel.nameFieldStringValue = theme + ".css"
         if let cssType = UTType(filenameExtension: "css") { panel.allowedContentTypes = [cssType] }
-        panel.beginSheetModal(for: window!) { [weak self] resp in
+        beginSheet(panel) { [weak self] resp in
             guard resp == .OK, let url = panel.url else { return }
             let ok = self?.exportCurrentThemeCSS(to: url) ?? false
             let alert = NSAlert()
@@ -5813,7 +5773,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
         panel.prompt = L10n.t("导出到此文件夹", "Export Here")
-        panel.beginSheetModal(for: window!) { [weak self] resp in
+        beginSheet(panel) { [weak self] resp in
             guard resp == .OK, let dir = panel.url else { return }
             self?.exportBatch(to: dir) { result in
                 MainActor.assumeIsolated {
@@ -5837,7 +5797,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let panel = NSSavePanel()
         panel.nameFieldStringValue = (AppModel.shared.document?.fileURL.deletingPathExtension().lastPathComponent ?? "deck") + "-handout.pdf"
         panel.allowedContentTypes = [.pdf]
-        panel.beginSheetModal(for: window!) { [weak self] resp in
+        beginSheet(panel) { [weak self] resp in
             guard resp == .OK, let url = panel.url else { return }
             self?.exportSlides(asPDF: true, to: url, includeNotes: true) { result in
                 self?.reportExport(result, url: url)
@@ -5850,7 +5810,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let panel = NSSavePanel()
         panel.nameFieldStringValue = (AppModel.shared.document?.fileURL.deletingPathExtension().lastPathComponent ?? "deck") + "-fragments.pdf"
         panel.allowedContentTypes = [.pdf]
-        panel.beginSheetModal(for: window!) { [weak self] resp in
+        beginSheet(panel) { [weak self] resp in
             guard resp == .OK, let url = panel.url else { return }
             self?.exportSlides(asPDF: true, to: url, separateFragments: true) { result in
                 self?.reportExport(result, url: url)
@@ -6003,7 +5963,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             let panel = NSSavePanel()
             panel.nameFieldStringValue = (AppModel.shared.document?.fileURL.deletingPathExtension().lastPathComponent ?? "deck") + ".pdf"
             panel.allowedContentTypes = [.pdf]
-            panel.beginSheetModal(for: window!) { [weak self] resp in
+            beginSheet(panel) { [weak self] resp in
                 guard resp == .OK, let url = panel.url else { return }
                 self?.exportSlides(asPDF: true, to: url) { result in self?.reportExport(result, url: url) }
             }
@@ -6012,7 +5972,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             panel.canChooseFiles = false
             panel.canChooseDirectories = true
             panel.prompt = L10n.t("导出到此文件夹", "Export Here")
-            panel.beginSheetModal(for: window!) { [weak self] resp in
+            beginSheet(panel) { [weak self] resp in
                 guard resp == .OK, let dir = panel.url else { return }
                 self?.exportSlides(asPDF: false, to: dir) { result in self?.reportExport(result, url: dir) }
             }
@@ -6029,7 +5989,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             alert.messageText = L10n.t("导出失败", "Export failed")
             alert.informativeText = error.localizedDescription
         }
-        alert.beginSheetModal(for: window!)
+        if let window { alert.beginSheetModal(for: window) }
     }
 
     /// Render every slide off-screen and write PNGs (or one PDF) locally.

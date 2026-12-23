@@ -35,6 +35,12 @@
   - `renderToPreview()`：PDF 仍同步；Markdown ≤16KB 同步（保持小文档即时性），>16KB 走 detached 后台解析 + generation/文档/文本三重校验再 apply
   - `PresentationHUD` 计时器改 `Timer` + `RunLoop.main.add(_:forMode: .common)`（拖动/滚动/菜单展开时计时不再停走）
   - `PDFSchemeHandler` 进一步对齐 MainActor：解析与 task 回调都留在主线程（仅纯光栅化在串行后台队列），消除动态隔离检查的 data-race 警告
+- **代码体检第三批（清理/警告/测试）**：
+  - 删除死代码 ~250 行：PresentationHUD 旧一代 HUD 控件（makeToolButton/styleGhost/makeSegmentButton/makeTileButton/makeCaption/setInkBrushEnabled/blackoutTapped/whiteoutTapped/freezeTapped/breakTapped/showMoveMenu/showPageJumpMenu/showTimerTargetMenu/focusNotes/textDidEndEditing）、AppModel（finishPresentation/quickEdit/centeredFrame/updateTextFromPresenter/resolveConflict）、EditorWindowController（slashSetSlideBackground/slashSetSlideGradient/jumpToBody、未用属性 completionRefreshScheduled、debug 字符串里未用局部）、RevealJSBridge.restoreSlide、MarkdownHighlighter.withWeight
+  - 警告清理：`PreviewWebView` 导航白名单改用 `async -> WKNavigationActionPolicy` 现代代理方法（消除 "nearly matches"）；`EditorStyle.applySurface` 与 `BgPopupTarget` 标 `@MainActor`；AppDelegate 撤销/重做改 `NSSelectorFromString`；修复 LANShareServer/AppModel 的 `String(cString:)` 弃用与非 Sendable 闭包转换；清理 10+ 处未用变量/var→let；剩余仅 2 条 PDFKit 废弃 API 警告
+  - 去掉生产代码全部 `window!`（12 处，统一 `beginSheet(_:completion:)` helper）、`as!`（2 处）、`try!`（4 处静态正则改 do/catch fatalError，导出器改 `try?`）
+  - DebugProbes（6978 行）用 `#if DEBUG || SLIDRAMA_SMOKE` 隔离：发布构建与 `Scripts/build_app.sh` 不再包含探针（二进制无 SD_SMOKE 字符串）；需要探针时 `SLIDRAMA_SMOKE=1 swift build -c release`
+  - 新增 `Tests/SlidramaTests/AuditRegressionTests.swift`：RemoteControlServer 并发配置/角色、LANShareServer 异步 start + HTTP 页面/state/404、PDFSchemeHandler 白名单与 clamp、DeckHistory 保存后快照
 
 # v0.37.1 · 2026-12-21
 

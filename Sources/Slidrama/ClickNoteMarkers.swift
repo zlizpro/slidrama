@@ -6,7 +6,13 @@ struct ClickNoteSegment {
 }
 
 enum ClickNoteMarkers {
-    private static let regex = try! NSRegularExpression(pattern: #"\[click(?::(\d+))?\]"#)
+    private static let regex: NSRegularExpression = {
+        do {
+            return try NSRegularExpression(pattern: #"\[click(?::(\d+))?\]"#)
+        } catch {
+            fatalError("Slidrama: invalid click marker regex")
+        }
+    }()
 
     /// Splits presenter notes into slidev-style click marker segments.
     /// Text before the first marker is step 0; `[click]` advances by one,

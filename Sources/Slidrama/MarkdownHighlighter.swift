@@ -6,7 +6,11 @@ import Foundation
 /// above that, skip code-fence coloring.
 enum MarkdownHighlighter {
     private static func regex(_ pattern: String, options: NSRegularExpression.Options = []) -> NSRegularExpression {
-        try! NSRegularExpression(pattern: pattern, options: options)
+        do {
+            return try NSRegularExpression(pattern: pattern, options: options)
+        } catch {
+            fatalError("Slidrama: invalid highlighter regex \(pattern)")
+        }
     }
 
     private static let heading = regex("^(#{1,6}) .*$")
@@ -134,9 +138,4 @@ enum MarkdownHighlighter {
 }
 
 private extension NSFont {
-    /// Best-effort bold variant (heading highlight); falls back to self.
-    func withWeight(_ weight: NSFont.Weight) -> NSFont {
-        let bold = fontDescriptor.withSymbolicTraits(.bold)
-        return NSFont(descriptor: bold, size: pointSize) ?? self
-    }
 }

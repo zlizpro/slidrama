@@ -223,6 +223,12 @@ final class LANShareServer: @unchecked Sendable {
         }
     }
 
+    private func removeConnection(_ key: ObjectIdentifier) {
+        queue.async { [weak self] in
+            self?.connections.removeValue(forKey: key)
+        }
+    }
+
     private func handle(_ conn: NWConnection) {
         queue.async { [weak self] in
             guard let self else { conn.cancel(); return }
@@ -230,8 +236,8 @@ final class LANShareServer: @unchecked Sendable {
             let key = ObjectIdentifier(conn)
             self.connections[key] = conn
             conn.stateUpdateHandler = { [weak self] state in
-                if case .cancelled = state { self?.queue.async { self?.connections.removeValue(forKey: key) } }
-                if case .failed = state { self?.queue.async { self?.connections.removeValue(forKey: key) } }
+                if case .cancelled = state { self?.removeConnection(key) }
+                if case .failed = state { self?.removeConnection(key) }
             }
             conn.start(queue: self.queue)
             conn.receive(minimumIncompleteLength: 1, maximumLength: 16_384) { [weak self] data, _, _, _ in
@@ -299,10 +305,9 @@ final class LANShareServer: @unchecked Sendable {
             if let sa = interface.ifa_addr, sa.pointee.sa_family == UInt8(AF_INET) {
                 let name = String(cString: interface.ifa_name)
                 if name.hasPrefix("en") || name.hasPrefix("bridge") {
-                    var addr = sa.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { $0.pointee }
                     var buf = [CChar](repeating: 0, count: Int(NI_MAXHOST))
                     if getnameinfo(sa, socklen_t(sa.pointee.sa_len), &buf, socklen_t(buf.count), nil, 0, NI_NUMERICHOST) == 0 {
-                        let ip = String(cString: buf)
+                        let ip = String(decoding: buf.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
                         if !ip.isEmpty && !ip.hasPrefix("169.254") && !addrs.contains(ip) { addrs.append(ip) }
                     }
                 }

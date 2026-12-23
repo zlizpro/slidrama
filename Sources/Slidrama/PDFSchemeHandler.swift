@@ -78,8 +78,8 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
         let splitRaw = comps.queryItems?.first(where: { $0.name == "split" })?.value ?? "off"
         let split = ["off", "notesRight", "notesLeft", "notesTop", "notesBottom"].contains(splitRaw) ? splitRaw : "off"
         let splitActive = split != "off"
-        let key = "\(file)#\(index)#\(Int(maxDim))#\(split)" as NSString
-        if let cached = PDFSchemeHandler.cache.object(forKey: key) {
+        let keyStr = "\(file)#\(index)#\(Int(maxDim))#\(split)"
+        if let cached = PDFSchemeHandler.cache.object(forKey: keyStr as NSString) {
             respond(urlSchemeTask, url: url, data: cached as Data)
             return
         }
@@ -87,7 +87,7 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
         renderQueue.async { [weak self] in
             let data = PDFSchemeHandler.renderPage(file: file, index: index, renderDim: renderDim, split: split)
             if let data {
-                PDFSchemeHandler.cache.setObject(data as NSData, forKey: key, cost: data.count)
+                PDFSchemeHandler.cache.setObject(data as NSData, forKey: keyStr as NSString, cost: data.count)
             }
             DispatchQueue.main.async {
                 // Drop the result if WebKit stopped the task while we rendered.

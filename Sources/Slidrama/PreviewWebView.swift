@@ -123,11 +123,9 @@ final class PreviewWebView: WKWebView, WKNavigationDelegate, WKScriptMessageHand
     /// about:blank, internal `slidrama-pdf://` page images and HTTP(S) iframes
     /// (for background iframes) may load. Main-frame external links open in
     /// the default browser instead of replacing the deck UI.
-    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
-                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        guard let url = navigationAction.request.url else {
-            decisionHandler(.cancel); return
-        }
+    @MainActor
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy {
+        guard let url = navigationAction.request.url else { return .cancel }
         let isMainFrame = navigationAction.targetFrame?.isMainFrame ?? true
         let isLink = navigationAction.navigationType == .linkActivated
         if isLink {
@@ -135,13 +133,12 @@ final class PreviewWebView: WKWebView, WKNavigationDelegate, WKScriptMessageHand
             if ["http", "https", "mailto"].contains(scheme) {
                 NSWorkspace.shared.open(url)
             }
-            decisionHandler(.cancel)
-            return
+            return .cancel
         }
         let ok = Self.isAllowedNavigation(url: url, isMainFrame: isMainFrame, isLinkActivated: isLink,
                                           allowedTemplatePath: allowedTemplatePath,
                                           allowedReadRootPath: allowedReadRootPath)
-        decisionHandler(ok ? .allow : .cancel)
+        return ok ? .allow : .cancel
     }
 
     /// Editing preview shows all fragments (so text isn't invisible while

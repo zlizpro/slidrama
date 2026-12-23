@@ -243,7 +243,7 @@ final class MarkdownTextView: NSTextView, NSTextViewDelegate {
         }
         foldedRanges = []
         if foldDirectiveBlocks {
-            let style = normalPara.mutableCopy() as! NSMutableParagraphStyle
+            let style = (normalPara.mutableCopy() as? NSMutableParagraphStyle) ?? NSMutableParagraphStyle()
             style.minimumLineHeight = 1
             style.maximumLineHeight = 1
             style.lineSpacing = 0
@@ -362,7 +362,6 @@ final class MarkdownTextView: NSTextView, NSTextViewDelegate {
     }
 
     override func insertNewline(_ sender: Any?) {
-        let ns = string as NSString
         let (line, lineStart) = currentLineToCaret()
         let trimmed = line.trimmingCharacters(in: .whitespaces)
         let fencesBefore = lineStart > 0 ? isInsideCodeFence(beforeLineStart: lineStart) : false

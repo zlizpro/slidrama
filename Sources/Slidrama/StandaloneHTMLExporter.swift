@@ -18,7 +18,6 @@ enum StandaloneHTMLExporter {
     static func export(deck: MarkdownDeck, title: String, to url: URL, revealDir: URL? = nil) throws -> Int {
         guard !deck.slides.isEmpty else { throw ExportError.emptyDeck }
         guard let root = revealDir ?? SlideViewAssets.sourceRevealDir() else { throw ExportError.missingAssets }
-        let fm = FileManager.default
         func text(_ rel: String) -> String {
             (try? String(contentsOf: root.appendingPathComponent(rel), encoding: .utf8)) ?? ""
         }
@@ -224,7 +223,7 @@ enum StandaloneHTMLExporter {
 
     private static func extractTemplateStyle() -> String {
         let tpl = RevealJSBridge.templateHTML()
-        let pattern = try! NSRegularExpression(pattern: #"<style>([\s\S]*?)</style>"#)
+        guard let pattern = try? NSRegularExpression(pattern: #"<style>([\s\S]*?)</style>"#) else { return "" }
         let ns = tpl as NSString
         guard let m = pattern.firstMatch(in: tpl, range: NSRange(location: 0, length: ns.length)),
               m.numberOfRanges > 1 else { return "" }

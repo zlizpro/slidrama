@@ -583,7 +583,7 @@ enum SlidramaDirectiveParser {
 
     // Last valid slide spec per document, used while a block is mid-edit and
     // its YAML is temporarily invalid (Markdown 边写边演示).
-    nonisolated(unsafe) private static let cacheLock = NSLock()
+    private static let cacheLock = NSLock()
     nonisolated(unsafe) private static var lastValidSlides: [String: [Int: SlidramaSlideSpec]] = [:]
 
     static func rememberValidSlide(baseURL: URL?, slideIndex: Int, spec: SlidramaSlideSpec) {

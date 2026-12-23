@@ -82,6 +82,7 @@ enum EditorStyle {
     }
 
     /// Apply bg/text/insertion point to an editor text view.
+    @MainActor
     static func applySurface(to textView: NSTextView) {
         let p = currentPalette
         textView.backgroundColor = p.bg

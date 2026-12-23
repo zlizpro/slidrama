@@ -14,11 +14,13 @@
 - block 观察者改 selector；windowWillClose 统一 cancel 所有 Task/WorkItem/watcher；overflow 加 generation 校验
 - renderToPreview >16KB 异步解析；HUD Timer 加 .common mode；PDFSchemeHandler MainActor 对齐消除 data-race 警告
 
-## 待办（第三批）
-- 缩略图缓存无上限 / 离屏 WKWebView 常驻（SlideThumbnailService）
-- DeckHistory.snapshotBeforeSave 主线程同步读写（DeckHistory.swift:28-52）
-- block 观察者 token 未保存（EditorWindowController.swift:174）；HUD Timer 未加入 .common mode
-- overflowSlides 全 deck JS 测量；renderToPreview ~20 处主线程同步全量解析
-- PreviewWebView:126 导航策略签名 "nearly matches"（缺 @MainActor）；EditorStyle MainActor 警告
-- 死代码 ~250 行（PresentationHUD/AppModel/EditorWindowController）；`window!` ×12、`as!` ×2、`try!` ×6
-- DebugProbes 6978 行编入 release 目标；测试仅 4 条
+## 第三批（已修复）
+- 死代码 ~250 行删除（PresentationHUD 旧控件 / AppModel / EditorWindowController / RevealJSBridge / MarkdownHighlighter）
+- 警告：PreviewWebView async 导航代理（消除 nearly matches）、EditorStyle/BgPopupTarget @MainActor、Selector/弃用 API/未用变量清理
+- 生产代码 0 个 `window!` / `as!` / `try!`
+- DebugProbes 用 `#if DEBUG || SLIDRAMA_SMOKE` 隔离出 release（探针构建：SLIDRAMA_SMOKE=1 swift build -c release）
+- 新增 AuditRegressionTests（remote 并发 / LAN async / PDF allowlist / DeckHistory）
+
+## 剩余（低优先）
+- PDFDeck/PDFInkExporter 使用已废弃 PDFAnnotationLink/Ink（2 条警告，升级需重写 PDF 注释层）
+- 风格类 swiftlint 项（identifier_name/line_length）未逐条清理

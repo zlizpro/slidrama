@@ -147,9 +147,6 @@ final class PDFDeck {
                 pages.append("<div class=\"pdf-slide\"></div>")
                 continue
             }
-            let box = page.bounds(for: .mediaBox)
-            let w = max(1, box.width)
-            let h = max(1, box.height)
             // The big page bitmap is rendered on demand by PDFSchemeHandler
             // (slidrama-pdf://) and loaded lazily by Reveal via data-src.
             var comps = URLComponents()

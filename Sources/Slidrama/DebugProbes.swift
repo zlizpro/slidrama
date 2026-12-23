@@ -1,3 +1,4 @@
+#if DEBUG || SLIDRAMA_SMOKE
 import AppKit
 import Foundation
 import PDFKit
@@ -6976,3 +6977,5 @@ extension AppDelegate {
 
     }
 }
+
+#endif

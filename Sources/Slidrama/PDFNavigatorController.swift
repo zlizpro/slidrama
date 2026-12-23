@@ -362,7 +362,9 @@ final class PDFNavigatorController: NSObject, NSTableViewDataSource, NSTableView
     func collectionView(_ collectionView: NSCollectionView, numberOfItemsInSection section: Int) -> Int { rowCount }
 
     func collectionView(_ collectionView: NSCollectionView, itemForRepresentedObjectAt indexPath: IndexPath) -> NSCollectionViewItem {
-        let item = collectionView.makeItem(withIdentifier: NSUserInterfaceItemIdentifier("pdfGridItem"), for: indexPath) as! PDFGridItem
+        guard let item = collectionView.makeItem(withIdentifier: NSUserInterfaceItemIdentifier("pdfGridItem"), for: indexPath) as? PDFGridItem else {
+            return NSCollectionViewItem()
+        }
         let idx = indexPath.item
         let pdf = AppModel.shared.document?.pdfDeck
         if isSearching {

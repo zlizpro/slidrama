@@ -21,7 +21,7 @@ enum DeckPreflight {
             let html = slide.html
 
             // 1. empty slide (strip style/aside/header/footer/tags)
-            var plain = html
+            let plain = html
                 .replacingOccurrences(of: "<style[\\s\\S]*?</style>", with: "", options: .regularExpression)
                 .replacingOccurrences(of: "<aside[\\s\\S]*?</aside>", with: "", options: .regularExpression)
                 .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)

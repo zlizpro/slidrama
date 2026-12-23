@@ -34,7 +34,6 @@ enum SlideViewAssets {
     /// Staged template + readable directory, or nil when assets are missing.
     static func prepareWorkingTemplate(templateHTML: String) -> (template: URL, dir: URL)? {
         guard let source = sourceRevealDir() else { return nil }
-        let fm = FileManager.default
         let dest = workingDir
 
         do {
