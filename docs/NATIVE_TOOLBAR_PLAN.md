@@ -72,3 +72,8 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 - 演示：`SD_SMOKE_HOLD` → `HOLD: toolbarVisible=true presenting=true`，`HOLD_CHROME ... items=[… slidrama.p.sidebar … slidrama.p.page … slidrama.p.overview … slidrama.p.curtain … slidrama.p.audience]`；`SD_SMOKE_V3` 标题断言全部通过；实机演讲态截图 OCR 可见 第 1/6 页 ▾、总览、幕布 ▾、观众窗 ▾ 在原生工具栏中，HUD 正常
 - 其它：`MDPREVIEW` / `SPLIT2` / `SIDEBAR` / `HEADER` 通过；`swift test` 通过；实机编辑态截图 OCR 显示工具栏（新建/打开/文档名路径/编辑·分屏·预览/开始演讲）位于侧栏右侧，编辑器工具栏行（⌘⋯ 新页/排版/插入/命令面板/文档设置）在系统工具栏之下
 - 踩坑：`NSToolbar.setConfigurationFromDefaultItemIdentifiers` 不存在 → macOS 15+ 用 `toolbar.itemIdentifiers = ids`，14 走 remove/insert；控件从 makeHeaderBar 搬到 EditorToolbar.swift 是跨文件访问 private 成员，需把这些属性/方法放宽为 internal；`layoutEditorDock` 原用 `hostH - 38` 会把编辑行顶到 y=0（被系统工具栏盖住）→ 改 `scrollView.frame.maxY`；`reloadDocument` 里遗留的 `toolbar?.isVisible = false` 两处要改成 true
+
+## 后续调整（09:40 哥反馈）
+- 新建/打开按钮改图标-only（44x44 圆角，`square.and.pencil` / `folder`），tooltip 保留快捷键
+- 编辑集加两个 flexibleSpace 把 编辑|分屏|预览 分段居中；item 顺序：sidebarTrackingSeparator, sidebar, new, open, doc, flex, mode, flex, appearance, quick, present
+- 确认：实机 OCR 工具栏行（新建/打开图标 + 文档名路径 + 居中分段 + ☾✦ + ▶开始演讲）与下方编辑器工具行（本页/新页/排版/插入/命令面板/文档设置）分离，无重叠；旧窗口若仍重叠说明是更新前启动的旧进程
