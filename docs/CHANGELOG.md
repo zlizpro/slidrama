@@ -20,6 +20,7 @@
 - **方案 V1**：编辑|分屏|预览 分段更醒目 — `segmentStyle = .automatic`（跟随系统工具栏材质）+ `selectedSegmentBezelColor = .controlAccentColor`（选中段蓝底）+ 字体 semibold + 每段 66pt；☾/✦ 改为填充 SF Symbol（`moon.fill`/`sun.max.fill`、`sparkles`）并 `labelColor` 着色；`refreshAppearanceIcon` 同步改为切图标
 - **方案 U1（演示者界面按钮语义统一）**：`FlatBigButton` 选中/激活态改为 **accent 蓝底白字 semibold**（与编辑工具栏分段一致）——HUD 的 画笔/激光/白画布/幕布 激活时生效；顶部演示工具栏与 HUD 图标换填充版 SF Symbol：`list.bullet.rectangle.fill`、`rectangle.grid.2x2.fill`、`rectangle.on.rectangle.fill`、`rectangle.inset.filled.and.person.filled`、`paintbrush.pointed.fill`、`smallcircle.filled.circle.fill`、`arrow.uturn.backward.circle.fill`；`SD_SMOKE_V3` 标题断言保持通过
 - 演示工具栏按钮加间距：`EditorToolbar.padded()` 给 `p.page/p.overview/p.curtain/p.audience` 的 custom-view 按钮各包一层左右 6pt 内边距容器（按钮不再贴在一起；实机 OCR 幕布→观众窗间距 83→103px）
+- 演讲中隐藏编辑器工具行（方案 A）：`enterPresentationMode` / `exitPresentationMode` / `exitPresentationModeKeepingTalk` 调用 `refreshSlideSettingsBar()`，演讲全程不再显示 本页/新页/排版/插入/命令面板 这一行（之前因未刷新而残留且宽度不跟随被裁切）；`toggleOutline` 在演讲态展开侧栏时同时隐藏 `sidebarSegment/sidebarPlus/sidebarCollapse` 并切到 compact 表头（不再露出 幻灯片|演示库/＋/‹）；新增 `debugPresentEditChromeInfo()` + `SD_SMOKE_PRESENTBAR` 探针验证（IN barHidden=true → TOGGLED barHidden=true segHidden=true compactHeader=true → AFTER_END barHidden=false 全恢复）
 
 # v0.37.1 · 2026-12-21
 

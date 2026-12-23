@@ -5120,6 +5120,37 @@ extension AppDelegate {
         }
 
 
+        if ProcessInfo.processInfo.environment["SD_SMOKE_PRESENTBAR"] == "1" {
+            setvbuf(stdout, nil, _IONBF, 0)
+            UserDefaults.standard.set(true, forKey: "slidrama.presentationIntegrated")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { MainActor.assumeIsolated { AppModel.shared.openPath("sample/slides.md") } }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                MainActor.assumeIsolated {
+                    SettingsStore.presentationSidebarVisible = false
+                    AppModel.shared.startPresentation()
+                }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) {
+                MainActor.assumeIsolated {
+                    print("PRESENTBAR_IN: \(AppModel.shared.editorWindow?.debugPresentEditChromeInfo() ?? "-")")
+                    AppModel.shared.editorWindow?.toggleOutline()
+                }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.9) {
+                MainActor.assumeIsolated {
+                    print("PRESENTBAR_TOGGLED: \(AppModel.shared.editorWindow?.debugPresentEditChromeInfo() ?? "-")")
+                    AppModel.shared.endPresentation()
+                }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4.8) {
+                MainActor.assumeIsolated {
+                    print("PRESENTBAR_AFTER_END: \(AppModel.shared.editorWindow?.debugPresentEditChromeInfo() ?? "-")")
+                    SettingsStore.presentationSidebarVisible = true
+                    exit(0)
+                }
+            }
+        }
+
         if ProcessInfo.processInfo.environment["SD_SMOKE_AUTOFREEZE"] == "1" {
             setvbuf(stdout, nil, _IONBF, 0)
             UserDefaults.standard.set(true, forKey: "slidrama.presentationIntegrated")

@@ -105,3 +105,8 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 
 ## 演示工具栏拥挤修复（10:15）
 - `padded(_:h:)` 容器包装 p.page / p.overview / p.curtain / p.audience（height 44 约束 + 左右 6pt padding），相邻按钮出现空气感；OCR 幕布→观众窗间距 83→103px
+
+## 演讲中隐藏编辑器工具行（10:34 哥指出 → 15:22 选 A）
+- 问题：enter/exit 未调 `refreshSlideSettingsBar` → 演讲时工具行残留；`layoutEditorDock` 因 `!presentationMode` 早退 → 宽度停在旧值被裁切（「命令面…」截断）；toggleOutline 演讲展开侧栏时露出 幻灯片|演示库 ＋ ‹
+- 修复：进入/退出演讲（含 KeepingTalk）调用 `refreshSlideSettingsBar()`；`toggleOutline` 演讲分支隐藏侧栏头部控件并切 compact 表头
+- 验证：`SD_SMOKE_PRESENTBAR` IN `barHidden=true` → TOGGLED `barHidden=true segHidden=true plusHidden=true collapseHidden=true compactHeader=true` → AFTER_END `barHidden=false segHidden=false ...`（进入编辑态恢复）

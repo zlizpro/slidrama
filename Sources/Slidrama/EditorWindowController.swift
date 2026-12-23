@@ -4750,6 +4750,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             outlineTopRegular?.isActive = true
             outlineTopCompact?.isActive = false
         }
+        // Presentation is not an editing surface: hide the editor's inline
+        // tool row (本页/新页/排版/插入/…) for the whole talk and show it again
+        // when we come back to edit mode.
+        refreshSlideSettingsBar()
 
         let hudHost = window?.contentView ?? previewPane
         if hud == nil, let host = hudHost {
@@ -4876,6 +4880,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         AppModel.shared.presenterMoved(to: AppModel.shared.presentedIndex)
         updatePresentItem(presenting: true)
         if let m = suppressedMode { suppressedMode = nil; setEditorMode(m, persist: false) }
+        refreshSlideSettingsBar()
         window?.makeFirstResponder(textView)
     }
 
@@ -4907,6 +4912,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         }
         jumpToSlide(lastSlide)
         if let m = suppressedMode { suppressedMode = nil; setEditorMode(m, persist: false) }
+        refreshSlideSettingsBar()
     }
 
     /// Presenter follows the deck: put the editor caret (and scroll) on the
@@ -5051,6 +5057,13 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let lp = leftPane?.frame ?? .zero
         let pp = previewPane?.frame ?? .zero
         return "win=\(Int(win.width))x\(Int(win.height)) sideTopGap=\(topGap) safeTop=\(safeTop) collapsed=\(isSidebarCollapsed) sbW=\(Int(sidebarThickness)) sideFrame=\(Int(sFrame.width))x\(Int(sFrame.height)) outer=\(outerW) inner=\(Int(splitView.bounds.width)) left=\(Int(lp.width))x\(Int(lp.height))h=\(leftPane?.isHidden ?? true) preview=\(Int(pp.width))x\(Int(pp.height))h=\(previewPane?.isHidden ?? true) toolbarVisible=\(window?.toolbar?.isVisible ?? false) material=\(sideView?.material == .sidebar) leftSafeTop=\(Int((leftPane?.safeAreaInsets.top ?? 0).rounded())) hostSafeTop=\(Int((contentHost?.safeAreaInsets.top ?? 0).rounded())) scrollY=\(Int((scrollView.convert(scrollView.bounds, to: nil).maxY).rounded())) dockY=\(Int((slideSettingsBar?.convert(slideSettingsBar?.bounds ?? .zero, to: nil).maxY ?? 0).rounded())) mode=\(editorMode.rawValue) outlineVisible=\(outlineVisible)"
+    }
+
+    func debugPresentEditChromeInfo() -> String {
+        let bar = slideSettingsBar
+        let lp = leftPane?.frame ?? .zero
+        let sw = scrollView.frame.width
+        return "presenting=\(presentationMode) barExists=\(bar != nil) barHidden=\(bar?.isHidden ?? true) barW=\(Int(bar?.frame.width ?? 0)) barH=\(Int(bar?.frame.height ?? 0)) scrollW=\(Int(sw)) leftPaneW=\(Int(lp.width)) editorHidden=\(leftPane?.isHidden ?? true) segHidden=\(sidebarSegment?.isHidden ?? true) plusHidden=\(sidebarPlus?.isHidden ?? true) collapseHidden=\(sidebarCollapse?.isHidden ?? true) compactHeader=\(outlineTopCompact?.isActive ?? false) outlineVisible=\(outlineVisible) sideW=\(Int(sidebarThickness))"
     }
 
     func debugResponsiveInfo() -> String {
@@ -5325,6 +5338,13 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
                      animated: true)
         updateSidebarHeaderButton()
         if presentationMode {
+            sidebarSegment?.isHidden = true
+            sidebarPlus?.isHidden = true
+            sidebarCollapse?.isHidden = true
+            outlineTopRegular?.isActive = false
+            outlineTopCompact?.isActive = true
+            outlineScroll?.isHidden = false
+            deckScroll?.isHidden = true
             presentTopBar?.setSidebar(visible: outlineVisible, available: !isPDFMode)
         }
     }
