@@ -90,7 +90,7 @@ final class FlatBigButton: NSButton {
 }
 
 @MainActor
-final class PresentationTopBar: NSView {
+final class PresentationTopBar: NSObject {
     var pageJumpProvider: (() -> [(title: String, index: Int)])?
     var onJumpToPage: ((Int) -> Void)?
     var onOpenThumbnails: (() -> Void)?
@@ -108,11 +108,12 @@ final class PresentationTopBar: NSView {
     var onMoveAudienceToSpace: ((UInt64) -> Void)?
     var onMoveAudienceToDisplay: ((UInt32) -> Void)?
 
-    private let sidebarButton = FlatBigButton()
-    private let pageButton = FlatBigButton()
-    private let overviewButton = FlatBigButton()
-    private let curtainButton = FlatBigButton()
-    private let audienceButton = FlatBigButton()
+    // Buttons are hosted by the window's native NSToolbar as custom-view items.
+    let sidebarButton = FlatBigButton()
+    let pageButton = FlatBigButton()
+    let overviewButton = FlatBigButton()
+    let curtainButton = FlatBigButton()
+    let audienceButton = FlatBigButton()
     private var audienceVisible = false
     private var moveAvailable = false
 
@@ -125,64 +126,18 @@ final class PresentationTopBar: NSView {
     private var sidebarVisible = true
     private var sidebarAvailable = true
 
-    init() {
-        super.init(frame: .zero)
-        translatesAutoresizingMaskIntoConstraints = false
-        wantsLayer = true
-        layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
-        let left = NSStackView()
-        left.orientation = .horizontal
-        left.alignment = .centerY
-        left.spacing = 8
-        let spacer = NSView()
-        spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let right = NSStackView()
-        right.orientation = .horizontal
-        right.alignment = .centerY
-        right.spacing = 10
-
+    override init() {
+        super.init()
         styleFlat(sidebarButton, title: "", symbol: "sidebar.left", action: #selector(sidebarTapped), tip: L10n.t("显示 / 隐藏侧边栏", "Show / hide sidebar"))
         sidebarButton.imagePosition = .imageOnly
-        sidebarButton.widthAnchor.constraint(equalToConstant: 44).isActive = true
         styleFlat(pageButton, title: "第 1 / 1 页 ▾", symbol: "list.bullet", action: #selector(pageTapped), tip: L10n.t("跳转页码 / 书签", "Jump to page / bookmark"))
         styleFlat(overviewButton, title: L10n.t("总览", "Overview"), symbol: "rectangle.grid.2x2", action: #selector(overviewTapped), tip: L10n.t("幻灯片总览（O）", "Slide overview (O)"))
         styleFlat(curtainButton, title: L10n.t("幕布", "Curtain") + " ▾", symbol: "rectangle.on.rectangle", action: #selector(curtainTapped), tip: L10n.t("观众画面控制：冻结 / 黑屏 / 白屏 / 休息", "Audience screen: freeze / black / white / break"))
         styleFlat(audienceButton, title: L10n.t("观众窗", "Audience") + " ▾", symbol: "rectangle.on.rectangle", action: #selector(audienceWindowTapped(_:)), tip: L10n.t("观众窗：显示 / 隐藏、移动到桌面", "Audience window: show / hide, move to desktop"))
-
-        left.addArrangedSubview(sidebarButton)
-        left.addArrangedSubview(pageButton)
-        right.addArrangedSubview(overviewButton)
-        let sep1 = makeSeparator()
-        right.addArrangedSubview(sep1)
-        right.addArrangedSubview(curtainButton)
-        right.addArrangedSubview(audienceButton)
-
-        let stack = NSStackView(views: [left, spacer, right])
-        stack.orientation = .horizontal
-        stack.alignment = .centerY
-        stack.spacing = 10
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -10),
-            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
-        ])
-        heightAnchor.constraint(equalToConstant: 64).isActive = true
-        refreshColors()
+        refreshLocalization()
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) not supported") }
-
-    private func makeSeparator() -> NSView {
-        let v = NSView()
-        v.wantsLayer = true
-        v.layer?.backgroundColor = NSColor.separatorColor.withAlphaComponent(0.7).cgColor
-        v.translatesAutoresizingMaskIntoConstraints = false
-        v.widthAnchor.constraint(equalToConstant: 1).isActive = true
-        v.heightAnchor.constraint(equalToConstant: 24).isActive = true
-        return v
-    }
 
     private func styleFlat(_ b: FlatBigButton, title: String, symbol: String?, action: Selector, tip: String) {
         b.configure(title: title, symbol: symbol, action: action, target: self, fontSize: 13.5, hPad: 16, height: 44)
@@ -190,15 +145,8 @@ final class PresentationTopBar: NSView {
         b.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        refreshColors()
-    }
-
+    /// Theme-independent button styling (toolbar material follows the system).
     func refreshColors() {
-        effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
-        }
         refreshCurtainStyle()
     }
 

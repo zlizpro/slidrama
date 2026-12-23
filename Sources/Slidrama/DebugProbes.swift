@@ -50,12 +50,16 @@ extension AppDelegate {
 
             if ProcessInfo.processInfo.environment["SD_SMOKE_HOLD"] == "1" {
                 UserDefaults.standard.set(true, forKey: "slidrama.presentationIntegrated")
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    MainActor.assumeIsolated { AppModel.shared.openPath(URL(fileURLWithPath: "sample/slides.md").path) }
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) {
                     MainActor.assumeIsolated { AppModel.shared.startPresentation() }
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5.2) {
                     MainActor.assumeIsolated {
                         print("HOLD: \(AppModel.shared.editorWindow?.debugTopBar() ?? "-")")
+                        print("HOLD_CHROME: \(AppModel.shared.editorWindow?.debugHeaderLayout() ?? "-")")
                         fflush(stdout)
                     }
                 }
@@ -4042,6 +4046,7 @@ extension AppDelegate {
                 MainActor.assumeIsolated {
                     guard let ed = AppModel.shared.editorWindow else { return }
                     print("PDFOUTL: \(ed.debugPDFOutlineInfo())")
+                    print("PDFOUTL_CHROME: \(ed.debugHeaderLayout())")
                     ed.jumpToSlide(2)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                         MainActor.assumeIsolated {

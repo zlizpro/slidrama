@@ -6,6 +6,12 @@
 - 修复 `jumpToSlide` PDF 分支把已隐藏的 `leftPane` 重新显示（新布局下 PDF 模式会多出空编辑器列）
 - 新增 `SD_SMOKE_NATIVESIDEBAR` 探针（NS_INIT/NS_COLLAPSED/NS_EXPANDED/NS_PREVIEW/NS_SPLIT + header 布局）；定向复验 PDFOUTLINE / PDFPRESENTSIDE / SPLIT2 / MDPREVIEW / SIDEBAR 通过
 - 方案文档 `docs/NATIVE_SIDEBAR_PLAN.md`
+- **方案 T：原生 `NSToolbar` 全面接管窗口顶部** — 撤掉自绘 60pt `ZoomHeaderView`（`headerBar` / `ZoomHeaderView` / `presentZoomStrip` / `presentTopBackground` / `makeHeaderBar` 全部删除）；`window.contentViewController = outerSplitVC`，侧栏通顶（`sideTopGap=0`，`safeAreaInsets.top=52`；红绿灯压在侧栏左上），系统 `sidebarTrackingSeparator` 让工具栏控件从侧栏右侧开始并随侧栏宽度移动
+- 工具栏三套 item 集（`EditorToolbar.swift` 重写）：编辑（侧栏开关/新建/打开/文档名+路径/编辑·分屏·预览/外观/快速设置/▶ 开始演讲）、PDF（新建/打开/文档/缩略图/▶）、演示（侧栏开关/第 N/M 页 ▾/总览/幕布 ▾/观众窗 ▾）；控件仍为原 NSButton/NSSegmentedControl 样式（custom-view NSToolbarItem），`itemIdentifiers` 切换（macOS 15+，14 走 insert/remove 兜底）
+- **演示者界面统一**：`PresentationTopBar` 改为 `NSObject` 控制器，按钮直接挂进演示工具栏项（不再自绘 64pt 顶部条）；探针 `SD_SMOKE_V3` 标题断言保持通过
+- 布局适配通顶：侧栏分段控件锚 `safeAreaLayoutGuide.topAnchor`；编辑器 `scroll` / 预览 `info`/`zStack` 锚 `safeAreaLayoutGuide.topAnchor`；`layoutEditorDock()` 改为 `bar.frame.y = scrollView.frame.maxY`（修复通顶后编辑器工具栏压到系统工具栏下的问题）
+- 新增/更新探针：`SD_SMOKE_NATIVESIDEBAR` 输出 `sideTopGap/safeTop/toolbarVisible` + 新 `debugHeaderLayout`（`toolbarStyle=3 items=[…]`）；`SD_SMOKE_HOLD` 先打开示例再进演讲（HOLD/HOLD_CHROME）；PDFOUTLINE 增印 chrome
+- 方案文档 `docs/NATIVE_TOOLBAR_PLAN.md`
 
 # v0.37.1 · 2026-12-21
 

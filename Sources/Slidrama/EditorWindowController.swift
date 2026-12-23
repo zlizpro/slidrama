@@ -44,7 +44,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     var presentToolbarItem: NSToolbarItem?
     private var hud: PresentationHUD?
     private var pdfNavigator: PDFNavigatorController?
-    private var presentationMode = false
+    var presentationMode = false
     private var suppressPreviewSync = false
     private var ignoreSlideEventsUntil = Date.distantPast
     /// While the page-edit panel is open the deck must not move at all.
@@ -55,28 +55,28 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     private var outlineTopCompact: NSLayoutConstraint?
     private var sidebarPlus: NSButton?
     private var sidebarCollapse: NSButton?
-    private var sidebarToggleButton: NSButton?
+    var sidebarToggleButton: NSButton?
     private var previewPane: NSView?
     private var leftPane: NSView?
-    private var headerBar: NSView?
-    private var presentZoomStrip: NSView?
-    private var presentTopBackground: NSView?
-    private var presentTopBar: PresentationTopBar?
+    var presentTopBar: PresentationTopBar?
     private var previewStage: NSView?
     var presentButton: NSButton?
     var quickButton: NSButton?
-    private var pdfThumbButton: NSButton?
+    var pdfThumbButton: NSButton?
+    var newButton: NSButton?
+    var openButton: NSButton?
+    var toolbarDocBox: NSView?
     private var pdfOutlinePages: [Int] = []
     private var savedPillMinWidth: NSLayoutConstraint?
     private var zoomControls: NSStackView?
     private var zoomLabel: NSTextField?
     var appearanceButton: NSButton?
     private var quickPopover: NSPopover?
-    private var modeControl: NSSegmentedControl?
+    var modeControl: NSSegmentedControl?
     var headerThemePopup = NSPopUpButton()
     var headerTransitionPopup = NSPopUpButton()
-    private var docTitleLabel: NSTextField?
-    private var docPathLabel: NSTextField?
+    var docTitleLabel: NSTextField?
+    var docPathLabel: NSTextField?
     private var frontBar: NSView?
     private var frontChips: NSTextField?
     private var savedPillLabel: NSTextField?
@@ -88,7 +88,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     private var lastTransitionLabel = ""
     private var suppressedMode: EditorMode?
     enum EditorMode: Int { case edit = 0, split = 1, preview = 2 }
-    private var editorMode: EditorMode = .split
+    var editorMode: EditorMode = .split
     private var previewTrailing: NSLayoutConstraint?
     private var autoFreezeReleaseTask: Task<Void, Never>?
     private let completionPopup = CompletionPopup()
@@ -147,8 +147,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         window.titlebarSeparatorStyle = .none
         window.isMovableByWindowBackground = true
         super.init(window: window)
-        window.toolbar = makeToolbar()
-        window.toolbar?.isVisible = false
         watcher = FileWatcher(onEvent: {
             AppModel.shared.externalFileChanged()
         })
@@ -160,7 +158,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     required init?(coder: NSCoder) { fatalError() }
 
     /// PDF documents use the same window in a read-only, preview-only layout.
-    private var isPDFMode: Bool { AppModel.shared.document?.isPDF == true }
+    var isPDFMode: Bool { AppModel.shared.document?.isPDF == true }
 
     // MARK: - layout
 
@@ -351,7 +349,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         left.addSubview(scroll)
 
         // Breadcrumb row: file identity + save state (mockup parity).
-        let front = ZoomHeaderView()
+        let front = NSView()
         front.wantsLayer = true
         front.translatesAutoresizingMaskIntoConstraints = false
         let chips = NSTextField(labelWithString: "📄")
@@ -395,9 +393,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         scroll.translatesAutoresizingMaskIntoConstraints = false
         let topRegular = outlineScrollView.topAnchor.constraint(equalTo: seg.bottomAnchor, constant: 6)
         outlineTopRegular = topRegular
-        outlineTopCompact = outlineScrollView.topAnchor.constraint(equalTo: side.topAnchor, constant: 4)
+        outlineTopCompact = outlineScrollView.topAnchor.constraint(equalTo: side.safeAreaLayoutGuide.topAnchor, constant: 4)
         NSLayoutConstraint.activate([
-            seg.topAnchor.constraint(equalTo: side.topAnchor, constant: 6),
+            seg.topAnchor.constraint(equalTo: side.safeAreaLayoutGuide.topAnchor, constant: 6),
             seg.heightAnchor.constraint(equalToConstant: 28),
             seg.leadingAnchor.constraint(equalTo: side.leadingAnchor, constant: 8),
             seg.trailingAnchor.constraint(equalTo: collapse.leadingAnchor, constant: -6),
@@ -415,7 +413,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             deckScrollView.bottomAnchor.constraint(equalTo: side.bottomAnchor),
             deckScrollView.leadingAnchor.constraint(equalTo: side.leadingAnchor),
             deckScrollView.trailingAnchor.constraint(equalTo: side.trailingAnchor),
-            scroll.topAnchor.constraint(equalTo: left.topAnchor, constant: 38),
+            scroll.topAnchor.constraint(equalTo: left.safeAreaLayoutGuide.topAnchor, constant: 38),
             scroll.bottomAnchor.constraint(equalTo: statusLabel.topAnchor, constant: -4),
             scroll.leadingAnchor.constraint(equalTo: left.leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: left.trailingAnchor),
@@ -463,7 +461,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         right.addSubview(zStack)
         zoomControls = zStack
         NSLayoutConstraint.activate([
-            zStack.topAnchor.constraint(equalTo: right.topAnchor, constant: 2),
+            zStack.topAnchor.constraint(equalTo: right.safeAreaLayoutGuide.topAnchor, constant: 2),
             zStack.leadingAnchor.constraint(equalTo: right.leadingAnchor, constant: 12),
         ])
 
@@ -473,7 +471,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         previewStage = stage
         right.addSubview(stage)
         NSLayoutConstraint.activate([
-            info.topAnchor.constraint(equalTo: right.topAnchor, constant: 6),
+            info.topAnchor.constraint(equalTo: right.safeAreaLayoutGuide.topAnchor, constant: 6),
             info.trailingAnchor.constraint(equalTo: right.trailingAnchor, constant: -14),
             stage.topAnchor.constraint(equalTo: info.bottomAnchor, constant: 6),
             stage.bottomAnchor.constraint(equalTo: right.bottomAnchor, constant: -10),
@@ -556,13 +554,12 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         splitView.addSubview(left)
         splitView.addSubview(right)
 
-        let root = NSView(frame: window?.contentRect(forFrameRect: window?.frame ?? .zero) ?? .zero)
-        root.autoresizingMask = [.width, .height]
-        window?.contentView = root
-
         // Native sidebar: NSSplitViewController with a .sidebar item (system
         // vibrancy, collapse animation), hosting the existing editor | preview
-        // split as its content. The custom 60pt header stays above, untouched.
+        // split as its content. It IS the window content view controller, so the
+        // sidebar runs to the very top of the window under the transparent
+        // titlebar (traffic lights sit on the sidebar) and the native NSToolbar
+        // tracks it via sidebarTrackingSeparator.
         let outer = NSSplitViewController()
         outer.splitView.isVertical = true
         outer.splitView.dividerStyle = .thin
@@ -594,24 +591,12 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         sidebarVC = sVC
         sidebarItem = sItem
         contentHost = host
+        window?.contentViewController = outer
 
-        let header = makeHeaderBar()
-        header.translatesAutoresizingMaskIntoConstraints = false
-        headerBar = header
-        let outerView = outer.view
-        outerView.translatesAutoresizingMaskIntoConstraints = false
-        root.addSubview(header)
-        root.addSubview(outerView)
-        NSLayoutConstraint.activate([
-            header.topAnchor.constraint(equalTo: root.topAnchor),
-            header.leadingAnchor.constraint(equalTo: root.leadingAnchor),
-            header.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            header.heightAnchor.constraint(equalToConstant: 60),
-            outerView.topAnchor.constraint(equalTo: header.bottomAnchor),
-            outerView.leadingAnchor.constraint(equalTo: root.leadingAnchor),
-            outerView.trailingAnchor.constraint(equalTo: root.trailingAnchor),
-            outerView.bottomAnchor.constraint(equalTo: root.bottomAnchor),
-        ])
+        buildEditorChromeControls()
+        window?.toolbar = makeToolbar()
+        window?.toolbar?.isVisible = true
+
         // Floating editor-scope dock: only spans the Markdown editor column.
         // Its frame is managed manually in layoutEditorDock() rather than with
         // Auto Layout constraints tied to scrollView — constraints referencing
@@ -664,186 +649,14 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     }
 
 
-    // MARK: - view modes & header
-
-    private func makeHeaderBar() -> NSView {
-        let bar = ZoomHeaderView()
-        bar.wantsLayer = true
-
-        let sideToggle = NSButton(title: "", target: self, action: #selector(toggleOutlineFromHeader))
-        sideToggle.image = NSImage(systemSymbolName: "sidebar.left", accessibilityDescription: L10n.t("侧边栏", "Sidebar"))
-            ?? NSImage(systemSymbolName: "rectangle.split.3x1", accessibilityDescription: L10n.t("侧边栏", "Sidebar"))
-        sideToggle.imagePosition = .imageOnly
-        sideToggle.imageScaling = .scaleProportionallyDown
-        sideToggle.bezelStyle = .rounded
-        sideToggle.controlSize = .large
-        sideToggle.toolTip = L10n.t("显示 / 隐藏侧边栏", "Show / hide sidebar")
-        sideToggle.translatesAutoresizingMaskIntoConstraints = false
-        sidebarToggleButton = sideToggle
-        bar.addSubview(sideToggle)
-
-        let newBtn = NSButton(title: L10n.t("新建", "New"), target: self, action: #selector(toolbarNewDeck))
-        newBtn.image = NSImage(systemSymbolName: "doc.badge.plus", accessibilityDescription: L10n.t("新建", "New"))
-        newBtn.imagePosition = .imageLeading
-        newBtn.imageScaling = .scaleProportionallyDown
-        newBtn.bezelStyle = .rounded
-        newBtn.controlSize = .large
-        newBtn.font = .systemFont(ofSize: 13, weight: .medium)
-        newBtn.toolTip = L10n.t("新建幻灯片（⌘N）", "New presentation (⌘N)")
-        newBtn.translatesAutoresizingMaskIntoConstraints = false
-        let openBtn = NSButton(title: L10n.t("打开", "Open"), target: self, action: #selector(toolbarOpen))
-        openBtn.image = NSImage(systemSymbolName: "folder", accessibilityDescription: L10n.t("打开", "Open"))
-        openBtn.imagePosition = .imageLeading
-        openBtn.imageScaling = .scaleProportionallyDown
-        openBtn.bezelStyle = .rounded
-        openBtn.controlSize = .large
-        openBtn.font = .systemFont(ofSize: 13, weight: .medium)
-        openBtn.toolTip = L10n.t("打开目录、.md 或 .pdf（⌘O）", "Open folder, .md or .pdf (⌘O)")
-        openBtn.translatesAutoresizingMaskIntoConstraints = false
-        let title = NSTextField(labelWithString: "")
-        title.font = .systemFont(ofSize: 13, weight: .semibold)
-        title.textColor = .labelColor
-        title.lineBreakMode = .byTruncatingTail
-        // Let the header compress on narrow windows instead of imposing a
-        // ~1200pt minimum window width (which made the window feel
-        // non-resizable horizontally).
-        title.setContentCompressionResistancePriority(.init(600), for: .horizontal)
-        title.translatesAutoresizingMaskIntoConstraints = false
-        docTitleLabel = title
-
-        let path = NSTextField(labelWithString: "")
-        path.font = .systemFont(ofSize: 11)
-        path.textColor = .secondaryLabelColor
-        path.lineBreakMode = .byTruncatingMiddle
-        path.setContentCompressionResistancePriority(.init(300), for: .horizontal)
-        path.translatesAutoresizingMaskIntoConstraints = false
-        docPathLabel = path
-
-        let mode = NSSegmentedControl(labels: [L10n.t("编辑", "Edit"),
-                                               L10n.t("分屏", "Split"),
-                                               L10n.t("预览", "Preview")],
-                                      trackingMode: .selectOne,
-                                      target: self, action: #selector(modeChanged(_:)))
-        mode.segmentStyle = .texturedRounded
-        mode.controlSize = .large
-        mode.font = .systemFont(ofSize: 13, weight: .medium)
-        for i in 0..<3 { mode.setWidth(58, forSegment: i) }
-        mode.selectedSegment = editorMode.rawValue
-        mode.translatesAutoresizingMaskIntoConstraints = false
-        modeControl = mode
-
-        for t in DeckTemplates.themes() { headerThemePopup.addItem(withTitle: DeckTemplates.label(for: t)) }
-        headerThemePopup.target = self
-        headerThemePopup.action = #selector(headerThemeChanged)
-        headerThemePopup.translatesAutoresizingMaskIntoConstraints = false
-        for t in DeckTemplates.transitions { headerTransitionPopup.addItem(withTitle: t.title) }
-        headerTransitionPopup.target = self
-        headerTransitionPopup.action = #selector(headerTransitionChanged)
-        headerTransitionPopup.translatesAutoresizingMaskIntoConstraints = false
-
-        let appearanceBtn = NSButton(title: "☾", target: self, action: #selector(toggleAppearanceMode))
-        appearanceBtn.bezelStyle = .circular
-        appearanceBtn.font = .systemFont(ofSize: 17)
-        appearanceBtn.contentTintColor = .secondaryLabelColor
-        appearanceBtn.toolTip = L10n.t("切换白天 / 黑夜模式", "Toggle light / dark mode")
-        appearanceBtn.translatesAutoresizingMaskIntoConstraints = false
-        appearanceButton = appearanceBtn
-
-        let quick = NSButton(title: "✦", target: self, action: #selector(toggleQuickSettings(_:)))
-        quick.bezelStyle = .circular
-        quick.font = .systemFont(ofSize: 17)
-        quick.contentTintColor = .secondaryLabelColor
-        quick.toolTip = L10n.t("主题与换页动画", "Theme & transition")
-        quick.translatesAutoresizingMaskIntoConstraints = false
-        quickButton = quick
-
-        let present = NSButton(title: L10n.t("▶ 开始演讲", "▶ Present"), target: self, action: #selector(toolbarPresent))
-        present.bezelStyle = .rounded
-        present.bezelColor = .controlAccentColor
-        present.contentTintColor = .white
-        present.controlSize = .large
-        present.font = .systemFont(ofSize: 14, weight: .semibold)
-        present.keyEquivalent = "\r"
-        present.keyEquivalentModifierMask = [.command]
-        present.translatesAutoresizingMaskIntoConstraints = false
-        presentButton = present
-
-        let pdfThumb = NSButton(title: L10n.t("缩略图", "Thumbnails"), target: self, action: #selector(headerPDFThumbnails))
-        pdfThumb.image = NSImage(systemSymbolName: "rectangle.grid.2x2", accessibilityDescription: L10n.t("缩略图", "Thumbnails"))
-        pdfThumb.imagePosition = .imageLeading
-        pdfThumb.imageScaling = .scaleProportionallyDown
-        pdfThumb.bezelStyle = .rounded
-        pdfThumb.controlSize = .large
-        pdfThumb.font = .systemFont(ofSize: 13, weight: .medium)
-        pdfThumb.toolTip = L10n.t("PDF 页面缩略图", "PDF page thumbnails")
-        pdfThumb.translatesAutoresizingMaskIntoConstraints = false
-        pdfThumb.isHidden = true
-        pdfThumbButton = pdfThumb
-        bar.addSubview(newBtn)
-        bar.addSubview(openBtn)
-        bar.addSubview(pdfThumb)
-        bar.addSubview(title)
-        bar.addSubview(path)
-        bar.addSubview(mode)
-        bar.addSubview(appearanceBtn)
-        bar.addSubview(quick)
-        bar.addSubview(present)
-
-        let line = NSBox()
-        line.boxType = .separator
-        line.translatesAutoresizingMaskIntoConstraints = false
-        bar.addSubview(line)
-
-        NSLayoutConstraint.activate([
-            sideToggle.leadingAnchor.constraint(equalTo: bar.leadingAnchor, constant: 82),
-            sideToggle.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
-            sideToggle.widthAnchor.constraint(equalToConstant: 32),
-            sideToggle.heightAnchor.constraint(equalToConstant: 32),
-            newBtn.leadingAnchor.constraint(equalTo: sideToggle.trailingAnchor, constant: 8),
-            newBtn.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
-            newBtn.heightAnchor.constraint(equalToConstant: 32),
-            newBtn.widthAnchor.constraint(greaterThanOrEqualToConstant: 82),
-            openBtn.leadingAnchor.constraint(equalTo: newBtn.trailingAnchor, constant: 6),
-            openBtn.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
-            openBtn.heightAnchor.constraint(equalToConstant: 32),
-            openBtn.widthAnchor.constraint(greaterThanOrEqualToConstant: 82),
-            title.leadingAnchor.constraint(equalTo: openBtn.trailingAnchor, constant: 12),
-            title.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
-            { let c = title.widthAnchor.constraint(greaterThanOrEqualToConstant: 44); c.priority = .init(500); return c }(),
-            path.leadingAnchor.constraint(equalTo: title.trailingAnchor, constant: 8),
-            path.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
-            path.trailingAnchor.constraint(lessThanOrEqualTo: mode.leadingAnchor, constant: -12),
-            mode.centerXAnchor.constraint(equalTo: bar.centerXAnchor),
-            mode.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
-            mode.heightAnchor.constraint(equalToConstant: 32),
-            pdfThumb.trailingAnchor.constraint(equalTo: present.leadingAnchor, constant: -12),
-            pdfThumb.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
-            pdfThumb.heightAnchor.constraint(equalToConstant: 32),
-            quick.trailingAnchor.constraint(equalTo: present.leadingAnchor, constant: -12),
-            quick.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
-            quick.widthAnchor.constraint(equalToConstant: 32),
-            quick.heightAnchor.constraint(equalToConstant: 32),
-            appearanceBtn.trailingAnchor.constraint(equalTo: quick.leadingAnchor, constant: -6),
-            appearanceBtn.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
-            appearanceBtn.widthAnchor.constraint(equalToConstant: 32),
-            appearanceBtn.heightAnchor.constraint(equalToConstant: 32),
-            present.heightAnchor.constraint(equalToConstant: 32),
-            present.widthAnchor.constraint(greaterThanOrEqualToConstant: 120),
-            present.trailingAnchor.constraint(equalTo: bar.trailingAnchor, constant: -10),
-            present.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
-            line.leadingAnchor.constraint(equalTo: bar.leadingAnchor),
-            line.trailingAnchor.constraint(equalTo: bar.trailingAnchor),
-            line.bottomAnchor.constraint(equalTo: bar.bottomAnchor),
-        ])
-        return bar
-    }
+    // MARK: - view modes
 
     @objc private func sidebarNewDeck() { AppModel.shared.presentNewDeck() }
-    @objc private func toggleOutlineFromHeader() { toggleOutline() }
+    @objc func toggleOutlineFromHeader() { toggleOutline() }
 
     var isOutlineVisible: Bool { outlineVisible }
 
-    private func updateSidebarHeaderButton() {
+    func updateSidebarHeaderButton() {
         guard let btn = sidebarToggleButton else { return }
         btn.contentTintColor = outlineVisible ? .labelColor : .secondaryLabelColor
         btn.toolTip = outlineVisible
@@ -851,48 +664,19 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             : L10n.t("显示侧边栏", "Show sidebar")
         btn.setAccessibilityLabel(L10n.t("显示 / 隐藏侧边栏", "Show / hide sidebar"))
     }
-    @objc private func headerPDFThumbnails() { AppModel.shared.togglePDFThumbnails() }
+    @objc func headerPDFThumbnails() { AppModel.shared.togglePDFThumbnails() }
 
-    @objc private func toggleAppearanceMode() { AppModel.shared.toggleAppearance() }
+    @objc func toggleAppearanceMode() { AppModel.shared.toggleAppearance() }
 
     @objc private func appearanceChanged() { refreshAppearanceIcon() }
 
-    /// During presentation the header bar is hidden, leaving a blank 60pt
-    /// strip at the top. This transparent strip makes that area (and the
-    /// breadcrumb row) double-click/zoom and drag like the regular header.
-    private func installPresentZoomStripIfNeeded() {
-        guard presentZoomStrip == nil, let host = window?.contentView else { return }
-        let strip = ZoomHeaderView()
-        strip.translatesAutoresizingMaskIntoConstraints = false
-        // Uniform titlebar-height backdrop behind traffic lights + presenter bar.
-        let bg = NSView()
-        bg.translatesAutoresizingMaskIntoConstraints = false
-        bg.wantsLayer = true
-        bg.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
-        host.addSubview(bg, positioned: .above, relativeTo: nil)
-        NSLayoutConstraint.activate([
-            bg.topAnchor.constraint(equalTo: host.topAnchor),
-            bg.leadingAnchor.constraint(equalTo: host.leadingAnchor),
-            bg.trailingAnchor.constraint(equalTo: host.trailingAnchor),
-            bg.heightAnchor.constraint(equalToConstant: 64),
-        ])
-        presentTopBackground = bg
-        host.addSubview(strip, positioned: .above, relativeTo: bg)
-        NSLayoutConstraint.activate([
-            strip.topAnchor.constraint(equalTo: host.topAnchor),
-            strip.leadingAnchor.constraint(equalTo: host.leadingAnchor, constant: 86),
-            strip.trailingAnchor.constraint(equalTo: host.trailingAnchor),
-            strip.heightAnchor.constraint(equalToConstant: 64),
-        ])
-        presentZoomStrip = strip
+    /// Presentation chrome is unified with the native toolbar: the same NSToolbar
+    /// swaps to presentation items (sidebar toggle, page jump, overview, curtain,
+    /// audience). This lazily builds the PresentationTopBar controller that owns
+    /// those buttons + menus.
+    private func ensurePresentationTopBar() {
+        if presentTopBar != nil { return }
         let tb = PresentationTopBar()
-        strip.addSubview(tb)
-        NSLayoutConstraint.activate([
-            tb.leadingAnchor.constraint(equalTo: strip.leadingAnchor),
-            tb.trailingAnchor.constraint(equalTo: strip.trailingAnchor),
-            tb.centerYAnchor.constraint(equalTo: strip.centerYAnchor),
-            tb.heightAnchor.constraint(equalToConstant: 64),
-        ])
         presentTopBar = tb
         tb.pageJumpProvider = { AppModel.shared.pdfJumpMenuItems() }
         tb.onJumpToPage = { [weak self] index in self?.jumpPresentationToPage(index) }
@@ -1064,6 +848,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         pdfThumbButton?.title = L10n.t("缩略图", "Thumbnails")
         zoomControls?.isHidden = !pdf
         updatePDFZoomUI(AppModel.shared.pdfZoomScale)
+        rebuildToolbarItems()
     }
 
     @objc private func pdfOCRUpdated() {
@@ -1086,10 +871,14 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         sidebarSegment?.setLabel(L10n.t("幻灯片", "Slides"), forSegment: 0)
         sidebarSegment?.setLabel(L10n.t("演示库", "Library"), forSegment: 1)
         presentButton?.title = L10n.t("▶ 开始演讲", "▶ Present")
+        newButton?.title = L10n.t("新建", "New")
+        openButton?.title = L10n.t("打开", "Open")
+        pdfThumbButton?.title = L10n.t("缩略图", "Thumbnails")
         appearanceButton?.toolTip = L10n.t("切换白天 / 黑夜模式", "Toggle light / dark mode")
         quickButton?.toolTip = L10n.t("主题与换页动画", "Theme & transition")
         updateSidebarHeaderButton()
         applyPDFChromeVisibility()
+        rebuildToolbarItems()
         updateFrontBar()
         updatePreviewInfo(page: currentCursorSlideIndex() + 1)
         updateStatusBar()
@@ -3125,8 +2914,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         // Native inline toolbar row: full editor-column width, 38pt tall,
         // sitting immediately above the text pane (same flat chrome as the
         // surrounding window — no floating capsule or overlay).
-        let hostH = bar.superview?.bounds.height ?? s.maxY
-        bar.frame = NSRect(x: s.minX, y: hostH - 38, width: s.width, height: 38)
+        bar.frame = NSRect(x: s.minX, y: s.maxY, width: s.width, height: 38)
     }
 
     private func refreshSlideSettingsBar() {
@@ -3849,17 +3637,16 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
 
     func debugHeaderLayout() -> String {
         let tbVisible = window?.toolbar?.isVisible ?? false
-        guard let bar = headerBar else { return "toolbarVisible=\(tbVisible) no-header" }
-        let items: [String] = bar.subviews.compactMap { v in
-            var label = ""
-            if let b = v as? NSButton { label = b.title }
-            else if let t = v as? NSTextField { label = t.stringValue }
-            else if let seg = v as? NSSegmentedControl { label = "SEG" + seg.selectedSegment.description }
-            if label.isEmpty { return nil }
-            let f = v.convert(v.bounds, to: bar)
-            return "\(label)@\(Int(f.minX)),\(Int(f.minY)),\(Int(f.width))x\(Int(f.height))"
+        guard let tb = window?.toolbar else { return "toolbarVisible=\(tbVisible) no-toolbar" }
+        let parts: [String] = tb.items.map { item in
+            let id = item.itemIdentifier.rawValue
+            if let v = item.view {
+                let f = v.frame
+                return "\(id)@\(Int(f.width))x\(Int(f.height))\(v.isHidden ? "h" : "")"
+            }
+            return id
         }
-        return "toolbarVisible=\(tbVisible) barSize=\(Int(bar.bounds.width))x\(Int(bar.bounds.height)) | " + items.joined(separator: " | ")
+        return "toolbarVisible=\(tbVisible) toolbarStyle=\(window?.toolbarStyle.rawValue ?? -1) items=[\(parts.joined(separator: " "))]"
     }
 
     func debugPDFChrome() -> String {
@@ -4094,8 +3881,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
 
     /// Every custom-painted surface follows day / night.
     private func refreshChromeColors(dark: Bool) {
-        headerBar?.layer?.backgroundColor = (dark ? NSColor(calibratedWhite: 0.145, alpha: 1)
-                                                 : NSColor(calibratedWhite: 0.965, alpha: 1)).cgColor
         frontBar?.layer?.backgroundColor = (dark ? NSColor(calibratedWhite: 0.165, alpha: 1)
                                                   : NSColor(calibratedWhite: 0.925, alpha: 1)).cgColor
         savedPillLabel?.layer?.backgroundColor = (dark ? NSColor(calibratedWhite: 0.24, alpha: 1)
@@ -4103,10 +3888,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         previewStage?.layer?.backgroundColor = (dark ? NSColor(calibratedWhite: 0.12, alpha: 1)
                                                       : NSColor(calibratedWhite: 0.90, alpha: 1)).cgColor
         preview.layer?.borderColor = nil
-        presentTopBackground?.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
     }
 
-    @objc private func toggleQuickSettings(_ sender: NSButton) {
+    @objc func toggleQuickSettings(_ sender: NSButton) {
         if let pop = quickPopover, pop.isShown { pop.close(); return }
         let panel = NSView(frame: NSRect(x: 0, y: 0, width: 280, height: 84))
         let themeLabel = NSTextField(labelWithString: L10n.t("主题", "Theme"))
@@ -4133,20 +3917,20 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         quickPopover = pop
     }
 
-    @objc private func headerThemeChanged() {
+    @objc func headerThemeChanged() {
         let i = headerThemePopup.indexOfSelectedItem
         let list = DeckTemplates.themes()
         guard list.indices.contains(i) else { return }
         applyTheme(theme: list[i].id, transition: currentTransitionID())
     }
 
-    @objc private func headerTransitionChanged() {
+    @objc func headerTransitionChanged() {
         let i = headerTransitionPopup.indexOfSelectedItem
         guard DeckTemplates.transitions.indices.contains(i) else { return }
         applyTheme(theme: currentThemeID(), transition: DeckTemplates.transitions[i].id)
     }
 
-    @objc private func modeChanged(_ sender: NSSegmentedControl) {
+    @objc func modeChanged(_ sender: NSSegmentedControl) {
         guard let mode = EditorMode(rawValue: sender.selectedSegment) else { return }
         setEditorMode(mode)
     }
@@ -4408,7 +4192,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             previewSlideIndex = 0
             jumpOverride = 0
             isDirty = false
-            window?.toolbar?.isVisible = false
+            window?.toolbar?.isVisible = true
             hud?.setNotesEnabled(true)
             updateHeader()
             updateWindowTitle()
@@ -4420,7 +4204,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             return
         }
         textView.isEditable = true
-        window?.toolbar?.isVisible = false
+        window?.toolbar?.isVisible = true
         hud?.setNotesEnabled(true)
         if leftPane?.isHidden == true { leftPane?.isHidden = false }
         textView.string = doc.text
@@ -4705,7 +4489,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     }
 
     func debugModeInfo() -> String {
-        "mode=\(editorMode.rawValue) leftHidden=\(leftPane?.isHidden ?? true) previewHidden=\(previewPane?.isHidden ?? true) chips=[\(frontChips?.stringValue ?? "")] header=\(headerBar?.isHidden == false) status=[\(statusLabel.stringValue)]"
+        "mode=\(editorMode.rawValue) leftHidden=\(leftPane?.isHidden ?? true) previewHidden=\(previewPane?.isHidden ?? true) chips=[\(frontChips?.stringValue ?? "")] toolbar=\(window?.toolbar?.isVisible ?? false) status=[\(statusLabel.stringValue)]"
     }
 
     func debugLayoutInfo() -> String {
@@ -4946,10 +4730,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             // (no Markdown source pane) as a compact live table of contents.
             setPreviewOutlineSidebar(false)
         }
-        headerBar?.isHidden = true
-        installPresentZoomStripIfNeeded()
-        presentTopBackground?.isHidden = false
-        presentZoomStrip?.isHidden = false
+        ensurePresentationTopBar()
+        window?.toolbar?.isVisible = true
+        rebuildToolbarItems()
         frontBar?.isHidden = isPDFMode
         savedSplitX = sv.subviews.first?.frame.width ?? 576
         // The outline's fixed width would floor the editor pane at 176pt;
@@ -5048,7 +4831,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         } else {
             sv.setPosition(0, ofDividerAt: 0)
         }
-        window?.toolbar?.isVisible = false
         // One page number only: the HUD owns it while presenting.
         preview.evaluateJavaScript("Reveal.configure({slideNumber:false})", completionHandler: nil)
         hud?.setNotesEnabled(true)
@@ -5078,9 +4860,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         presentationMode = false
         preview.setEditingPreview(true)
         preview.setClickAdvance(false)
-        headerBar?.isHidden = false
-        presentZoomStrip?.isHidden = true
-        presentTopBackground?.isHidden = true
+        window?.toolbar?.isVisible = true
+        rebuildToolbarItems()
         resetPresentationSplitLayoutForExit()
         hud?.isHidden = true
         hud?.stopTimer()
@@ -5112,9 +4893,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         presentationMode = false
         preview.setEditingPreview(true)
         preview.setClickAdvance(false)
-        headerBar?.isHidden = false
-        presentZoomStrip?.isHidden = true
-        presentTopBackground?.isHidden = true
+        window?.toolbar?.isVisible = true
+        rebuildToolbarItems()
         resetPresentationSplitLayoutForExit()
         hud?.isHidden = true
         hud?.stopTimer()
@@ -5193,7 +4973,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         guard let fb = frontBar, let w = window else { return "no frontBar" }
         let r = fb.convert(fb.bounds, to: nil)
         let scr = w.convertToScreen(r)
-        return "hidden=\(fb.isHidden) alpha=\(fb.alphaValue) winRect=\(r) screen=\(scr) win=\(w.frame) headerHidden=\(headerBar?.isHidden ?? true) presenting=\(presentationMode)"
+        return "hidden=\(fb.isHidden) alpha=\(fb.alphaValue) winRect=\(r) screen=\(scr) win=\(w.frame) toolbarVisible=\(w.toolbar?.isVisible ?? false) presenting=\(presentationMode)"
     }
 
     func refreshHUDMoveButton() {
@@ -5267,13 +5047,15 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
 
     func debugNativeSidebarInfo() -> String {
         let win = window?.frame ?? .zero
-        let hdr = headerBar?.frame ?? .zero
         let sFrame = sideView?.frame ?? .zero
+        let sWin = sideView?.convert(sideView?.bounds ?? .zero, to: nil) ?? .zero
+        let topGap = Int(((window?.frame.height ?? 0) - sWin.maxY).rounded())
+        let safeTop = Int((sideView?.safeAreaInsets.top ?? 0).rounded())
         let outer = outerSplitVC?.splitView
         let outerW = Int(outer?.bounds.width ?? 0)
         let lp = leftPane?.frame ?? .zero
         let pp = previewPane?.frame ?? .zero
-        return "win=\(Int(win.width))x\(Int(win.height)) hdr=\(Int(hdr.width))x\(Int(hdr.height)) collapsed=\(isSidebarCollapsed) sbW=\(Int(sidebarThickness)) sideFrame=\(Int(sFrame.width))x\(Int(sFrame.height)) outer=\(outerW) inner=\(Int(splitView.bounds.width)) left=\(Int(lp.width))x\(Int(lp.height))h=\(leftPane?.isHidden ?? true) preview=\(Int(pp.width))x\(Int(pp.height))h=\(previewPane?.isHidden ?? true) toolbarVisible=\(window?.toolbar?.isVisible ?? false) material=\(sideView?.material == .sidebar) mode=\(editorMode.rawValue) outlineVisible=\(outlineVisible)"
+        return "win=\(Int(win.width))x\(Int(win.height)) sideTopGap=\(topGap) safeTop=\(safeTop) collapsed=\(isSidebarCollapsed) sbW=\(Int(sidebarThickness)) sideFrame=\(Int(sFrame.width))x\(Int(sFrame.height)) outer=\(outerW) inner=\(Int(splitView.bounds.width)) left=\(Int(lp.width))x\(Int(lp.height))h=\(leftPane?.isHidden ?? true) preview=\(Int(pp.width))x\(Int(pp.height))h=\(previewPane?.isHidden ?? true) toolbarVisible=\(window?.toolbar?.isVisible ?? false) material=\(sideView?.material == .sidebar) leftSafeTop=\(Int((leftPane?.safeAreaInsets.top ?? 0).rounded())) hostSafeTop=\(Int((contentHost?.safeAreaInsets.top ?? 0).rounded())) scrollY=\(Int((scrollView.convert(scrollView.bounds, to: nil).maxY).rounded())) dockY=\(Int((slideSettingsBar?.convert(slideSettingsBar?.bounds ?? .zero, to: nil).maxY ?? 0).rounded())) mode=\(editorMode.rawValue) outlineVisible=\(outlineVisible)"
     }
 
     func debugResponsiveInfo() -> String {
@@ -6993,15 +6775,3 @@ final class SlideThumbCell: NSTableCellView {
     }
 }
 
-
-/// Empty chrome area of the top bars: double-click zooms / unzooms the window,
-/// like a native macOS title bar.
-final class ZoomHeaderView: NSView {
-    override func mouseDown(with event: NSEvent) {
-        if event.clickCount == 2 {
-            window?.zoom(nil)
-            return
-        }
-        super.mouseDown(with: event)
-    }
-}

@@ -8,7 +8,7 @@
 
 ## 快照
 
-> 未发布（v0.37.1 之后，2026-12-23）：侧边栏改为原生 NSSplitViewController sidebar（玻璃材质 / 折叠动画 / sourceList 列表），顶部自绘 60pt 工具栏不变；探针 SD_SMOKE_NATIVESIDEBAR + PDFOUTLINE/PDFPRESENTSIDE/SPLIT2/MDPREVIEW/SIDEBAR 定向复验通过；详见 `docs/NATIVE_SIDEBAR_PLAN.md`。
+> 未发布（v0.37.1 之后，2026-12-23）：侧边栏改为原生 NSSplitViewController sidebar（通顶、玻璃材质、折叠动画），顶部改为原生 NSToolbar 全面接管（方案 T：撤掉自绘 header，演示者界面同一工具栏切换演示项）；探针 SD_SMOKE_NATIVESIDEBAR/V3/PDFOUTLINE/PDFPRESENTSIDE/SPLIT2/MDPREVIEW/SIDEBAR/HOLD 定向复验通过；详见 `docs/NATIVE_TOOLBAR_PLAN.md`。
 
 > v0.37.1（2026-12-21）：修复导出中心与分享中心弹窗塌缩/控件重叠（均使用显式 accessoryView 容器）；其余 10 处弹窗已审计；新增 `SD_SMOKE_EXPORTCENTER` 与 `SD_SMOKE_SHARECENTER` 探针验证；详见 `docs/RELEASE_v0.37.1.md`。
 

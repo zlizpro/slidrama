@@ -1,0 +1,74 @@
+# 原生工具栏方案 T：NSToolbar 全面接管（编辑 + 演示者界面统一）
+
+日期：2026-12-23 · 状态：已完成（2026-12-23） · 备份：`~/Backups/Muyan/Muyan-backup-20261223-native-toolbar/`
+
+## 目标
+
+1. 撤掉自绘 60pt `ZoomHeaderView`，改用原生 `NSToolbar`（`.unified`）承载现有全部控件：
+   侧栏开关 / 新建 / 打开 / 文档名+路径 / 编辑·分屏·预览分段 / 外观 ☾ / 快速设置 ✦ / PDF 缩略图 / ▶ 开始演讲。
+2. 侧栏通顶：窗口 `contentViewController = outerSplitVC`（NSSplitViewController），
+   `.fullSizeContentView` + 透明标题栏 → 原生侧栏从窗口顶贯通到底，红绿灯压在侧栏左上；
+   工具栏用 `sidebarTrackingSeparator` 让轨道控件从侧栏右侧开始并跟随侧栏宽度。
+3. 演示者界面统一：演示中**不再隐藏工具栏、不再画 64pt 自定义顶部条**
+   （删 `presentZoomStrip` / `presentTopBackground` / `installPresentZoomStripIfNeeded`），
+   改为同一原生工具栏切换为演示项：侧栏开关 / 第 N/M 页 ▾ / 总览 / 幕布 ▾ / 观众窗 ▾
+   （复用 `PresentationTopBar` 的按钮与菜单逻辑，按钮直接作为 toolbar item 的 custom view）。
+   右侧 HUD 控制台保持原样。
+
+## 结构
+
+```
+window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden, toolbarStyle .unified)
+├─ NSToolbar (visible always; items rebuilt on mode change)
+└─ contentViewController = outerSplitVC (NSSplitViewController)
+   ├─ sidebar item (NSVisualEffectView .sidebar, 通顶通底; 内容顶部用 safeAreaLayoutGuide 避开红绿灯/工具栏)
+   └─ content item → host → inner splitView (leftPane=编辑器 | previewPane)
+```
+
+## Toolbar item 集（按状态切换，`setConfigurationFromDefaultItemIdentifiers`）
+
+- 编辑（Markdown）：`sidebarTrackingSeparator`, 侧栏开关, 新建, 打开, 文档名/路径, 编辑|分屏|预览, flexibleSpace, 外观, 快速设置, ▶ 开始演讲
+- PDF：`sidebarTrackingSeparator`, 新建, 打开, 文档名/路径, 缩略图, flexibleSpace, ▶ 开始演讲
+- 演示：`sidebarTrackingSeparator`, 侧栏开关(演示), 第 N/M 页 ▾, flexibleSpace, 总览, 幕布 ▾, 观众窗 ▾
+
+## 必然的原生差异（已与哥确认选 T）
+
+- 侧栏通顶，红绿灯落进侧栏左上
+- 侧栏开关按钮位于侧栏右侧（内容区左端），工具栏内容随侧栏宽度移动
+- 高度由系统定（unified ≈ 52pt，不再是 60pt）
+- 背景为系统工具栏材质（深浅色自动跟随），不再自绘 `refreshChromeColors` 的 header 底色
+- 窄窗时系统可能折叠低优先级 item 到溢出菜单
+- 双击标题栏缩放/拖动窗口由系统接管（`ZoomHeaderView` 删除）
+
+## 改动清单
+
+- `PresentationTopBar.swift`：改为 `NSObject` 控制器，保留全部按钮（`FlatBigButton`）、回调、状态更新、
+  debugInfo/debugCurtainTitles；不再自建 stack/背景/64pt 高度约束，按钮由 toolbar item 承载
+- `EditorToolbar.swift`：重写 `NSToolbarDelegate` — 编辑/PDF/演示三套 item 列表、各 custom-view 控件
+  （复用原 header 的 NSButton/NSSegmentedControl 样式配置）、`rebuildToolbarItems()`
+- `EditorWindowController.swift`：
+  - `window.contentViewController = outerSplitVC`；删除 `makeHeaderBar`、`ZoomHeaderView`、`headerBar`
+  - 控件创建移到 `EditorToolbar`，属性引用不变（presentButton/modeControl/sidebarToggleButton/…）
+  - 侧栏内容顶部改 `side.safeAreaLayoutGuide.topAnchor`（编辑 + 紧凑模式）
+  - 演示进出只切 toolbar items；`applyPDFChromeVisibility` 触发 toolbar 重建
+  - debug 函数（debugHeaderLayout/debugNativeSidebarInfo/debugTopBar/debugPrevewState）改读 toolbar
+- 文档：CHANGELOG / PROGRESS / ROADMAP / skill 参考
+
+## 验证
+
+- `swift build -c release`；`Scripts/build_app.sh` 安装 `/Applications/Slidrama.app`
+- 探针：`SD_SMOKE_NATIVESIDEBAR`（通顶：side top == 0；safeArea 顶部内边距；折叠/展开/预览切换）、
+  `SD_SMOKE_V3`（演示顶部条 page/overview/curtain 标题）、`SD_SMOKE_PDFOUTLINE/PDFPRESENTSIDE`、
+  `SD_SMOKE_SPLIT2`、`SD_SMOKE_MDPREVIEW`、`SD_SMOKE_SIDEBAR`、`SD_SMOKE_HEADER`
+- 实机截图 OCR + 像素：侧栏从 y≈0 起、红绿灯在侧栏上、工具栏按钮在侧栏右侧、演示态工具栏项正确
+
+## 实施结果（2026-12-23）
+
+- 改动：`Sources/Slidrama/EditorToolbar.swift`（重写）、`EditorWindowController.swift`、`PresentationTopBar.swift`（改为 NSObject 控制器）、`DebugProbes.swift`、文档
+- 探针证据（`SD_SMOKE_NATIVESIDEBAR`）：`win=1280x780 sideTopGap=0 safeTop=52 toolbarVisible=true`
+  （侧栏通顶、safe area 52=系统工具栏高度）；折叠/展开/预览切换正常；`NS_HEADER` 输出
+  `toolbarStyle=3 items=[NSToolbarSidebarTrackingSeparatorItemIdentifier slidrama.sidebar@44x44 slidrama.new@75x44 slidrama.open@79x44 slidrama.doc@300x32 slidrama.mode@218x44 NSToolbarFlexibleSpaceItem slidrama.appearance@40x39 slidrama.quick@40x39 slidrama.present@98x44]`
+- PDF：`PDFOUTL_CHROME ... items=[… slidrama.new … slidrama.open … slidrama.doc … slidrama.pdfThumb … flexibleSpace … slidrama.present]`；PDFOUTLINE/PDFPRESENTSIDE 通过
+- 演示：`SD_SMOKE_HOLD` → `HOLD: toolbarVisible=true presenting=true`，`HOLD_CHROME ... items=[… slidrama.p.sidebar … slidrama.p.page … slidrama.p.overview … slidrama.p.curtain … slidrama.p.audience]`；`SD_SMOKE_V3` 标题断言全部通过；实机演讲态截图 OCR 可见 第 1/6 页 ▾、总览、幕布 ▾、观众窗 ▾ 在原生工具栏中，HUD 正常
+- 其它：`MDPREVIEW` / `SPLIT2` / `SIDEBAR` / `HEADER` 通过；`swift test` 通过；实机编辑态截图 OCR 显示工具栏（新建/打开/文档名路径/编辑·分屏·预览/开始演讲）位于侧栏右侧，编辑器工具栏行（⌘⋯ 新页/排版/插入/命令面板/文档设置）在系统工具栏之下
+- 踩坑：`NSToolbar.setConfigurationFromDefaultItemIdentifiers` 不存在 → macOS 15+ 用 `toolbar.itemIdentifiers = ids`，14 走 remove/insert；控件从 makeHeaderBar 搬到 EditorToolbar.swift 是跨文件访问 private 成员，需把这些属性/方法放宽为 internal；`layoutEditorDock` 原用 `hostH - 38` 会把编辑行顶到 y=0（被系统工具栏盖住）→ 改 `scrollView.frame.maxY`；`reloadDocument` 里遗留的 `toolbar?.isVisible = false` 两处要改成 true
