@@ -24,3 +24,23 @@
 ## 剩余（低优先）
 - PDFDeck/PDFInkExporter 使用已废弃 PDFAnnotationLink/Ink（2 条警告，升级需重写 PDF 注释层）
 - 风格类 swiftlint 项（identifier_name/line_length）未逐条清理
+
+
+## 复检（16:29，三批修复后）
+- 生产 release 干净构建：118 条 warning → **2 条**（仅 PDFDeck/PDFInkExporter 的 PDFAnnotationLink/Ink 废弃 API）
+- swiftlint（Sources/Slidrama，含 DebugProbes）：4868 条（identifier_name 2310 / line_length 1893 为主），比修复前 5363 下降；force_try 只剩 2 条（MarpCompat，已修）；生产代码 0 个 window!/as!/try!
+- 复检发现并已修：
+  - windowWillClose 取消 autosaveTask 可能丢最后一次未保存编辑 → 关闭前先 flush（commitPendingHUDNoteIfNeeded + isDirty 且 autosave 时 save()）
+  - MarpCompat 2 处 try! 改 try?
+- 复检发现未修（记录）：
+  - AppModel.breakTimer 仍是 Timer.scheduledTimer（default runloop mode，滚动/菜单时休息倒计时会停）
+  - AppModel.openPath 读文件、openPDF 解析 PDFDeck、Document.save() 写文件都在主线程（大文件/网络盘可能卡顿）
+  - SlidramaDirectives.lastValidSlides 静态字典按文档路径累积且 clearSlideCache() 从未被调用
+  - AppModel.openPDF 的 document! 强解包（1 处）
+  - 残留未用 @objc/辅助方法：EditorToolbar(toolbarNewDeck/toolbarOpen/toolbarAudience)、PresentationHUD? 已清；SlideSettingsBar(layoutOptions/moreDeckSettings/moreCommands)、SlidramaDataPackage.inkURL、PreviewWebView.currentSlideIndex、CommandPalette.focusSearch、MarkdownEditing.speakerNote、LibrarySearchWindow.getTask、AppDelegate.openAudienceWindow、SlidramaDirectives.clearSlideCache/extractSlideBlock
+  - 高复杂度函数：SlidramaDirectives.swift:219 (109)、MarkdownPipeline.swift:104 (64)、DeckPreflight.swift:13 (47)、SlideComposer.swift:448 (45)、AppModel.swift:1392 (40)、MarkdownDiagnostics.swift:14 (39)
+  - 每次编辑仍主线程：MarkdownHighlighter（≥500KB 仍 3 正则+2 扫描）、wordCount 全文扫描、Document.save 同步写、DeckPreflight 每页编译 8 个正则
+  - PDFSchemeHandler 被 stop 的排队任务仍会光栅化完再丢弃（仅结果丢弃）
+  - SlideThumbnailService 仍固定 0.22s/页等待
+  - FileWatcher C 回调与 deinit 的理论 use-after-free 窗口
+  - 测试 102 条（新增 4 条回归）；仍缺 UI 流程/缩略图/PDFSchemeHandler 停止语义的自动化测试

@@ -256,7 +256,7 @@ enum MarpCompat {
 
     /// Extract Marp `![bg ...](url)` lines from a slide and remove them.
     static func extractBackgroundImages(_ markdown: inout String) -> [BackgroundSpec] {
-        let pattern = try! NSRegularExpression(pattern: #"^\s*!\[bg(?:\s+([^\]]*))?\]\(\s*([^)]+?)\s*\)\s*$"#)
+        guard let pattern = try? NSRegularExpression(pattern: #"^\s*!\[bg(?:\s+([^\]]*))?\]\(\s*([^)]+?)\s*\)\s*$"#) else { return [] }
         var specs: [BackgroundSpec] = []
         var out: [String] = []
         var inFence = false
@@ -406,8 +406,8 @@ enum MarpCompat {
 
 
     static func extractScopedStyles(_ markdown: inout String, into styles: inout [String]) {
-        let pattern = try! NSRegularExpression(pattern: #"<style\s+scoped[^>]*>(.*?)</style>"#,
-                                               options: [.caseInsensitive, .dotMatchesLineSeparators])
+        guard let pattern = try? NSRegularExpression(pattern: #"<style\s+scoped[^>]*>(.*?)</style>"#,
+                                                     options: [.caseInsensitive, .dotMatchesLineSeparators]) else { return }
         let ns = markdown as NSString
         let matches = pattern.matches(in: markdown, range: NSRange(location: 0, length: ns.length))
         guard !matches.isEmpty else { return }

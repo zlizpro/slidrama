@@ -4117,6 +4117,10 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
 
     func windowWillClose(_ notification: Notification) {
         closeCompletion()
+        // Flush a pending debounced autosave before cancelling tasks — closing
+        // the window right after typing must not drop the last edit.
+        commitPendingHUDNoteIfNeeded()
+        if isDirty && SettingsStore.autosave { save() }
         cancelInFlightWork()
     }
 
