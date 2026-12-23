@@ -3869,7 +3869,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
 
     private func refreshAppearanceIcon() {
         let dark = EditorStyle.currentPalette.bg.brightnessComponent < 0.5
-        appearanceButton?.title = dark ? "☀" : "☾"
+        appearanceButton?.image = NSImage(systemSymbolName: dark ? "sun.max.fill" : "moon.fill",
+                                          accessibilityDescription: L10n.t("外观", "Appearance"))
         refreshChromeColors(dark: dark)
     }
 

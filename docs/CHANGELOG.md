@@ -17,6 +17,7 @@
 - 侧栏开关改为**标准 bordered NSToolbarItem**（系统绘制 `sidebar.left` 图标按钮，带系统 hover/选中态，32pt 级），不再使用自绘白底大圆角 NSButton（此前 44–56pt 的白块与玻璃工具栏不搭、跨在侧栏分隔线上显得突兀）；位置保持原生惯例——内容区工具栏最左端、`sidebarTrackingSeparator` 之后；`sidebarToggleButton` 属性与创建代码删除，改由 `sidebarToolbarItem` 提供 tooltip 文案
 - 侧栏开关对齐「备忘录」风格：改为 **无边框 toolbar 图标**（`isBordered = false`），并移到 `sidebarTrackingSeparator` **之前**、用前置 `flexibleSpace` 推到侧栏列右上角（红绿灯同一区域上方，不再占内容区工具栏首位）；演示态 `p.sidebar` 同样处理；编辑集顺序 `[flex, sidebar, trackingSeparator, doc, flex, mode, flex, appearance, quick, present]`（OCR 文档名起点 x 从 332→299 验证）
 - **方案 M1**：编辑|分屏|预览 分段移出工具栏中心，靠右紧邻外观/开始演讲（原生 Finder / Xcode 的视图模式切换位置）；编辑集顺序 `[flex, sidebar, trackingSeparator, doc, flex, mode, appearance, quick, present]`；文档名+路径独居左侧、中间留白
+- **方案 V1**：编辑|分屏|预览 分段更醒目 — `segmentStyle = .automatic`（跟随系统工具栏材质）+ `selectedSegmentBezelColor = .controlAccentColor`（选中段蓝底）+ 字体 semibold + 每段 66pt；☾/✦ 改为填充 SF Symbol（`moon.fill`/`sun.max.fill`、`sparkles`）并 `labelColor` 着色；`refreshAppearanceIcon` 同步改为切图标
 
 # v0.37.1 · 2026-12-21
 

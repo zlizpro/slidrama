@@ -93,3 +93,7 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 
 ## 方案 M1（10:03 哥拍板）
 - 编辑|分屏|预览 分段从居中移到右侧，紧挨 ☾ ✦ ▶ 开始演讲（去掉第二个 flexibleSpace）；编辑集：`[flex, sidebar, trackingSeparator, doc, flex, mode, appearance, quick, present]`；实机 OCR：编辑 989 / 分屏 1050 / 预览 1119，开始演讲 1248
+
+## 方案 V1（10:06 哥拍板）
+- 分段：`.automatic` + `selectedSegmentBezelColor = .controlAccentColor` + semibold 13 + 每段 66pt（探针 mode@242x44）
+- 外观/快速设置按钮：文字符号 → 填充 SF Symbol（`moon.fill` / `sun.max.fill` / `sparkles`），`labelColor` tint；`refreshAppearanceIcon` 改切 image

@@ -115,10 +115,13 @@ extension EditorWindowController: NSToolbarDelegate {
                                                L10n.t("预览", "Preview")],
                                       trackingMode: .selectOne,
                                       target: self, action: #selector(modeChanged(_:)))
-        mode.segmentStyle = .texturedRounded
+        // V1: system material style + accent-filled selected segment so the
+        // active mode is unmistakable on the glass toolbar.
+        mode.segmentStyle = .automatic
         mode.controlSize = .large
-        mode.font = .systemFont(ofSize: 13, weight: .medium)
-        for i in 0..<3 { mode.setWidth(58, forSegment: i) }
+        mode.font = .systemFont(ofSize: 13, weight: .semibold)
+        mode.selectedSegmentBezelColor = .controlAccentColor
+        for i in 0..<3 { mode.setWidth(66, forSegment: i) }
         mode.selectedSegment = editorMode.rawValue
         mode.translatesAutoresizingMaskIntoConstraints = false
         modeControl = mode
@@ -132,18 +135,22 @@ extension EditorWindowController: NSToolbarDelegate {
         headerTransitionPopup.action = #selector(headerTransitionChanged)
         headerTransitionPopup.translatesAutoresizingMaskIntoConstraints = false
 
-        let appearanceBtn = NSButton(title: "☾", target: self, action: #selector(toggleAppearanceMode))
+        let appearanceBtn = NSButton(title: "", target: self, action: #selector(toggleAppearanceMode))
+        appearanceBtn.image = NSImage(systemSymbolName: "moon.fill", accessibilityDescription: L10n.t("外观", "Appearance"))
+        appearanceBtn.imagePosition = .imageOnly
+        appearanceBtn.imageScaling = .scaleProportionallyDown
         appearanceBtn.bezelStyle = .circular
-        appearanceBtn.font = .systemFont(ofSize: 17)
-        appearanceBtn.contentTintColor = .secondaryLabelColor
+        appearanceBtn.contentTintColor = .labelColor
         appearanceBtn.toolTip = L10n.t("切换白天 / 黑夜模式", "Toggle light / dark mode")
         appearanceBtn.translatesAutoresizingMaskIntoConstraints = false
         appearanceButton = appearanceBtn
 
-        let quick = NSButton(title: "✦", target: self, action: #selector(toggleQuickSettings(_:)))
+        let quick = NSButton(title: "", target: self, action: #selector(toggleQuickSettings(_:)))
+        quick.image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: L10n.t("主题与动画", "Theme & transition"))
+        quick.imagePosition = .imageOnly
+        quick.imageScaling = .scaleProportionallyDown
         quick.bezelStyle = .circular
-        quick.font = .systemFont(ofSize: 17)
-        quick.contentTintColor = .secondaryLabelColor
+        quick.contentTintColor = .labelColor
         quick.toolTip = L10n.t("主题与换页动画", "Theme & transition")
         quick.translatesAutoresizingMaskIntoConstraints = false
         quickButton = quick
