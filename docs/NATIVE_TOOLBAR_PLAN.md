@@ -90,3 +90,6 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 - 参考截图：备忘录的侧栏开关是无边框图标，位于侧栏列顶部（红绿灯右侧区域），不在内容工具栏首位
 - 实现：`.slidramaSidebar` 改 `isBordered = false`；item 顺序改为 `[.flexibleSpace, .slidramaSidebar, .sidebarTrackingSeparator, .slidramaDoc, …]`（flexibleSpace 把图标推到侧栏列右端）；演示态 `[.flexibleSpace, .slidramaPSidebar, .sidebarTrackingSeparator, .slidramaPPage, …]`
 - 验证：NS_HEADER 顺序；实机 OCR 文档名起点 332→299（右侧内容区不再被开关占用）
+
+## 方案 M1（10:03 哥拍板）
+- 编辑|分屏|预览 分段从居中移到右侧，紧挨 ☾ ✦ ▶ 开始演讲（去掉第二个 flexibleSpace）；编辑集：`[flex, sidebar, trackingSeparator, doc, flex, mode, appearance, quick, present]`；实机 OCR：编辑 989 / 分屏 1050 / 预览 1119，开始演讲 1248

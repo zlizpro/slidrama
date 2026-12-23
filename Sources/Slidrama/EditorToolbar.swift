@@ -32,7 +32,7 @@ extension EditorWindowController: NSToolbarDelegate {
         // Notes-style: the sidebar toggle sits at the sidebar's top edge
         // (left of the tracking separator, over the sidebar column).
         [.flexibleSpace, .slidramaSidebar, .sidebarTrackingSeparator, .slidramaDoc,
-         .flexibleSpace, .slidramaMode, .flexibleSpace, .slidramaAppearance, .slidramaQuick, .slidramaPresent]
+         .flexibleSpace, .slidramaMode, .slidramaAppearance, .slidramaQuick, .slidramaPresent]
     }
 
     var pdfToolbarIdentifiers: [NSToolbarItem.Identifier] {
