@@ -262,7 +262,7 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
         pause.toolTip = L10n.t("暂停 / 继续计时", "Pause / resume timer")
         pauseButton = pause
         let reset = FlatBigButton()
-        reset.configure(title: L10n.t("重置", "Reset"), symbol: "gobackward", action: #selector(resetTimerTapped), target: self, fontSize: 13, hPad: 11, height: 44)
+        reset.configure(title: L10n.t("重置", "Reset"), symbol: "arrow.uturn.backward.circle.fill", action: #selector(resetTimerTapped), target: self, fontSize: 13, hPad: 11, height: 44)
         reset.toolTip = L10n.t("重置计时", "Reset timer")
         resetButton = reset
         timerMoreButton = nil
@@ -274,12 +274,12 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
 
         // ── Tool buttons: 画笔 / 激光, big and visible ───────────────────────
         let inkBtn = FlatBigButton()
-        inkBtn.configure(title: L10n.t("画笔", "Ink"), symbol: "pencil.tip", action: #selector(inkTapped), target: self, fontSize: 13.5, hPad: 12, height: 40)
+        inkBtn.configure(title: L10n.t("画笔", "Ink"), symbol: "paintbrush.pointed.fill", action: #selector(inkTapped), target: self, fontSize: 13.5, hPad: 12, height: 40)
         inkBtn.setButtonType(.pushOnPushOff)
         inkBtn.toolTip = L10n.t("画笔批注（P）", "Ink annotation (P)")
         inkButton = inkBtn
         let laserBtn = FlatBigButton()
-        laserBtn.configure(title: L10n.t("激光", "Laser"), symbol: "smallcircle.filled.circle", action: #selector(laserTapped), target: self, fontSize: 13.5, hPad: 12, height: 40)
+        laserBtn.configure(title: L10n.t("激光", "Laser"), symbol: "smallcircle.filled.circle.fill", action: #selector(laserTapped), target: self, fontSize: 13.5, hPad: 12, height: 40)
         laserBtn.setButtonType(.pushOnPushOff)
         laserBtn.toolTip = L10n.t("激光笔（L）", "Laser pointer (L)")
         laserButton = laserBtn
@@ -661,7 +661,7 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
             applyNavigation(nav, deck: currentDeck)
         }
         overviewButton?.title = L10n.t("总览", "Overview")
-        overviewButton?.image = NSImage(systemSymbolName: "rectangle.grid.2x2", accessibilityDescription: nil)
+        overviewButton?.image = NSImage(systemSymbolName: "rectangle.grid.2x2.fill", accessibilityDescription: nil)
         overviewButton?.toolTip = L10n.t("总览（O）", "Overview (O)")
         inkButton?.title = L10n.t("画笔", "Ink")
         inkBrushLabel?.stringValue = L10n.t("笔刷", "Brush")
@@ -687,10 +687,10 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
         whiteCanvasButton?.toolTip = L10n.t("白画布（⌃⇧K）：当前页的空白画布", "White canvas (⌃⇧K) for this slide")
         inkClearPageButton?.title = L10n.t("清除本页", "Clear Page")
         inkClearPageButton?.toolTip = L10n.t("清除当前页全部批注", "Clear annotations on this slide")
-        inkButton?.image = NSImage(systemSymbolName: "pencil.tip", accessibilityDescription: nil)
+        inkButton?.image = NSImage(systemSymbolName: "paintbrush.pointed.fill", accessibilityDescription: nil)
         inkButton?.toolTip = L10n.t("画笔批注（P）", "Ink annotation (P)")
         laserButton?.title = L10n.t("激光", "Laser")
-        laserButton?.image = NSImage(systemSymbolName: "smallcircle.filled.circle", accessibilityDescription: nil)
+        laserButton?.image = NSImage(systemSymbolName: "smallcircle.filled.circle.fill", accessibilityDescription: nil)
         laserButton?.toolTip = L10n.t("激光笔（L）", "Laser pointer (L)")
         let blackOn = blackoutButton?.state == .on
         setBlackoutActive(blackOn)

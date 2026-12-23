@@ -78,10 +78,12 @@ final class FlatBigButton: NSButton {
             font = .systemFont(ofSize: 13, weight: .medium)
             color = .systemRed
         case .normal:
-            bezelColor = nil
-            contentTintColor = isSelectedStyle ? .controlAccentColor : .labelColor
-            font = .systemFont(ofSize: 13, weight: .medium)
-            color = isSelectedStyle ? .controlAccentColor : .labelColor
+            // U1: active/toggled = accent blue fill + white text, identical to
+            // the editor toolbar's selected segment.
+            bezelColor = isSelectedStyle ? .controlAccentColor : nil
+            contentTintColor = isSelectedStyle ? .white : .labelColor
+            font = .systemFont(ofSize: 13, weight: isSelectedStyle ? .semibold : .medium)
+            color = isSelectedStyle ? .white : .labelColor
         }
         self.font = font
         imageHugsTitle = true
@@ -130,10 +132,10 @@ final class PresentationTopBar: NSObject {
         super.init()
         styleFlat(sidebarButton, title: "", symbol: "sidebar.left", action: #selector(sidebarTapped), tip: L10n.t("显示 / 隐藏侧边栏", "Show / hide sidebar"))
         sidebarButton.imagePosition = .imageOnly
-        styleFlat(pageButton, title: "第 1 / 1 页 ▾", symbol: "list.bullet", action: #selector(pageTapped), tip: L10n.t("跳转页码 / 书签", "Jump to page / bookmark"))
-        styleFlat(overviewButton, title: L10n.t("总览", "Overview"), symbol: "rectangle.grid.2x2", action: #selector(overviewTapped), tip: L10n.t("幻灯片总览（O）", "Slide overview (O)"))
-        styleFlat(curtainButton, title: L10n.t("幕布", "Curtain") + " ▾", symbol: "rectangle.on.rectangle", action: #selector(curtainTapped), tip: L10n.t("观众画面控制：冻结 / 黑屏 / 白屏 / 休息", "Audience screen: freeze / black / white / break"))
-        styleFlat(audienceButton, title: L10n.t("观众窗", "Audience") + " ▾", symbol: "rectangle.on.rectangle", action: #selector(audienceWindowTapped(_:)), tip: L10n.t("观众窗：显示 / 隐藏、移动到桌面", "Audience window: show / hide, move to desktop"))
+        styleFlat(pageButton, title: "第 1 / 1 页 ▾", symbol: "list.bullet.rectangle.fill", action: #selector(pageTapped), tip: L10n.t("跳转页码 / 书签", "Jump to page / bookmark"))
+        styleFlat(overviewButton, title: L10n.t("总览", "Overview"), symbol: "rectangle.grid.2x2.fill", action: #selector(overviewTapped), tip: L10n.t("幻灯片总览（O）", "Slide overview (O)"))
+        styleFlat(curtainButton, title: L10n.t("幕布", "Curtain") + " ▾", symbol: "rectangle.on.rectangle.fill", action: #selector(curtainTapped), tip: L10n.t("观众画面控制：冻结 / 黑屏 / 白屏 / 休息", "Audience screen: freeze / black / white / break"))
+        styleFlat(audienceButton, title: L10n.t("观众窗", "Audience") + " ▾", symbol: "rectangle.inset.filled.and.person.filled", action: #selector(audienceWindowTapped(_:)), tip: L10n.t("观众窗：显示 / 隐藏、移动到桌面", "Audience window: show / hide, move to desktop"))
         refreshLocalization()
     }
 

@@ -97,3 +97,8 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 ## 方案 V1（10:06 哥拍板）
 - 分段：`.automatic` + `selectedSegmentBezelColor = .controlAccentColor` + semibold 13 + 每段 66pt（探针 mode@242x44）
 - 外观/快速设置按钮：文字符号 → 填充 SF Symbol（`moon.fill` / `sun.max.fill` / `sparkles`），`labelColor` tint；`refreshAppearanceIcon` 改切 image
+
+## 方案 U1（10:12 哥拍板）
+- `PresentationTopBar.swift` FlatBigButton `.normal` 选中态：`bezelColor = .controlAccentColor`、文字/图标白色、semibold
+- 图标填充化：顶栏 page/overview/curtain/audience 与 HUD 的 ink/laser/reset/overview 同步换 filled 符号（含 `refreshLocalization` 里重新赋值的 3 处）
+- 验证：SD_SMOKE_V3 断言通过；HOLD 演示截图 OCR 按钮仍在；M1/V1 编辑工具栏不受影响
