@@ -47,9 +47,30 @@ enum PDFOCRService {
         }
     }
 
+    /// Reuses one parsed PDFDocument across pages of a single OCR pass (opening
+    /// the whole PDF per page was O(pages × document size)). Confined to one
+    /// background OCR loop; do not share between concurrent passes.
+    final class Recognizer: @unchecked Sendable {
+        private let doc: PDFDocument
+
+        init?(url: URL) {
+            guard let doc = PDFDocument(url: url) else { return nil }
+            self.doc = doc
+        }
+
+        func recognize(pageIndex: Int, maxDimension: CGFloat = 2200) -> String? {
+            guard let page = doc.page(at: pageIndex) else { return nil }
+            return PDFOCRService.recognize(page: page, maxDimension: maxDimension)
+        }
+    }
+
     /// Recognize text on one PDF page. Safe to call off the main thread.
     static func recognize(url: URL, pageIndex: Int, maxDimension: CGFloat = 2200) -> String? {
         guard let doc = PDFDocument(url: url), let page = doc.page(at: pageIndex) else { return nil }
+        return recognize(page: page, maxDimension: maxDimension)
+    }
+
+    private static func recognize(page: PDFPage, maxDimension: CGFloat) -> String? {
         let box = page.bounds(for: .mediaBox)
         let w = max(1, box.width), h = max(1, box.height)
         let scale = maxDimension / max(w, h)

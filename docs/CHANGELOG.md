@@ -23,6 +23,11 @@
 - 演讲中隐藏编辑器工具行（方案 A）：`enterPresentationMode` / `exitPresentationMode` / `exitPresentationModeKeepingTalk` 调用 `refreshSlideSettingsBar()`，演讲全程不再显示 本页/新页/排版/插入/命令面板 这一行（之前因未刷新而残留且宽度不跟随被裁切）；`toggleOutline` 在演讲态展开侧栏时同时隐藏 `sidebarSegment/sidebarPlus/sidebarCollapse` 并切到 compact 表头（不再露出 幻灯片|演示库/＋/‹）；新增 `debugPresentEditChromeInfo()` + `SD_SMOKE_PRESENTBAR` 探针验证（IN barHidden=true → TOGGLED barHidden=true segHidden=true compactHeader=true → AFTER_END barHidden=false 全恢复）
 - 演讲态收紧顶部预留（方案 A）：`applyPresentationContentInsets()` 统一切换——编辑器 `scroll.top` 约束 38→6（不再为隐藏的工具行留白）、`previewInfo` 演讲时隐藏（HUD 已有页码信息）、预览 `stage.top` 由 `info.bottom+6` 切到 `safeArea.top+8`；退出演讲（含 KeepingTalk）恢复。探针 `PRESENTBAR_IN` scrollTopConst=6 infoHidden=true stageTopTalk=true → AFTER_END 恢复 38/false/false；HOLD 截图 OCR「16:9·第N页·实时」消失、预览标题上移 12px；SPLIT2_VERTICAL preview 638x359、SPLIT2_SIDE 127x710
 - 工具栏下加分隔线：透明标题栏 + 自定义 content host 下系统不画 titlebar separator，新增 `ToolbarHairlineView`（1pt，`NSColor.separatorColor`，随外观刷新）钉在 `contentHost.safeAreaLayoutGuide.topAnchor`（工具栏底），横跨内容列（与 toolbar 的 sidebarTrackingSeparator 在侧栏右缘相接），编辑态与演示态都生效；新增 `SD_SMOKE_EDIT_SHOT` 探针（浅色 appearance）
+- **代码体检第一批（P0 并发/崩溃修复）**：
+  - `RemoteControlServer`：全部可变状态收敛到 `queue`（`setPairingCode/setTrustedTokens/setRoles/clearPairingExpiry/role(for:)` 走 `onQueue`）；移除 queue 上的 `DispatchQueue.main.sync` 拉取，改为 AppModel 主线程 0.3s 定时 `updateState()` 推快照（`stateLock` 保护）→ 消除与 `stop()` 的 AB-BA 死锁；`remoteStateJSON` 标题缓存（`deckPublishGeneration` 变化才重算）；SSE `pumpEvents` 检查连接仍存活，断连即停循环
+  - `PDFSchemeHandler`：渲染挪到私有串行队列 `dev.slidrama.pdfscheme.render`（不再阻塞 WebKit scheme 线程）；`stop` 记录 stopped task 并加锁投递，停止后不再调用 `didReceive/didFinish`（避免 WebKit 抛异常）
+  - `LANShareServer`：新增异步 `start(completion:)`（不阻塞主线程）；`stop` 经 `onQueue` 收敛 listener/连接/观看者状态；同步 `start()` 仅保留给探针；`EditorWindowController.startLANShare` 改异步，Standalone HTML 导出的写盘/读取/注入挪后台队列，`presentLANShare` 等回调再弹窗
+  - `PDFOCR`：`startPDFOCRIfNeeded` 重入时取消上一轮（`OCRRunFlag`），旧后台循环尽快退出；`PDFOCRService.Recognizer` 一轮只打开一次 PDFDocument（原来每页重开整份 PDF）
 
 # v0.37.1 · 2026-12-21
 

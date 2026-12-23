@@ -5504,28 +5504,52 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         }
     }
 
-    @discardableResult
-    func startLANShare() -> [String]? {
-        guard let doc = AppModel.shared.document, !doc.isPDF, !doc.deck.slides.isEmpty else { return nil }
+    /// Build the self-contained HTML off the main thread, then start the LAN
+    /// server asynchronously — never blocks the UI while exporting or binding.
+    func startLANShare(completion: @escaping ([String]?) -> Void) {
+        guard let doc = AppModel.shared.document, !doc.isPDF, !doc.deck.slides.isEmpty else {
+            completion(nil)
+            return
+        }
+        let deck = doc.deck
+        let base = doc.fileURL.deletingPathExtension().lastPathComponent
         let tmp = FileManager.default.temporaryDirectory
             .appendingPathComponent("slidrama-share-\(UUID().uuidString).html")
-        do {
-            let base = doc.fileURL.deletingPathExtension().lastPathComponent
-            _ = try StandaloneHTMLExporter.export(deck: doc.deck, title: base, to: tmp)
-            let data = try Data(contentsOf: tmp)
-            try? FileManager.default.removeItem(at: tmp)
-            let html = String(decoding: data, as: UTF8.self)
-            let sharedHTML = LANShareServer.injectFollowSync(html: html)
-            stopLANShare()
-            let server = LANShareServer(html: Data(sharedHTML.utf8))
-            server.stateProvider = { [lanShareState] in lanShareState.json() }
-            let info = try server.start()
-            lanShareServer = server
-            let ips = LANShareServer.localIPv4Addresses()
-            let hosts = ips.isEmpty ? ["127.0.0.1"] : ips
-            return hosts.map { "http://\($0):\(info.port)/s/\(info.token)/" }
-        } catch {
-            return nil
+        let cb = ShareCallbackBox(completion)
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            var sharedBytes: Data?
+            do {
+                _ = try StandaloneHTMLExporter.export(deck: deck, title: base, to: tmp)
+                let data = try Data(contentsOf: tmp)
+                try? FileManager.default.removeItem(at: tmp)
+                let html = String(decoding: data, as: UTF8.self)
+                sharedBytes = Data(LANShareServer.injectFollowSync(html: html).utf8)
+            } catch {
+                try? FileManager.default.removeItem(at: tmp)
+                sharedBytes = nil
+            }
+            DispatchQueue.main.async {
+                guard let self, let bytes = sharedBytes else { cb.value(nil); return }
+                self.startLANShareServer(html: bytes, completion: cb.value)
+            }
+        }
+    }
+
+    private func startLANShareServer(html: Data, completion: @escaping ([String]?) -> Void) {
+        stopLANShare()
+        let server = LANShareServer(html: html)
+        server.stateProvider = { [lanShareState] in lanShareState.json() }
+        server.start { [weak self] result in
+            guard let self else { completion(nil); return }
+            switch result {
+            case .success(let info):
+                self.lanShareServer = server
+                let ips = LANShareServer.localIPv4Addresses()
+                let hosts = ips.isEmpty ? ["127.0.0.1"] : ips
+                completion(hosts.map { "http://\($0):\(info.port)/s/\(info.token)/" })
+            case .failure:
+                completion(nil)
+            }
         }
     }
 
@@ -5547,31 +5571,36 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     }
 
     func presentLANShare() {
-        guard let urls = startLANShare() else {
+        startLANShare { [weak self] urls in
+            guard let self else { return }
+            guard let urls else {
+                let alert = NSAlert()
+                alert.messageText = L10n.t("无法开启局域网分享", "Could not start LAN share")
+                alert.informativeText = L10n.t("请确认当前是 Markdown 演示且本机网络可用。", "Make sure the current deck is Markdown and the network is up.")
+                if let window = self.window { alert.beginSheetModal(for: window) }
+                return
+            }
             let alert = NSAlert()
-            alert.messageText = L10n.t("无法开启局域网分享", "Could not start LAN share")
-            alert.informativeText = L10n.t("请确认当前是 Markdown 演示且本机网络可用。", "Make sure the current deck is Markdown and the network is up.")
-            if let window { alert.beginSheetModal(for: window) }
-            return
-        }
-        let alert = NSAlert()
-        alert.messageText = L10n.t("局域网分享已开启", "LAN share is on")
-        alert.informativeText = L10n.t("同一 Wi-Fi 下用手机/电脑浏览器打开（链接含随机访问令牌，页面会跟随主讲翻页，停止分享即失效）：", "Open in a phone/computer browser on the same Wi-Fi (token-protected; follows presenter slides; stops when sharing ends):")
-        let container = NSView(frame: NSRect(x: 0, y: 0, width: 460, height: 200))
-        let imageView = NSImageView(frame: NSRect(x: 8, y: 10, width: 190, height: 190))
-        imageView.image = qrImage(for: urls[0])
-        imageView.imageScaling = .scaleProportionallyUpOrDown
-        container.addSubview(imageView)
-        let field = NSTextField(wrappingLabelWithString: urls.joined(separator: "\n"))
-        field.frame = NSRect(x: 210, y: 12, width: 242, height: 176)
-        field.isSelectable = true
-        field.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
-        container.addSubview(field)
-        alert.accessoryView = container
-        alert.addButton(withTitle: L10n.t("好", "OK"))
-        alert.addButton(withTitle: L10n.t("停止分享", "Stop Sharing"))
-        alert.beginSheetModal(for: window!) { [weak self] resp in
-            if resp == .alertSecondButtonReturn { self?.stopLANShare() }
+            alert.messageText = L10n.t("局域网分享已开启", "LAN share is on")
+            alert.informativeText = L10n.t("同一 Wi-Fi 下用手机/电脑浏览器打开（链接含随机访问令牌，页面会跟随主讲翻页，停止分享即失效）：", "Open in a phone/computer browser on the same Wi-Fi (token-protected; follows presenter slides; stops when sharing ends):")
+            let container = NSView(frame: NSRect(x: 0, y: 0, width: 460, height: 200))
+            let imageView = NSImageView(frame: NSRect(x: 8, y: 10, width: 190, height: 190))
+            imageView.image = self.qrImage(for: urls[0])
+            imageView.imageScaling = .scaleProportionallyUpOrDown
+            container.addSubview(imageView)
+            let field = NSTextField(wrappingLabelWithString: urls.joined(separator: "\n"))
+            field.frame = NSRect(x: 210, y: 12, width: 242, height: 176)
+            field.isSelectable = true
+            field.font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+            container.addSubview(field)
+            alert.accessoryView = container
+            alert.addButton(withTitle: L10n.t("好", "OK"))
+            alert.addButton(withTitle: L10n.t("停止分享", "Stop Sharing"))
+            if let window = self.window {
+                alert.beginSheetModal(for: window) { [weak self] resp in
+                    if resp == .alertSecondButtonReturn { self?.stopLANShare() }
+                }
+            }
         }
     }
 
@@ -6839,4 +6868,11 @@ final class ToolbarHairlineView: NSView {
         super.viewDidChangeEffectiveAppearance()
         needsDisplay = true
     }
+}
+
+
+/// Carries a main-queue completion callback into a background queue closure.
+private final class ShareCallbackBox<T>: @unchecked Sendable {
+    let value: T
+    init(_ value: T) { self.value = value }
 }

@@ -11,6 +11,25 @@ private final class PortBox: @unchecked Sendable {
     func get() -> UInt16 { lock.lock(); defer { lock.unlock() }; return value }
 }
 
+/// One-shot flag for listener state callbacks (first terminal state wins).
+private final class OnceFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var done = false
+    func once() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        if done { return false }
+        done = true
+        return true
+    }
+}
+
+/// Carries a main-queue completion callback into Network.framework's @Sendable
+/// listener closures (the callback itself is only ever invoked on the main queue).
+private final class CompletionBox<T>: @unchecked Sendable {
+    let value: T
+    init(_ value: T) { self.value = value }
+}
+
 /// Thread-safe slide state for shared viewer follow-sync.
 final class LANShareState: @unchecked Sendable {
     private let lock = NSLock()
@@ -31,6 +50,7 @@ final class LANShareServer: @unchecked Sendable {
     }
 
     private let queue = DispatchQueue(label: "dev.slidrama.lanshare")
+    private let queueKey = DispatchSpecificKey<UInt8>()
     private let html: Data
     private let token: String
     private var listener: NWListener?
@@ -112,10 +132,61 @@ final class LANShareServer: @unchecked Sendable {
         self.html = html
         self.token = token ?? (UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
             + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased())
+        queue.setSpecific(key: queueKey, value: 1)
     }
 
-    /// Starts on an ephemeral port and returns (port, path token).
+    private func onQueue<T>(_ work: () throws -> T) rethrows -> T {
+        if DispatchQueue.getSpecific(key: queueKey) != nil { return try work() }
+        return try queue.sync(execute: work)
+    }
+
+    /// Starts on an ephemeral port; completion is delivered on the main queue.
+    /// Never blocks the caller (the listener becoming ready is asynchronous).
+    func start(completion: @escaping (Result<(port: UInt16, token: String), Error>) -> Void) {
+        let params = NWParameters.tcp
+        params.allowLocalEndpointReuse = true
+        let cb = CompletionBox(completion)
+        let listener: NWListener
+        do {
+            listener = try NWListener(using: params)
+        } catch {
+            DispatchQueue.main.async { cb.value(.failure(error)) }
+            return
+        }
+        stop()
+        let once = OnceFlag()
+        let token = self.token
+        listener.stateUpdateHandler = { [weak self] state in
+            guard let self else { listener.cancel(); return }
+            switch state {
+            case .ready:
+                guard once.once() else { return }
+                let port = listener.port?.rawValue ?? 0
+                guard port > 0 else {
+                    listener.cancel()
+                    DispatchQueue.main.async { cb.value(.failure(ShareError.startFailed)) }
+                    return
+                }
+                self.queue.async {
+                    self.listener = listener
+                    DispatchQueue.main.async { cb.value(.success((port, token))) }
+                }
+            case .failed(let err):
+                guard once.once() else { return }
+                listener.cancel()
+                DispatchQueue.main.async { cb.value(.failure(err)) }
+            default:
+                break
+            }
+        }
+        listener.newConnectionHandler = { [weak self] conn in self?.handle(conn) }
+        listener.start(queue: queue)
+    }
+
+    /// Synchronous convenience used by tests/probe harnesses; blocks the
+    /// calling thread up to 5s — the app uses `start(completion:)` instead.
     func start() throws -> (port: UInt16, token: String) {
+        if DispatchQueue.getSpecific(key: queueKey) != nil { throw ShareError.startFailed }
         stop()
         let params = NWParameters.tcp
         params.allowLocalEndpointReuse = true
@@ -138,16 +209,17 @@ final class LANShareServer: @unchecked Sendable {
             listener.cancel()
             throw ShareError.startFailed
         }
-        self.listener = listener
+        onQueue { self.listener = listener }
         return (boundPort, token)
     }
 
     func stop() {
-        listener?.cancel()
-        listener = nil
-        queue.sync {
-            connections.values.forEach { $0.cancel() }
-            connections.removeAll()
+        onQueue {
+            self.listener?.cancel()
+            self.listener = nil
+            self.connections.values.forEach { $0.cancel() }
+            self.connections.removeAll()
+            self.viewers.removeAll()
         }
     }
 

@@ -13,25 +13,72 @@ final class RemoteControlServer: @unchecked Sendable {
     private let maxConnections = 32
     private let port: UInt16
 
+    // MARK: queue-confined state (only touched on `queue`)
     /// Current 6-digit pairing code shown on the Mac.
-    var pairingCode: String = ""
+    private var pairingCode: String = ""
     /// Pairing code expiry (nil = never expires).
-    var pairingCodeExpiresAt: Date?
+    private var pairingCodeExpiresAt: Date?
     private var pairingLimiter = PairingAttemptLimiter()
     /// Tokens of paired phones.
-    var trustedTokens: Set<String> = []
+    private var trustedTokens: Set<String> = []
     /// Per-token role: presenter (default), prompter, audience.
     private var tokenRoles: [String: String] = [:]
-    /// Called when token roles change (for persistence).
+    /// Called on `queue` when token roles change (for persistence).
     var onRolesChanged: (([String: String]) -> Void)?
-
-    func setRoles(_ roles: [String: String]) { tokenRoles = roles }
-    func role(for token: String) -> String { tokenRoles[token] ?? "presenter" }
-    /// Called when pairing adds a token (for Keychain persistence).
+    /// Called on `queue` when pairing adds a token (for Keychain persistence).
     var onTokensChanged: (([String]) -> Void)?
 
-    var stateProvider: (() -> String)?
+    // MARK: thread-safe state snapshot
+    // Pushed from the main thread (AppModel) instead of pulling with
+    // `DispatchQueue.main.sync` on the server queue — pulling could deadlock
+    // against `stop()`'s `queue.sync` on the main thread.
+    private let stateLock = NSLock()
+    private var stateJSON: String = "{}"
+
     var actionHandler: ((String, [String: String]) -> Void)?
+
+    /// Run `work` on the server queue (re-entrant safe).
+    private func onQueue<T>(_ work: () throws -> T) rethrows -> T {
+        if DispatchQueue.getSpecific(key: queueKey) != nil { return try work() }
+        return try queue.sync(execute: work)
+    }
+
+    /// Update pairing code + expiry atomically (thread-safe).
+    func setPairingCode(_ code: String, expiresAt: Date?) {
+        onQueue {
+            self.pairingCode = code
+            self.pairingCodeExpiresAt = expiresAt
+        }
+    }
+
+    func clearPairingExpiry() {
+        onQueue { self.pairingCodeExpiresAt = nil }
+    }
+
+    func setTrustedTokens(_ tokens: Set<String>) {
+        onQueue { self.trustedTokens = tokens }
+    }
+
+    func setRoles(_ roles: [String: String]) {
+        onQueue { self.tokenRoles = roles }
+    }
+
+    func role(for token: String) -> String {
+        onQueue { self.tokenRoles[token] ?? "presenter" }
+    }
+
+    /// Latest state JSON snapshot (safe from any thread).
+    func updateState(_ json: String) {
+        stateLock.lock()
+        stateJSON = json
+        stateLock.unlock()
+    }
+
+    private func currentState() -> String {
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return stateJSON
+    }
 
     init(port: UInt16 = 8765) {
         self.port = port
@@ -39,32 +86,31 @@ final class RemoteControlServer: @unchecked Sendable {
     }
 
     func start() throws {
-        stop()
-        let params = NWParameters.tcp
-        params.allowLocalEndpointReuse = true
-        let listener = try NWListener(using: params, on: NWEndpoint.Port(rawValue: port)!)
-        listener.newConnectionHandler = { [weak self] conn in
-            self?.handle(conn)
-        }
-        listener.stateUpdateHandler = { state in
-            if case .failed = state { NSLog("Slidrama remote listener failed: \(state)") }
-        }
-        listener.start(queue: queue)
-        self.listener = listener
-    }
-
-    func stop() {
-        let work: () -> Void = { [weak self] in
-            guard let self else { return }
+        try onQueue {
             self.listener?.cancel()
             self.listener = nil
             for (_, conn) in self.activeConnections { conn.cancel() }
             self.activeConnections.removeAll()
+            let params = NWParameters.tcp
+            params.allowLocalEndpointReuse = true
+            let listener = try NWListener(using: params, on: NWEndpoint.Port(rawValue: self.port)!)
+            listener.newConnectionHandler = { [weak self] conn in
+                self?.handle(conn)
+            }
+            listener.stateUpdateHandler = { state in
+                if case .failed = state { NSLog("Slidrama remote listener failed: \(state)") }
+            }
+            listener.start(queue: self.queue)
+            self.listener = listener
         }
-        if DispatchQueue.getSpecific(key: queueKey) != nil {
-            work()
-        } else {
-            queue.sync(execute: work)
+    }
+
+    func stop() {
+        onQueue {
+            self.listener?.cancel()
+            self.listener = nil
+            for (_, conn) in self.activeConnections { conn.cancel() }
+            self.activeConnections.removeAll()
         }
     }
 
@@ -246,12 +292,14 @@ final class RemoteControlServer: @unchecked Sendable {
             actionHandler?(action, params)
         }
         queue.asyncAfter(deadline: .now() + (action == "state" ? 0 : 0.08)) { [weak self] in
-            let json = self?.stateProvider?() ?? "{}"
-            self?.send(status: "200 OK", body: json, contentType: "application/json", conn: conn)
+            guard let self else { conn.cancel(); return }
+            guard self.activeConnections[ObjectIdentifier(conn)] != nil else { conn.cancel(); return }
+            let json = self.currentState()
+            self.send(status: "200 OK", body: json, contentType: "application/json", conn: conn)
         }
     }
 
-    /// Server-Sent Events stream: pushes state every ~350ms.
+    /// Server-Sent Events stream: pushes the latest snapshot every ~350ms.
     private func streamEvents(conn: NWConnection) {
         let header = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nX-Content-Type-Options: nosniff\r\nConnection: keep-alive\r\n\r\n"
         conn.send(content: Data(header.utf8), completion: .contentProcessed { [weak self] error in
@@ -261,12 +309,18 @@ final class RemoteControlServer: @unchecked Sendable {
     }
 
     private func pumpEvents(conn: NWConnection) {
-        let json = stateProvider?() ?? "{}"
-        let payload = "data: \(json)\n\n"
+        // Stop pumping once the connection is gone (closed, cancelled or
+        // replaced) — otherwise the loop would keep firing forever.
+        guard activeConnections[ObjectIdentifier(conn)] != nil else {
+            conn.cancel()
+            return
+        }
+        let payload = "data: \(currentState())\n\n"
         conn.send(content: Data(payload.utf8), completion: .contentProcessed { [weak self] error in
             if error != nil { conn.cancel(); return }
             guard let self else { conn.cancel(); return }
-            self.queue.asyncAfter(deadline: .now() + 0.35) {
+            self.queue.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                guard let self else { conn.cancel(); return }
                 self.pumpEvents(conn: conn)
             }
         })

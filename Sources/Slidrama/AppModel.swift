@@ -461,6 +461,11 @@ final class AppModel {
     private(set) var pdfZoomPanX: CGFloat = 0
     private(set) var pdfZoomPanY: CGFloat = 0
     private var remoteServer: RemoteControlServer?
+    /// Main-thread timer pushing the latest remote state snapshot (~3/s)
+    /// instead of the server queue pulling it via `DispatchQueue.main.sync`.
+    private var remoteStateTimer: Timer?
+    private var deckPublishGeneration = 0
+    private var remoteTitlesCache: (generation: Int, titles: [String])?
     private var pointerSettingsWindow: PointerSettingsWindowController?
     private var storedDataWindow: StoredDataWindowController?
     private var remotePort: UInt16 = 8765
@@ -1369,10 +1374,25 @@ final class AppModel {
             .filter { !$0.isEmpty }.joined(separator: "\n")
         let isPDF = document?.isPDF == true
         let currentIdx = min(max(0, lastPresentedIndex), max(0, slides.count - 1))
-        let titles = (0..<min(slides.count, 120)).map { remoteSlideTitle(slides[$0], index: $0, isPDF: isPDF) }
+        let titleCount = min(slides.count, 120)
+        let titles: [String]
+        if let cached = remoteTitlesCache, cached.generation == deckPublishGeneration,
+           cached.titles.count == titleCount {
+            titles = cached.titles
+        } else {
+            titles = (0..<titleCount).map { remoteSlideTitle(slides[$0], index: $0, isPDF: isPDF) }
+            remoteTitlesCache = (deckPublishGeneration, titles)
+        }
         let currentTitle = currentIdx < titles.count ? titles[currentIdx] : ""
         let nextIdx = currentIdx + 1
-        let nextTitle = nextIdx < slides.count ? remoteSlideTitle(slides[nextIdx], index: nextIdx, isPDF: isPDF) : ""
+        let nextTitle: String
+        if nextIdx < titleCount {
+            nextTitle = titles[nextIdx]
+        } else if nextIdx < slides.count {
+            nextTitle = remoteSlideTitle(slides[nextIdx], index: nextIdx, isPDF: isPDF)
+        } else {
+            nextTitle = ""
+        }
         let payload: [String: Any] = [
             "presenting": isPresenting,
             "hasDocument": document != nil,
@@ -1500,11 +1520,6 @@ final class AppModel {
         remotePort = port
         if remoteServer == nil {
             let server = RemoteControlServer(port: port)
-            server.stateProvider = { [weak self] in
-                DispatchQueue.main.sync {
-                    MainActor.assumeIsolated { self?.remoteStateJSON() ?? "{}" }
-                }
-            }
             server.actionHandler = { [weak self] action, params in
                 DispatchQueue.main.async {
                     MainActor.assumeIsolated { self?.handleRemoteAction(action, params: params) }
@@ -1532,25 +1547,49 @@ final class AppModel {
         remoteAccessCode = code
         let tokens = RemotePairingStore.loadTokens()
         remoteTrustedTokens = tokens
-        remoteServer?.pairingCode = code
-        remoteServer?.pairingCodeExpiresAt = Date().addingTimeInterval(pairingTTL)
-        remoteServer?.trustedTokens = Set(tokens)
+        remoteServer?.setPairingCode(code, expiresAt: Date().addingTimeInterval(pairingTTL))
+        remoteServer?.setTrustedTokens(Set(tokens))
         remoteServer?.setRoles(RemotePairingStore.loadRoles().filter { tokens.contains($0.key) })
         do {
             try remoteServer?.start()
             isRemoteControlOn = true
+            startRemoteStateTimer()
         } catch {
             isRemoteControlOn = false
+            stopRemoteStateTimer()
             return false
         }
         if showAlert { showRemoteInfoAlert(port: port) }
         return true
     }
 
+    /// Push the remote state snapshot on a main-thread timer (~3/s) while the
+    /// phone remote is on. The server reads this snapshot under a lock — it
+    /// never hops to the main thread from its own queue (deadlock-free).
+    private func startRemoteStateTimer() {
+        remoteStateTimer?.invalidate()
+        let t = Timer(timeInterval: 0.3, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, let server = self.remoteServer else { return }
+                server.updateState(self.remoteStateJSON())
+            }
+        }
+        RunLoop.main.add(t, forMode: .common)
+        remoteStateTimer = t
+        if let server = remoteServer {
+            server.updateState(remoteStateJSON())
+        }
+    }
+
+    private func stopRemoteStateTimer() {
+        remoteStateTimer?.invalidate()
+        remoteStateTimer = nil
+    }
+
     func removeRemoteTrustedToken(_ token: String) {
         let tokens = RemotePairingStore.removeToken(token, from: RemotePairingStore.loadTokens())
         remoteTrustedTokens = tokens
-        remoteServer?.trustedTokens = Set(tokens)
+        remoteServer?.setTrustedTokens(Set(tokens))
         RemotePairingStore.removeRole(token)
         remoteServer?.setRoles(RemotePairingStore.loadRoles().filter { tokens.contains($0.key) })
     }
@@ -1626,17 +1665,17 @@ final class AppModel {
         if let accessCode, !accessCode.isEmpty { code = accessCode }
         else { code = RemotePairingPolicy.generateCode() }
         remoteAccessCode = code
-        remoteServer?.pairingCode = code
-        remoteServer?.pairingCodeExpiresAt = Date().addingTimeInterval(pairingTTL)
+        remoteServer?.setPairingCode(code, expiresAt: Date().addingTimeInterval(pairingTTL))
         if showAlert { showRemoteInfoAlert(port: remotePort) }
         return true
     }
 
     func stopRemoteControl(showAlert: Bool = true) {
+        stopRemoteStateTimer()
         remoteServer?.stop()
         isRemoteControlOn = false
         remoteAccessCode = ""
-        remoteServer?.pairingCodeExpiresAt = nil
+        remoteServer?.clearPairingExpiry()
         if showAlert {
             let a = NSAlert()
             a.messageText = L10n.t("手机遥控已停止", "Phone Remote Off")
@@ -2055,6 +2094,7 @@ final class AppModel {
     // MARK: - OCR (scanned PDFs, Vision framework)
 
     private var ocrGeneration = 0
+    private var ocrRunFlag: OCRRunFlag?
     private(set) var ocrProgress: (done: Int, total: Int)?
 
     var ocrStatusText: String {
@@ -2063,7 +2103,11 @@ final class AppModel {
     }
 
     /// Kick off background OCR for pages without a text layer (cache first).
+    /// Re-entrant calls cancel the previous pass so stale passes stop early
+    /// instead of finishing every remaining page in the background.
     func startPDFOCRIfNeeded(url: URL) {
+        ocrRunFlag?.cancel()
+        ocrRunFlag = nil
         ocrGeneration += 1
         let gen = ocrGeneration
         guard let doc = document, doc.isPDF, let pdf = doc.pdfDeck else {
@@ -2082,14 +2126,19 @@ final class AppModel {
         }
         ocrProgress = (0, missing.count)
         editorWindow?.refreshPDFOCRStatus()
-        DispatchQueue.global(qos: .utility).async {
+        let flag = OCRRunFlag()
+        ocrRunFlag = flag
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            let recognizer = PDFOCRService.Recognizer(url: url)
             var done = 0
             for page in missing {
-                let text = PDFOCRService.recognize(url: url, pageIndex: page)
+                if flag.isCancelled { return }
+                let text = recognizer?.recognize(pageIndex: page)
                 done += 1
+                if flag.isCancelled { return }
                 let stepDone = done
                 DispatchQueue.main.async { [weak self] in
-                    guard let self, self.ocrGeneration == gen else { return }
+                    guard let self, self.ocrGeneration == gen, !flag.isCancelled else { return }
                     if let text { self.document?.pdfDeck?.setOCRText(text, pageIndex: page) }
                     self.ocrProgress = stepDone >= missing.count ? nil : (stepDone, missing.count)
                     if let pages = self.document?.pdfDeck?.ocrTextsByPage {
@@ -2242,6 +2291,7 @@ final class AppModel {
     /// Newly rendered deck: hand it to the other windows (they keep their
     /// own current page; Reveal reload preserves it).
     func publish(deck: MarkdownDeck) {
+        deckPublishGeneration += 1
         if isAudienceFrozen {
             pendingDeckWhileFrozen = deck
             return
@@ -2315,5 +2365,24 @@ extension NSAlert {
         messageText = message
         addButton(withTitle: L10n.t("好", "OK"))
         addButton(withTitle: L10n.t("取消", "Cancel"))
+    }
+}
+
+
+/// Cancellation flag shared with the background OCR loop.
+private final class OCRRunFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cancelled = false
+
+    func cancel() {
+        lock.lock()
+        cancelled = true
+        lock.unlock()
+    }
+
+    var isCancelled: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return cancelled
     }
 }

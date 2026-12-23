@@ -6,6 +6,10 @@ import WebKit
 /// Serves PDF page bitmaps on demand for `slidrama-pdf://page/<index>?file=...&w=...`.
 /// Page images are lazily requested by Reveal (data-src) and cached in a bounded
 /// NSCache so long PDFs don't keep every page bitmap in memory.
+///
+/// Rendering runs on a private serial queue (never on WebKit's scheme-handler
+/// thread) and all `WKURLSchemeTask` callbacks are guarded so a task that has
+/// been `stop`ped is never messaged again (WebKit throws if it is).
 final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
     /// Only the currently opened PDF may be served by this scheme handler.
     private static let allowLock = NSLock()
@@ -37,7 +41,49 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
         c.countLimit = 80
         return c
     }()
+
+    /// Serial render queue — keeps heavy PDF rasterization off WebKit's
+    /// scheme-handler thread and bounds CPU/memory spikes while scrolling.
+    private let renderQueue = DispatchQueue(label: "dev.slidrama.pdfscheme.render", qos: .userInitiated)
+
+    /// `WKURLSchemeTask` is not Sendable; box it so the render queue can own
+    /// it (the task is only ever touched by this handler's serial work).
+    private struct TaskBox: @unchecked Sendable {
+        let task: WKURLSchemeTask
+        var id: ObjectIdentifier { ObjectIdentifier(task as AnyObject) }
+    }
+
+    /// Tasks WebKit told us to stop. Guarded by `stopLock`; a stopped task is
+    /// dropped silently instead of being messaged (which would throw).
+    private let stopLock = NSLock()
+    private var stoppedTasks: [ObjectIdentifier: Date] = [:]
+
+    private func markStopped(_ task: WKURLSchemeTask) {
+        stopLock.lock()
+        stoppedTasks[ObjectIdentifier(task as AnyObject)] = Date()
+        if stoppedTasks.count > 256 {
+            let cutoff = Date().addingTimeInterval(-120)
+            stoppedTasks = stoppedTasks.filter { $0.value > cutoff }
+        }
+        stopLock.unlock()
+    }
+
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
+        let box = TaskBox(task: urlSchemeTask)
+        renderQueue.async { [weak self] in
+            guard let self, !self.isStoppedID(box.id) else { return }
+            self.handleStart(box)
+        }
+    }
+
+    private func isStoppedID(_ id: ObjectIdentifier) -> Bool {
+        stopLock.lock()
+        defer { stopLock.unlock() }
+        return stoppedTasks[id] != nil
+    }
+
+    private func handleStart(_ box: TaskBox) {
+        let urlSchemeTask = box.task
         guard let url = urlSchemeTask.request.url,
               let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let file = comps.queryItems?.first(where: { $0.name == "file" })?.value,
@@ -65,6 +111,8 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
             fail(urlSchemeTask)
             return
         }
+        // The page render can be slow; bail out if WebKit stopped us meanwhile.
+        guard !isStoppedID(box.id) else { return }
         let box = page.bounds(for: .mediaBox)
         let w = max(1, box.width), h = max(1, box.height)
         // Split notes render the full page at 2x so the visible slide half keeps full resolution.
@@ -102,18 +150,31 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {
-        // Nothing to cancel; the render task is short and completion is ignored
-        // if the webview has already gone away.
+        markStopped(urlSchemeTask)
     }
 
     private func respond(_ task: WKURLSchemeTask, url: URL, data: Data) {
-        let response = URLResponse(url: url, mimeType: "image/png", expectedContentLength: data.count, textEncodingName: nil)
-        task.didReceive(response)
-        task.didReceive(data)
-        task.didFinish()
+        deliver(task) {
+            let response = URLResponse(url: url, mimeType: "image/png", expectedContentLength: data.count, textEncodingName: nil)
+            task.didReceive(response)
+            task.didReceive(data)
+            task.didFinish()
+        }
     }
 
     private func fail(_ task: WKURLSchemeTask) {
-        task.didFailWithError(NSError(domain: "dev.slidrama.pdfscheme", code: 1, userInfo: nil))
+        deliver(task) {
+            task.didFailWithError(NSError(domain: "dev.slidrama.pdfscheme", code: 1, userInfo: nil))
+        }
+    }
+
+    /// Call a task callback only while holding `stopLock` and only if the task
+    /// has not been stopped — guarantees `stop()` cannot interleave between
+    /// the check and the callback.
+    private func deliver(_ task: WKURLSchemeTask, _ body: () -> Void) {
+        stopLock.lock()
+        defer { stopLock.unlock() }
+        if stoppedTasks[ObjectIdentifier(task as AnyObject)] != nil { return }
+        body()
     }
 }
