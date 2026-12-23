@@ -55,7 +55,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     private var outlineTopCompact: NSLayoutConstraint?
     private var sidebarPlus: NSButton?
     private var sidebarCollapse: NSButton?
-    var sidebarToggleButton: NSButton?
+    var sidebarToolbarItem: NSToolbarItem?
     private var previewPane: NSView?
     private var leftPane: NSView?
     var presentTopBar: PresentationTopBar?
@@ -655,12 +655,11 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     var isOutlineVisible: Bool { outlineVisible }
 
     func updateSidebarHeaderButton() {
-        guard let btn = sidebarToggleButton else { return }
-        btn.contentTintColor = outlineVisible ? .labelColor : .secondaryLabelColor
-        btn.toolTip = outlineVisible
+        guard let item = sidebarToolbarItem else { return }
+        item.toolTip = outlineVisible
             ? L10n.t("隐藏侧边栏", "Hide sidebar")
             : L10n.t("显示侧边栏", "Show sidebar")
-        btn.setAccessibilityLabel(L10n.t("显示 / 隐藏侧边栏", "Show / hide sidebar"))
+        item.label = L10n.t("侧边栏", "Sidebar")
     }
     @objc func headerPDFThumbnails() { AppModel.shared.togglePDFThumbnails() }
 
@@ -841,7 +840,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         modeControl?.isHidden = pdf
         quickButton?.isHidden = pdf
         appearanceButton?.isHidden = pdf
-        sidebarToggleButton?.isHidden = pdf
         pdfThumbButton?.isHidden = !pdf
         pdfThumbButton?.title = L10n.t("缩略图", "Thumbnails")
         zoomControls?.isHidden = !pdf

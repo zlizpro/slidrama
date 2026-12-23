@@ -81,3 +81,7 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 ## B1 调整（09:48 哥拍板）
 - 移除工具栏的新建/打开按钮（`.slidramaNew` / `.slidramaOpen` 从编辑集与 PDF 集删除，相关属性和创建代码一并删除）；入口保留在欢迎页、File 菜单 ⌘N/⌘O、侧边栏演示库 ＋/文件树、Finder 双击
 - 探针 NS_HEADER：`sidebarTrackingSeparator, sidebar, doc, flexibleSpace, mode, flexibleSpace, appearance, quick, present`；PDFOUTLINE_CHROME：`tracking, doc, pdfThumb, flexibleSpace, present`
+
+## 侧栏开关样式（09:52 哥反馈位置突兀）
+- 位置保持不变（`sidebarTrackingSeparator` 后第一位，Notes/Xcode/Finder 同款原生位置）；改为标准 `NSToolbarItem`（`isBordered = true` + `sidebar.left` SF Symbol + target/action），由系统绘制按钮与 hover/选中态，不再放自绘 NSButton 进 custom view
+- 探针 NS_HEADER：`… slidrama.sidebar slidrama.doc@300x32 …`（不再有 44/56 的自定义视图尺寸）；OCR 文档名起点左移（按钮不再占 56pt 白块）

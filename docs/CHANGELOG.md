@@ -14,6 +14,7 @@
 - 工具栏整理：新建/打开改为**图标-only**圆角按钮（`square.and.pencil` / `folder`，⌘N/⌘O 放 tooltip），文字「新建/打开」移除；编辑集改为 `…doc, flexibleSpace, mode, flexibleSpace, appearance, quick, present` —— 编辑|分屏|预览分段在内容列居中（与旧 header 观感一致）
 - 方案文档 `docs/NATIVE_TOOLBAR_PLAN.md`
 - **方案 B1**：工具栏移除「新建 / 打开」按钮（编辑集 / PDF 集均不再含 `.slidramaNew` / `.slidramaOpen`，`newButton`/`openButton` 属性与创建代码删除）；新建/打开仍可从欢迎页、File 菜单（⌘N / ⌘O）、侧边栏演示库的 ＋ 与文件树、Finder 双击进入。编辑集现为 `[sidebarTrackingSeparator, sidebar, doc, flex, mode, flex, appearance, quick, present]`，PDF 集 `[sidebarTrackingSeparator, doc, pdfThumb, flex, present]`
+- 侧栏开关改为**标准 bordered NSToolbarItem**（系统绘制 `sidebar.left` 图标按钮，带系统 hover/选中态，32pt 级），不再使用自绘白底大圆角 NSButton（此前 44–56pt 的白块与玻璃工具栏不搭、跨在侧栏分隔线上显得突兀）；位置保持原生惯例——内容区工具栏最左端、`sidebarTrackingSeparator` 之后；`sidebarToggleButton` 属性与创建代码删除，改由 `sidebarToolbarItem` 提供 tooltip 文案
 
 # v0.37.1 · 2026-12-21
 

@@ -73,17 +73,6 @@ extension EditorWindowController: NSToolbarDelegate {
     /// Build every chrome control once. They are hosted as custom views of the
     /// native toolbar items afterwards; identifiers keep the same button styles.
     func buildEditorChromeControls() {
-        let sideToggle = NSButton(title: "", target: self, action: #selector(toggleOutlineFromHeader))
-        sideToggle.image = NSImage(systemSymbolName: "sidebar.left", accessibilityDescription: L10n.t("侧边栏", "Sidebar"))
-            ?? NSImage(systemSymbolName: "rectangle.split.3x1", accessibilityDescription: L10n.t("侧边栏", "Sidebar"))
-        sideToggle.imagePosition = .imageOnly
-        sideToggle.imageScaling = .scaleProportionallyDown
-        sideToggle.bezelStyle = .rounded
-        sideToggle.controlSize = .large
-        sideToggle.toolTip = L10n.t("显示 / 隐藏侧边栏", "Show / hide sidebar")
-        sideToggle.translatesAutoresizingMaskIntoConstraints = false
-        sidebarToggleButton = sideToggle
-
         let title = NSTextField(labelWithString: "")
         title.font = .systemFont(ofSize: 13, weight: .semibold)
         title.textColor = .labelColor
@@ -204,9 +193,20 @@ extension EditorWindowController: NSToolbarDelegate {
         }
         switch itemIdentifier {
         case .slidramaSidebar:
+            // Standard bordered toolbar item (system-drawn icon button, hover/active
+            // states) — the native macOS place/style for the sidebar toggle.
+            let item = NSToolbarItem(itemIdentifier: itemIdentifier)
+            item.label = L10n.t("侧边栏", "Sidebar")
+            item.paletteLabel = item.label
+            item.image = NSImage(systemSymbolName: "sidebar.left", accessibilityDescription: L10n.t("侧边栏", "Sidebar"))
+                ?? NSImage(systemSymbolName: "rectangle.split.3x1", accessibilityDescription: L10n.t("侧边栏", "Sidebar"))
+            item.isBordered = true
+            item.target = self
+            item.action = #selector(toggleOutlineFromHeader)
+            item.visibilityPriority = .high
+            sidebarToolbarItem = item
             updateSidebarHeaderButton()
-            return makeItem(sized(sidebarToggleButton ?? NSView(), width: 44, height: 44),
-                            label: L10n.t("侧边栏", "Sidebar"), priority: .high)
+            return item
         case .slidramaDoc:
             guard let box = toolbarDocBox else { return nil }
             return makeItem(box, label: L10n.t("文档", "Document"), priority: .low)
