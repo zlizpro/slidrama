@@ -102,3 +102,6 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 - `PresentationTopBar.swift` FlatBigButton `.normal` 选中态：`bezelColor = .controlAccentColor`、文字/图标白色、semibold
 - 图标填充化：顶栏 page/overview/curtain/audience 与 HUD 的 ink/laser/reset/overview 同步换 filled 符号（含 `refreshLocalization` 里重新赋值的 3 处）
 - 验证：SD_SMOKE_V3 断言通过；HOLD 演示截图 OCR 按钮仍在；M1/V1 编辑工具栏不受影响
+
+## 演示工具栏拥挤修复（10:15）
+- `padded(_:h:)` 容器包装 p.page / p.overview / p.curtain / p.audience（height 44 约束 + 左右 6pt padding），相邻按钮出现空气感；OCR 幕布→观众窗间距 83→103px

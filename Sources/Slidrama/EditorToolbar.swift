@@ -188,6 +188,22 @@ extension EditorWindowController: NSToolbarDelegate {
         return view
     }
 
+    /// Wrap a custom-view control with horizontal breathing room so adjacent
+    /// toolbar buttons don't touch each other.
+    private func padded(_ view: NSView, h: CGFloat) -> NSView {
+        let box = NSView()
+        box.translatesAutoresizingMaskIntoConstraints = false
+        view.translatesAutoresizingMaskIntoConstraints = false
+        box.addSubview(view)
+        NSLayoutConstraint.activate([
+            view.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: h),
+            view.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -h),
+            view.topAnchor.constraint(equalTo: box.topAnchor),
+            view.bottomAnchor.constraint(equalTo: box.bottomAnchor),
+        ])
+        return box
+    }
+
     func toolbar(_ toolbar: NSToolbar,
                  itemForItemIdentifier itemIdentifier: NSToolbarItem.Identifier,
                  willBeInsertedIntoToolbar flag: Bool) -> NSToolbarItem? {
@@ -246,16 +262,16 @@ extension EditorWindowController: NSToolbarDelegate {
                             label: L10n.t("侧边栏", "Sidebar"), priority: .high)
         case .slidramaPPage:
             guard let bar = presentTopBar else { return nil }
-            return makeItem(sized(bar.pageButton, height: 32), label: L10n.t("页码", "Page"))
+            return makeItem(padded(sized(bar.pageButton, height: 44), h: 6), label: L10n.t("页码", "Page"))
         case .slidramaPOverview:
             guard let bar = presentTopBar else { return nil }
-            return makeItem(sized(bar.overviewButton, height: 32), label: L10n.t("总览", "Overview"))
+            return makeItem(padded(sized(bar.overviewButton, height: 44), h: 6), label: L10n.t("总览", "Overview"))
         case .slidramaPCurtain:
             guard let bar = presentTopBar else { return nil }
-            return makeItem(sized(bar.curtainButton, height: 32), label: L10n.t("幕布", "Curtain"))
+            return makeItem(padded(sized(bar.curtainButton, height: 44), h: 6), label: L10n.t("幕布", "Curtain"))
         case .slidramaPAudience:
             guard let bar = presentTopBar else { return nil }
-            return makeItem(sized(bar.audienceButton, height: 32), label: L10n.t("观众窗", "Audience"))
+            return makeItem(padded(sized(bar.audienceButton, height: 44), h: 6), label: L10n.t("观众窗", "Audience"))
         default:
             return nil
         }

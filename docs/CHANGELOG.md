@@ -19,6 +19,7 @@
 - **方案 M1**：编辑|分屏|预览 分段移出工具栏中心，靠右紧邻外观/开始演讲（原生 Finder / Xcode 的视图模式切换位置）；编辑集顺序 `[flex, sidebar, trackingSeparator, doc, flex, mode, appearance, quick, present]`；文档名+路径独居左侧、中间留白
 - **方案 V1**：编辑|分屏|预览 分段更醒目 — `segmentStyle = .automatic`（跟随系统工具栏材质）+ `selectedSegmentBezelColor = .controlAccentColor`（选中段蓝底）+ 字体 semibold + 每段 66pt；☾/✦ 改为填充 SF Symbol（`moon.fill`/`sun.max.fill`、`sparkles`）并 `labelColor` 着色；`refreshAppearanceIcon` 同步改为切图标
 - **方案 U1（演示者界面按钮语义统一）**：`FlatBigButton` 选中/激活态改为 **accent 蓝底白字 semibold**（与编辑工具栏分段一致）——HUD 的 画笔/激光/白画布/幕布 激活时生效；顶部演示工具栏与 HUD 图标换填充版 SF Symbol：`list.bullet.rectangle.fill`、`rectangle.grid.2x2.fill`、`rectangle.on.rectangle.fill`、`rectangle.inset.filled.and.person.filled`、`paintbrush.pointed.fill`、`smallcircle.filled.circle.fill`、`arrow.uturn.backward.circle.fill`；`SD_SMOKE_V3` 标题断言保持通过
+- 演示工具栏按钮加间距：`EditorToolbar.padded()` 给 `p.page/p.overview/p.curtain/p.audience` 的 custom-view 按钮各包一层左右 6pt 内边距容器（按钮不再贴在一起；实机 OCR 幕布→观众窗间距 83→103px）
 
 # v0.37.1 · 2026-12-21
 
