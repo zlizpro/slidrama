@@ -22,7 +22,7 @@ final class PreviewWebView: WKWebView, WKNavigationDelegate, WKScriptMessageHand
     private var remoteNav = false
     private var navLocked = false
     private var pendingInkMapJSON: String?
-    private var pendingDeck: (deck: MarkdownDeck, jumpTo: Int?, demo: Bool, clean: Bool)?
+    private var pendingDeck: (deck: MarkdownDeck, jumpTo: Int?, demo: Bool, clean: Bool, completion: (() -> Void)?)?
     private var configured = false
     private var allowedTemplatePath: String?
     private var allowedReadRootPath: String?
@@ -350,14 +350,16 @@ final class PreviewWebView: WKWebView, WKNavigationDelegate, WKScriptMessageHand
     }
 
     /// Push a freshly parsed deck; keeps the current slide index.
-    func push(deck: MarkdownDeck, jumpTo: Int? = nil, demo: Bool = false, clean: Bool = false) {
+    /// `completion` fires once the JS push has been evaluated.
+    func push(deck: MarkdownDeck, jumpTo: Int? = nil, demo: Bool = false, clean: Bool = false,
+              completion: (() -> Void)? = nil) {
         if pageReady {
-            evaluateJavaScript(RevealJSBridge.loadCall(deck: deck, jumpTo: jumpTo, demo: demo, clean: clean)) { [weak self] _, err in
+            evaluateJavaScript(RevealJSBridge.loadCall(deck: deck, jumpTo: jumpTo, demo: demo, clean: clean)) { _, err in
                 if let err { NSLog("Slidrama: push JS error: \(err)") }
-                _ = self
+                completion?()
             }
         } else {
-            pendingDeck = (deck, jumpTo, demo, clean)
+            pendingDeck = (deck, jumpTo, demo, clean, completion)
         }
     }
 
@@ -582,7 +584,8 @@ final class PreviewWebView: WKWebView, WKNavigationDelegate, WKScriptMessageHand
         if ink { evaluateJavaScript("window.Slidrama && Slidrama.setInk(true)", completionHandler: nil) }
         if let pending = pendingDeck {
             pendingDeck = nil
-            push(deck: pending.deck, jumpTo: pending.jumpTo, demo: pending.demo, clean: pending.clean)
+            push(deck: pending.deck, jumpTo: pending.jumpTo, demo: pending.demo, clean: pending.clean,
+                 completion: pending.completion)
         }
     }
 }

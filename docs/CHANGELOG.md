@@ -28,6 +28,13 @@
   - `PDFSchemeHandler`：渲染挪到私有串行队列 `dev.slidrama.pdfscheme.render`（不再阻塞 WebKit scheme 线程）；`stop` 记录 stopped task 并加锁投递，停止后不再调用 `didReceive/didFinish`（避免 WebKit 抛异常）
   - `LANShareServer`：新增异步 `start(completion:)`（不阻塞主线程）；`stop` 经 `onQueue` 收敛 listener/连接/观看者状态；同步 `start()` 仅保留给探针；`EditorWindowController.startLANShare` 改异步，Standalone HTML 导出的写盘/读取/注入挪后台队列，`presentLANShare` 等回调再弹窗
   - `PDFOCR`：`startPDFOCRIfNeeded` 重入时取消上一轮（`OCRRunFlag`），旧后台循环尽快退出；`PDFOCRService.Recognizer` 一轮只打开一次 PDFDocument（原来每页重开整份 PDF）
+- **代码体检第二批（内存/卡顿/生命周期）**：
+  - `SlideThumbnailService`：缩略图缓存改为有上限 LRU（150 张，超限淘汰最旧）；换文档 `invalidateAll()` 清空；离屏 WKWebView 闲置 60s 自动释放（`releaseWeb()`）；`PreviewWebView.push` 加 completion，不再用固定 0.8s 等待；首个快照前仍等 0.12s 让 Reveal 布局稳定
+  - `DeckHistory`：快照改为保存后执行（`snapshotAfterSave`）；≤64KB 文档同步，>64KB 走后台串行队列 `dev.slidrama.history`；用线程安全的 `stampString`（Calendar 分解）替代每次 new DateFormatter
+  - `EditorWindowController`：block 版 `.slidramaEditorStyleChanged` 观察者改 selector 版（不再泄漏 token）；`windowWillClose` 调 `cancelInFlightWork()` 取消所有 Task / debounce work item / watcher；`scheduleOverflowCheck` 加 `overflowGeneration` 丢弃过期结果
+  - `renderToPreview()`：PDF 仍同步；Markdown ≤16KB 同步（保持小文档即时性），>16KB 走 detached 后台解析 + generation/文档/文本三重校验再 apply
+  - `PresentationHUD` 计时器改 `Timer` + `RunLoop.main.add(_:forMode: .common)`（拖动/滚动/菜单展开时计时不再停走）
+  - `PDFSchemeHandler` 进一步对齐 MainActor：解析与 task 回调都留在主线程（仅纯光栅化在串行后台队列），消除动态隔离检查的 data-race 警告
 
 # v0.37.1 · 2026-12-21
 

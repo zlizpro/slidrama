@@ -8,7 +8,13 @@
 - LANShareServer：`start()` 主线程 semaphore 等 5s；编辑器主线程导出 HTML → 异步 start + 后台导出
 - PDFOCR：重入不取消旧循环；每页重开 PDF → OCRRunFlag + Recognizer 复用 PDFDocument
 
-## 待办（第二、三批）
+## 第二批（已修复）
+- 缩略图 LRU 上限 150 / 换文档清缓存 / 离屏 WKWebView 闲置 60s 释放 / push completion 替代固定等待（SlideThumbnailService + PreviewWebView.push）
+- DeckHistory 保存后快照、>64KB 走后台串行队列、无 DateFormatter 分配
+- block 观察者改 selector；windowWillClose 统一 cancel 所有 Task/WorkItem/watcher；overflow 加 generation 校验
+- renderToPreview >16KB 异步解析；HUD Timer 加 .common mode；PDFSchemeHandler MainActor 对齐消除 data-race 警告
+
+## 待办（第三批）
 - 缩略图缓存无上限 / 离屏 WKWebView 常驻（SlideThumbnailService）
 - DeckHistory.snapshotBeforeSave 主线程同步读写（DeckHistory.swift:28-52）
 - block 观察者 token 未保存（EditorWindowController.swift:174）；HUD Timer 未加入 .common mode

@@ -1269,9 +1269,13 @@ final class PresentationHUD: NSView, NSTextViewDelegate {
         updateTargetButtonTooltip()
         refreshTimerLabel()
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+        let t = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshTimerLabel() }
         }
+        // Common modes so the clock keeps ticking while dragging/scrolling or
+        // when a menu is open (default mode would pause it).
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
     }
 
     private func updateTimerModeTitle() {

@@ -8,6 +8,13 @@ import WebKit
 final class SlideThumbnailService {
     static let shared = SlideThumbnailService()
 
+    /// Upper bound for cached thumbnails (LRU-ish eviction keeps memory flat
+    /// across long editing sessions where every keystroke produces new keys).
+    private static let maxCacheEntries = 150
+    /// Release the offscreen WKWebView when idle to give its WebContent
+    /// process memory back.
+    private static let idleReleaseDelay: UInt64 = 60_000_000_000
+
     private var window: NSWindow?
     private var web: PreviewWebView?
     private var busy = false
@@ -15,6 +22,8 @@ final class SlideThumbnailService {
     private var queued: (deck: MarkdownDeck, generation: Int, completion: ([Int: NSImage]) -> Void)?
     private var current: (deck: MarkdownDeck, generation: Int, completion: ([Int: NSImage]) -> Void)?
     private var cache: [String: NSImage] = [:]
+    private var cacheOrder: [String] = []
+    private var idleTask: Task<Void, Never>?
 
     private func key(for slide: Slide) -> String {
         // Stable within a session; covers content + attributes that affect looks.
@@ -23,9 +32,35 @@ final class SlideThumbnailService {
         return "\(slide.html.hashValue)-\(meta.hashValue)-\(note.hashValue)-\(slide.vertical)"
     }
 
+    /// Drop all cached thumbnails (call when a different document is loaded).
+    func invalidateAll() {
+        cache.removeAll()
+        cacheOrder.removeAll()
+    }
+
+    private func cachedImage(for key: String) -> NSImage? {
+        guard let img = cache[key] else { return nil }
+        if let idx = cacheOrder.firstIndex(of: key) {
+            cacheOrder.remove(at: idx)
+        }
+        cacheOrder.append(key)
+        return img
+    }
+
+    private func storeImage(_ img: NSImage, for key: String) {
+        if cache[key] == nil { cacheOrder.append(key) }
+        cache[key] = img
+        while cacheOrder.count > Self.maxCacheEntries {
+            let old = cacheOrder.removeFirst()
+            cache.removeValue(forKey: old)
+        }
+    }
+
     func request(deck: MarkdownDeck, completion: @escaping ([Int: NSImage]) -> Void) {
         generation += 1
         queued = (deck, generation, completion)
+        idleTask?.cancel()
+        idleTask = nil
         if !busy { startNext() }
     }
 
@@ -43,18 +78,43 @@ final class SlideThumbnailService {
         window = w
     }
 
+    private func releaseWeb() {
+        idleTask?.cancel()
+        idleTask = nil
+        window?.contentView = nil
+        window?.orderOut(nil)
+        window?.close()
+        window = nil
+        web = nil
+    }
+
+    private func scheduleIdleRelease() {
+        idleTask?.cancel()
+        idleTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: Self.idleReleaseDelay)
+            guard !Task.isCancelled, let self, !self.busy else { return }
+            self.releaseWeb()
+        }
+    }
+
     private func startNext() {
         guard let job = queued else { return }
         queued = nil
         current = job
         busy = true
+        idleTask?.cancel()
+        idleTask = nil
         ensureWeb()
         waitReady(deadline: Date().addingTimeInterval(6)) { [weak self] ready in
             guard let self else { return }
             guard ready, let web = self.web else { self.finish(job, images: [:]); return }
-            web.push(deck: job.deck, jumpTo: 0, demo: false, clean: false)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-                self.snapshotNext(index: 0, images: [:], job: job)
+            web.push(deck: job.deck, jumpTo: 0, demo: false, clean: false) { [weak self] in
+                guard let self else { return }
+                guard job.generation == self.generation else { self.snapshotNext(index: 0, images: [:], job: job); return }
+                // Brief settle after the JS push before taking the first snapshot.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+                    self?.snapshotNext(index: 0, images: [:], job: job)
+                }
             }
         }
     }
@@ -75,7 +135,7 @@ final class SlideThumbnailService {
         }
         let slide = slides[index]
         let k = key(for: slide)
-        if let img = cache[k] {
+        if let img = cachedImage(for: k) {
             var next = images; next[index] = img
             snapshotNext(index: index + 1, images: next, job: job)
             return
@@ -83,14 +143,15 @@ final class SlideThumbnailService {
         web.goToSlide(index, fragment: 0)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) { [weak self] in
             guard let self, let web = self.web else { self?.finish(job, images: images); return }
+            guard job.generation == self.generation else { self.finish(job, images: images); return }
             let cfg = WKSnapshotConfiguration()
             cfg.rect = web.bounds
             cfg.snapshotWidth = NSNumber(value: 320)
             web.takeSnapshot(with: cfg) { image, _ in
                 DispatchQueue.main.async {
                     var next = images
-                    if let image {
-                        self.cache[k] = image
+                    if job.generation == self.generation, let image {
+                        self.storeImage(image, for: k)
                         next[index] = image
                     }
                     self.snapshotNext(index: index + 1, images: next, job: job)
@@ -105,6 +166,10 @@ final class SlideThumbnailService {
         }
         busy = false
         current = nil
-        if queued != nil { startNext() }
+        if queued != nil {
+            startNext()
+        } else {
+            scheduleIdleRelease()
+        }
     }
 }

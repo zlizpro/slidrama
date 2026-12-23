@@ -107,6 +107,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     private var diagnostics: [MarkdownDiagnostic] = []
     private var overflowSlides: Set<Int> = []
     private var overflowCheckTask: Task<Void, Never>?
+    private var overflowGeneration = 0
     private var lanShareServer: LANShareServer?
     private let lanShareState = LANShareState()
     private var formatBar: SelectionFormatBar?
@@ -171,17 +172,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         textView.textContainer?.widthTracksTextView = true
         textView.autoresizingMask = [.width]
         textView.textContainerInset = NSSize(width: 12, height: 14)
-        NotificationCenter.default.addObserver(
-            forName: .slidramaEditorStyleChanged, object: nil, queue: .main
-        ) { [weak self] _ in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                EditorStyle.applySurface(to: self.textView)
-                MarkdownHighlighter.apply(to: self.textView)
-                self.scrollView.verticalRulerView?.needsDisplay = true
-                self.textView.needsDisplay = true
-            }
-        }
+        NotificationCenter.default.addObserver(self, selector: #selector(editorStyleChanged(_:)),
+                                               name: .slidramaEditorStyleChanged, object: nil)
         // Editor is its own surface (paper / dark), driven by EditorStyle —
         // independent of the deck theme (themes only style the preview).
         EditorStyle.applySurface(to: textView)
@@ -688,6 +680,13 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     @objc func toggleAppearanceMode() { AppModel.shared.toggleAppearance() }
 
     @objc private func appearanceChanged() { refreshAppearanceIcon() }
+
+    @objc private func editorStyleChanged(_ note: Notification) {
+        EditorStyle.applySurface(to: textView)
+        MarkdownHighlighter.apply(to: textView)
+        scrollView.verticalRulerView?.needsDisplay = true
+        textView.needsDisplay = true
+    }
 
     /// Presentation chrome is unified with the native toolbar: the same NSToolbar
     /// swaps to presentation items (sidebar toggle, page jump, overview, curtain,
@@ -4162,6 +4161,22 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
 
     func windowWillClose(_ notification: Notification) {
         closeCompletion()
+        cancelInFlightWork()
+    }
+
+    /// Stop timers/debounce tasks/watchers when the window closes so nothing
+    /// keeps firing (or retaining the controller) in the background.
+    private func cancelInFlightWork() {
+        renderTask?.cancel(); renderTask = nil
+        highlightTask?.cancel(); highlightTask = nil
+        selectionTask?.cancel(); selectionTask = nil
+        autoFreezeReleaseTask?.cancel(); autoFreezeReleaseTask = nil
+        overflowCheckTask?.cancel(); overflowCheckTask = nil
+        autosaveTask?.cancel(); autosaveTask = nil
+        outlineRefreshTask?.cancel(); outlineRefreshTask = nil
+        completionRefreshTask?.cancel(); completionRefreshTask = nil
+        thumbWorkItem?.cancel(); thumbWorkItem = nil
+        watcher?.stop()
     }
 
     func windowDidResignKey(_ notification: Notification) {
@@ -4197,6 +4212,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         overflowSlides = []
         thumbWorkItem?.cancel()
         slideThumbnails = [:]
+        SlideThumbnailService.shared.invalidateAll()
         if !doc.isPDF { pdfNavigator?.hide() }
         applyPDFChromeVisibility()
         if doc.isPDF {
@@ -4269,18 +4285,35 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         window?.contentView?.layoutSubtreeIfNeeded()
     }
 
+    /// Synchronous render threshold; larger documents parse on a detached
+    /// task so the main thread never stalls on a full pipeline pass.
+    private static let syncRenderLimit = 16 * 1024
+
     func renderToPreview() {
         renderGeneration += 1
+        let gen = renderGeneration
         applyDeckAspectRatio()
         guard let doc = AppModel.shared.document else { return }
-        let deck: MarkdownDeck
         if doc.isPDF {
-            deck = doc.deck
-        } else {
-            deck = MarkdownPipeline.render(text: textView.string, baseURL: doc.fileURL)
-            doc.text = textView.string
+            applyRenderedDeck(doc.deck)
+            return
         }
-        applyRenderedDeck(deck)
+        let source = textView.string
+        doc.text = source
+        if source.utf8.count <= Self.syncRenderLimit {
+            let deck = MarkdownPipeline.render(text: source, baseURL: doc.fileURL)
+            applyRenderedDeck(deck)
+            return
+        }
+        let baseURL = doc.fileURL
+        Task { [weak self] in
+            let deck = await Task.detached(priority: .userInitiated) {
+                MarkdownPipeline.render(text: source, baseURL: baseURL)
+            }.value
+            guard let self, self.renderGeneration == gen else { return }
+            guard AppModel.shared.document === doc, self.textView.string == source else { return }
+            self.applyParsedDeckForTyping(deck, sourceText: source)
+        }
     }
 
     private func applyParsedDeckForTyping(_ deck: MarkdownDeck, sourceText: String) {
@@ -4329,6 +4362,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
 
     private func scheduleOverflowCheck() {
         overflowCheckTask?.cancel()
+        overflowGeneration += 1
+        let gen = overflowGeneration
         guard !isPDFMode else {
             if !overflowSlides.isEmpty { overflowSlides = []; refreshDiagnostics() }
             return
@@ -4338,7 +4373,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             guard !Task.isCancelled, let self else { return }
             self.preview.overflowSlides { [weak self] indices in
                 Task { @MainActor in
-                    guard let self else { return }
+                    // Drop stale answers from a previous render generation.
+                    guard let self, self.overflowGeneration == gen else { return }
                     let next = Set(indices)
                     if next != self.overflowSlides {
                         self.overflowSlides = next
@@ -4687,8 +4723,8 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             }
         }
         doc.text = textView.string
-        DeckHistory.snapshotBeforeSave(url: doc.fileURL)
         doc.save()
+        DeckHistory.snapshotAfterSave(url: doc.fileURL)
         isDirty = false
         lastSaveAt = Date()
         updateWindowTitle()

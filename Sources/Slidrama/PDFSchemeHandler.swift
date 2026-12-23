@@ -7,9 +7,11 @@ import WebKit
 /// Page images are lazily requested by Reveal (data-src) and cached in a bounded
 /// NSCache so long PDFs don't keep every page bitmap in memory.
 ///
-/// Rendering runs on a private serial queue (never on WebKit's scheme-handler
-/// thread) and all `WKURLSchemeTask` callbacks are guarded so a task that has
-/// been `stop`ped is never messaged again (WebKit throws if it is).
+/// Request parsing + all `WKURLSchemeTask` callbacks happen on the main actor
+/// (WKURLSchemeHandler / WKURLSchemeTask are main-actor APIs). Only the pure
+/// PDF rasterization runs on a private serial queue; when it finishes we hop
+/// back to main and drop the result if WebKit has since stopped the task
+/// (messaging a stopped task makes WebKit throw).
 final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
     /// Only the currently opened PDF may be served by this scheme handler.
     private static let allowLock = NSLock()
@@ -35,55 +37,30 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
         return allowedPDFPaths.contains(URL(fileURLWithPath: path).resolvingSymlinksInPath().path)
     }
 
-    private static let cache: NSCache<NSString, NSData> = {
+    nonisolated(unsafe) private static let cache: NSCache<NSString, NSData> = {
         let c = NSCache<NSString, NSData>()
         c.totalCostLimit = 128 * 1024 * 1024
         c.countLimit = 80
         return c
     }()
 
-    /// Serial render queue — keeps heavy PDF rasterization off WebKit's
-    /// scheme-handler thread and bounds CPU/memory spikes while scrolling.
-    private let renderQueue = DispatchQueue(label: "dev.slidrama.pdfscheme.render", qos: .userInitiated)
-
-    /// `WKURLSchemeTask` is not Sendable; box it so the render queue can own
-    /// it (the task is only ever touched by this handler's serial work).
+    /// `WKURLSchemeTask` is not Sendable; box it for the background render hop.
     private struct TaskBox: @unchecked Sendable {
         let task: WKURLSchemeTask
         var id: ObjectIdentifier { ObjectIdentifier(task as AnyObject) }
     }
 
-    /// Tasks WebKit told us to stop. Guarded by `stopLock`; a stopped task is
-    /// dropped silently instead of being messaged (which would throw).
-    private let stopLock = NSLock()
-    private var stoppedTasks: [ObjectIdentifier: Date] = [:]
+    /// Serial render queue — keeps heavy PDF rasterization off the main thread
+    /// and bounds CPU/memory spikes while scrolling.
+    private let renderQueue = DispatchQueue(label: "dev.slidrama.pdfscheme.render", qos: .userInitiated)
 
-    private func markStopped(_ task: WKURLSchemeTask) {
-        stopLock.lock()
-        stoppedTasks[ObjectIdentifier(task as AnyObject)] = Date()
-        if stoppedTasks.count > 256 {
-            let cutoff = Date().addingTimeInterval(-120)
-            stoppedTasks = stoppedTasks.filter { $0.value > cutoff }
-        }
-        stopLock.unlock()
-    }
+    /// Tasks WebKit told us to stop (main-actor confined). A stopped task is
+    /// never messaged again.
+    private var stoppedTasks: [ObjectIdentifier: Date] = [:]
 
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
         let box = TaskBox(task: urlSchemeTask)
-        renderQueue.async { [weak self] in
-            guard let self, !self.isStoppedID(box.id) else { return }
-            self.handleStart(box)
-        }
-    }
-
-    private func isStoppedID(_ id: ObjectIdentifier) -> Bool {
-        stopLock.lock()
-        defer { stopLock.unlock() }
-        return stoppedTasks[id] != nil
-    }
-
-    private func handleStart(_ box: TaskBox) {
-        let urlSchemeTask = box.task
+        guard stoppedTasks[box.id] == nil else { return }
         guard let url = urlSchemeTask.request.url,
               let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
               let file = comps.queryItems?.first(where: { $0.name == "file" })?.value,
@@ -106,25 +83,38 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
             respond(urlSchemeTask, url: url, data: cached as Data)
             return
         }
-        guard let doc = PDFDocument(url: URL(fileURLWithPath: file)),
-              let page = doc.page(at: index) else {
-            fail(urlSchemeTask)
-            return
+        let renderDim = splitActive ? min(4800, maxDim * 2) : maxDim
+        renderQueue.async { [weak self] in
+            let data = PDFSchemeHandler.renderPage(file: file, index: index, renderDim: renderDim, split: split)
+            if let data {
+                PDFSchemeHandler.cache.setObject(data as NSData, forKey: key, cost: data.count)
+            }
+            DispatchQueue.main.async {
+                // Drop the result if WebKit stopped the task while we rendered.
+                guard let self, self.stoppedTasks[box.id] == nil else { return }
+                if let data {
+                    self.respond(box.task, url: url, data: data)
+                } else {
+                    self.fail(box.task)
+                }
+            }
         }
-        // The page render can be slow; bail out if WebKit stopped us meanwhile.
-        guard !isStoppedID(box.id) else { return }
+    }
+
+    /// Pure rasterization — safe off the main thread (private PDFDocument).
+    nonisolated private static func renderPage(file: String, index: Int, renderDim: Double, split: String) -> Data? {
+        guard let doc = PDFDocument(url: URL(fileURLWithPath: file)),
+              let page = doc.page(at: index) else { return nil }
         let box = page.bounds(for: .mediaBox)
         let w = max(1, box.width), h = max(1, box.height)
-        // Split notes render the full page at 2x so the visible slide half keeps full resolution.
-        let renderDim = splitActive ? min(4800, maxDim * 2) : maxDim
         let scale = CGFloat(renderDim) / max(w, h)
         let size = CGSize(width: max(1, (w * scale).rounded()), height: max(1, (h * scale).rounded()))
         let image = page.thumbnail(of: size, for: .mediaBox)
         var png: Data?
         if let tiff = image.tiffRepresentation,
            let rep = NSBitmapImageRep(data: tiff) {
-            if splitActive, let raw = rep.cgImage,
-               let rect = PDFSchemeHandler.cropRect(split: split, width: raw.width, height: raw.height),
+            if split != "off", let raw = rep.cgImage,
+               let rect = cropRect(split: split, width: raw.width, height: raw.height),
                let cropped = raw.cropping(to: rect) {
                 let cRep = NSBitmapImageRep(cgImage: cropped)
                 png = cRep.representation(using: .png, properties: [:])
@@ -132,13 +122,11 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
                 png = rep.representation(using: .png, properties: [:])
             }
         }
-        guard let data = png else { fail(urlSchemeTask); return }
-        PDFSchemeHandler.cache.setObject(data as NSData, forKey: key, cost: data.count)
-        respond(urlSchemeTask, url: url, data: data)
+        return png
     }
 
     /// Slide-half crop rectangle in CGImage pixel coordinates (origin top-left).
-    private static func cropRect(split: String, width: Int, height: Int) -> CGRect? {
+    nonisolated private static func cropRect(split: String, width: Int, height: Int) -> CGRect? {
         let w = CGFloat(width), h = CGFloat(height)
         switch split {
         case "notesRight": return CGRect(x: 0, y: 0, width: w / 2, height: h)          // slide = left half
@@ -150,31 +138,24 @@ final class PDFSchemeHandler: NSObject, WKURLSchemeHandler {
     }
 
     func webView(_ webView: WKWebView, stop urlSchemeTask: WKURLSchemeTask) {
-        markStopped(urlSchemeTask)
+        let id = ObjectIdentifier(urlSchemeTask as AnyObject)
+        stoppedTasks[id] = Date()
+        if stoppedTasks.count > 256 {
+            let cutoff = Date().addingTimeInterval(-120)
+            stoppedTasks = stoppedTasks.filter { $0.value > cutoff }
+        }
     }
 
     private func respond(_ task: WKURLSchemeTask, url: URL, data: Data) {
-        deliver(task) {
-            let response = URLResponse(url: url, mimeType: "image/png", expectedContentLength: data.count, textEncodingName: nil)
-            task.didReceive(response)
-            task.didReceive(data)
-            task.didFinish()
-        }
+        guard stoppedTasks[ObjectIdentifier(task as AnyObject)] == nil else { return }
+        let response = URLResponse(url: url, mimeType: "image/png", expectedContentLength: data.count, textEncodingName: nil)
+        task.didReceive(response)
+        task.didReceive(data)
+        task.didFinish()
     }
 
     private func fail(_ task: WKURLSchemeTask) {
-        deliver(task) {
-            task.didFailWithError(NSError(domain: "dev.slidrama.pdfscheme", code: 1, userInfo: nil))
-        }
-    }
-
-    /// Call a task callback only while holding `stopLock` and only if the task
-    /// has not been stopped — guarantees `stop()` cannot interleave between
-    /// the check and the callback.
-    private func deliver(_ task: WKURLSchemeTask, _ body: () -> Void) {
-        stopLock.lock()
-        defer { stopLock.unlock() }
-        if stoppedTasks[ObjectIdentifier(task as AnyObject)] != nil { return }
-        body()
+        guard stoppedTasks[ObjectIdentifier(task as AnyObject)] == nil else { return }
+        task.didFailWithError(NSError(domain: "dev.slidrama.pdfscheme", code: 1, userInfo: nil))
     }
 }

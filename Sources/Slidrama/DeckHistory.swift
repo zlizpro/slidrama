@@ -5,6 +5,11 @@ import Foundation
 /// recover from accidental deletes or bad cleanups without git.
 enum DeckHistory {
     private static let keep = 10
+    /// Serial queue for history I/O of large documents (never the main thread).
+    private static let ioQueue = DispatchQueue(label: "dev.slidrama.history", qos: .utility)
+    /// Small docs are snapshotted inline (cheap, keeps immediate visibility
+    /// for tests/menus); larger ones move off the main thread.
+    private static let inlineLimit = 64 * 1024
 
     private static func root() -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
@@ -24,8 +29,19 @@ enum DeckHistory {
         root().appendingPathComponent(key(for: document), isDirectory: true)
     }
 
-    /// Snapshot the current disk contents (if any) before overwriting.
-    static func snapshotBeforeSave(url: URL) {
+    /// Snapshot the just-saved disk contents. Call after the document has been
+    /// written. Large files are snapshotted on a background serial queue so
+    /// autosave never blocks the main thread with read/list/compare/write/prune.
+    static func snapshotAfterSave(url: URL) {
+        let size = ((try? FileManager.default.attributesOfItem(atPath: url.path))?[.size] as? NSNumber)?.intValue ?? 0
+        if size <= inlineLimit {
+            snapshotNow(url: url)
+        } else {
+            ioQueue.async { snapshotNow(url: url) }
+        }
+    }
+
+    private static func snapshotNow(url: URL) {
         guard FileManager.default.fileExists(atPath: url.path),
               let current = try? String(contentsOf: url, encoding: .utf8),
               !current.isEmpty else { return }
@@ -36,11 +52,18 @@ enum DeckHistory {
         if let newest = existing.first, let text = try? String(contentsOf: newest, encoding: .utf8), text == current {
             return
         }
-        let f = DateFormatter()
-        f.dateFormat = "yyyyMMdd-HHmmss-SSS"
-        let file = d.appendingPathComponent(f.string(from: Date()) + ".md")
+        let file = d.appendingPathComponent(stampString(Date()) + ".md")
         try? current.write(to: file, atomically: true, encoding: .utf8)
         prune(d)
+    }
+
+    /// Thread-safe sortable stamp ("yyyyMMdd-HHmmss-SSS") without per-call
+    /// DateFormatter allocation.
+    private static func stampString(_ date: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond], from: date)
+        return String(format: "%04d%02d%02d-%02d%02d%02d-%03d",
+                      c.year ?? 0, c.month ?? 0, c.day ?? 0, c.hour ?? 0, c.minute ?? 0, c.second ?? 0,
+                      (c.nanosecond ?? 0) / 1_000_000)
     }
 
     /// Snapshots for a document, newest first.
