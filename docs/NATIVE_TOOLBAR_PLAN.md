@@ -77,3 +77,7 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 - 新建/打开按钮改图标-only（44x44 圆角，`square.and.pencil` / `folder`），tooltip 保留快捷键
 - 编辑集加两个 flexibleSpace 把 编辑|分屏|预览 分段居中；item 顺序：sidebarTrackingSeparator, sidebar, new, open, doc, flex, mode, flex, appearance, quick, present
 - 确认：实机 OCR 工具栏行（新建/打开图标 + 文档名路径 + 居中分段 + ☾✦ + ▶开始演讲）与下方编辑器工具行（本页/新页/排版/插入/命令面板/文档设置）分离，无重叠；旧窗口若仍重叠说明是更新前启动的旧进程
+
+## B1 调整（09:48 哥拍板）
+- 移除工具栏的新建/打开按钮（`.slidramaNew` / `.slidramaOpen` 从编辑集与 PDF 集删除，相关属性和创建代码一并删除）；入口保留在欢迎页、File 菜单 ⌘N/⌘O、侧边栏演示库 ＋/文件树、Finder 双击
+- 探针 NS_HEADER：`sidebarTrackingSeparator, sidebar, doc, flexibleSpace, mode, flexibleSpace, appearance, quick, present`；PDFOUTLINE_CHROME：`tracking, doc, pdfThumb, flexibleSpace, present`

@@ -29,13 +29,12 @@ extension EditorWindowController: NSToolbarDelegate {
     // MARK: - item sets
 
     var editToolbarIdentifiers: [NSToolbarItem.Identifier] {
-        [.sidebarTrackingSeparator, .slidramaSidebar, .slidramaNew, .slidramaOpen, .slidramaDoc,
+        [.sidebarTrackingSeparator, .slidramaSidebar, .slidramaDoc,
          .flexibleSpace, .slidramaMode, .flexibleSpace, .slidramaAppearance, .slidramaQuick, .slidramaPresent]
     }
 
     var pdfToolbarIdentifiers: [NSToolbarItem.Identifier] {
-        [.sidebarTrackingSeparator, .slidramaNew, .slidramaOpen, .slidramaDoc,
-         .slidramaPDFThumb, .flexibleSpace, .slidramaPresent]
+        [.sidebarTrackingSeparator, .slidramaDoc, .slidramaPDFThumb, .flexibleSpace, .slidramaPresent]
     }
 
     var presentationToolbarIdentifiers: [NSToolbarItem.Identifier] {
@@ -84,32 +83,6 @@ extension EditorWindowController: NSToolbarDelegate {
         sideToggle.toolTip = L10n.t("显示 / 隐藏侧边栏", "Show / hide sidebar")
         sideToggle.translatesAutoresizingMaskIntoConstraints = false
         sidebarToggleButton = sideToggle
-
-        // Compact icon-only buttons (same rounded bezel style, tooltips carry ⌘N / ⌘O).
-        let newBtn = NSButton(title: "", target: self, action: #selector(toolbarNewDeck))
-        newBtn.image = NSImage(systemSymbolName: "square.and.pencil", accessibilityDescription: L10n.t("新建", "New"))
-            ?? NSImage(systemSymbolName: "doc.badge.plus", accessibilityDescription: L10n.t("新建", "New"))
-        newBtn.imagePosition = .imageOnly
-        newBtn.imageScaling = .scaleProportionallyDown
-        newBtn.isBordered = true
-        newBtn.bezelStyle = .rounded
-        newBtn.controlSize = .large
-        newBtn.toolTip = L10n.t("新建幻灯片（⌘N）", "New presentation (⌘N)")
-        newBtn.translatesAutoresizingMaskIntoConstraints = false
-        newBtn.setAccessibilityLabel(L10n.t("新建", "New"))
-        newButton = newBtn
-
-        let openBtn = NSButton(title: "", target: self, action: #selector(toolbarOpen))
-        openBtn.image = NSImage(systemSymbolName: "folder", accessibilityDescription: L10n.t("打开", "Open"))
-        openBtn.imagePosition = .imageOnly
-        openBtn.imageScaling = .scaleProportionallyDown
-        openBtn.isBordered = true
-        openBtn.bezelStyle = .rounded
-        openBtn.controlSize = .large
-        openBtn.toolTip = L10n.t("打开目录、.md 或 .pdf（⌘O）", "Open folder, .md or .pdf (⌘O)")
-        openBtn.translatesAutoresizingMaskIntoConstraints = false
-        openBtn.setAccessibilityLabel(L10n.t("打开", "Open"))
-        openButton = openBtn
 
         let title = NSTextField(labelWithString: "")
         title.font = .systemFont(ofSize: 13, weight: .semibold)
@@ -234,12 +207,6 @@ extension EditorWindowController: NSToolbarDelegate {
             updateSidebarHeaderButton()
             return makeItem(sized(sidebarToggleButton ?? NSView(), width: 44, height: 44),
                             label: L10n.t("侧边栏", "Sidebar"), priority: .high)
-        case .slidramaNew:
-            guard let b = newButton else { return nil }
-            return makeItem(sized(b, width: 44, height: 44), label: L10n.t("新建", "New"))
-        case .slidramaOpen:
-            guard let b = openButton else { return nil }
-            return makeItem(sized(b, width: 44, height: 44), label: L10n.t("打开", "Open"))
         case .slidramaDoc:
             guard let box = toolbarDocBox else { return nil }
             return makeItem(box, label: L10n.t("文档", "Document"), priority: .low)
@@ -380,8 +347,6 @@ extension EditorWindowController: NSToolbarDelegate {
 
 extension NSToolbarItem.Identifier {
     static let slidramaSidebar = NSToolbarItem.Identifier("slidrama.sidebar")
-    static let slidramaNew = NSToolbarItem.Identifier("slidrama.new")
-    static let slidramaOpen = NSToolbarItem.Identifier("slidrama.open")
     static let slidramaDoc = NSToolbarItem.Identifier("slidrama.doc")
     static let slidramaMode = NSToolbarItem.Identifier("slidrama.mode")
     static let slidramaAppearance = NSToolbarItem.Identifier("slidrama.appearance")

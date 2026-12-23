@@ -63,8 +63,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     var presentButton: NSButton?
     var quickButton: NSButton?
     var pdfThumbButton: NSButton?
-    var newButton: NSButton?
-    var openButton: NSButton?
     var toolbarDocBox: NSView?
     private var pdfOutlinePages: [Int] = []
     private var savedPillMinWidth: NSLayoutConstraint?
@@ -871,8 +869,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         sidebarSegment?.setLabel(L10n.t("幻灯片", "Slides"), forSegment: 0)
         sidebarSegment?.setLabel(L10n.t("演示库", "Library"), forSegment: 1)
         presentButton?.title = L10n.t("▶ 开始演讲", "▶ Present")
-        newButton?.toolTip = L10n.t("新建幻灯片（⌘N）", "New presentation (⌘N)")
-        openButton?.toolTip = L10n.t("打开目录、.md 或 .pdf（⌘O）", "Open folder, .md or .pdf (⌘O)")
         pdfThumbButton?.title = L10n.t("缩略图", "Thumbnails")
         appearanceButton?.toolTip = L10n.t("切换白天 / 黑夜模式", "Toggle light / dark mode")
         quickButton?.toolTip = L10n.t("主题与换页动画", "Theme & transition")

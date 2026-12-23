@@ -13,6 +13,7 @@
 - 新增/更新探针：`SD_SMOKE_NATIVESIDEBAR` 输出 `sideTopGap/safeTop/toolbarVisible` + 新 `debugHeaderLayout`（`toolbarStyle=3 items=[…]`）；`SD_SMOKE_HOLD` 先打开示例再进演讲（HOLD/HOLD_CHROME）；PDFOUTLINE 增印 chrome
 - 工具栏整理：新建/打开改为**图标-only**圆角按钮（`square.and.pencil` / `folder`，⌘N/⌘O 放 tooltip），文字「新建/打开」移除；编辑集改为 `…doc, flexibleSpace, mode, flexibleSpace, appearance, quick, present` —— 编辑|分屏|预览分段在内容列居中（与旧 header 观感一致）
 - 方案文档 `docs/NATIVE_TOOLBAR_PLAN.md`
+- **方案 B1**：工具栏移除「新建 / 打开」按钮（编辑集 / PDF 集均不再含 `.slidramaNew` / `.slidramaOpen`，`newButton`/`openButton` 属性与创建代码删除）；新建/打开仍可从欢迎页、File 菜单（⌘N / ⌘O）、侧边栏演示库的 ＋ 与文件树、Finder 双击进入。编辑集现为 `[sidebarTrackingSeparator, sidebar, doc, flex, mode, flex, appearance, quick, present]`，PDF 集 `[sidebarTrackingSeparator, doc, pdfThumb, flex, present]`
 
 # v0.37.1 · 2026-12-21
 
