@@ -105,8 +105,3 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 
 ## 演示工具栏拥挤修复（10:15）
 - `padded(_:h:)` 容器包装 p.page / p.overview / p.curtain / p.audience（height 44 约束 + 左右 6pt padding），相邻按钮出现空气感；OCR 幕布→观众窗间距 83→103px
-
-## 演讲者预览保持 16:9（10:21 哥提问）
-- enterPresentationMode：`useCanvasLayout(true)`；SPLIT2/exitVertical 恢复路径同改 true
-- HUD 列：`enterPresentationMode` 也启用 `splitHUDTrailing`（`splitRootTrailing=false`），左右与上下分栏统一，不再用 `previewToHUDRight`（避免 preview 被拉到 HUD 下）
-- 左右分栏 editor 上限 split−380：SPLIT2_SIDE preview=303x171；HOLD preview=638x358 均为 16:9

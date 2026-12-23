@@ -20,7 +20,6 @@
 - **方案 V1**：编辑|分屏|预览 分段更醒目 — `segmentStyle = .automatic`（跟随系统工具栏材质）+ `selectedSegmentBezelColor = .controlAccentColor`（选中段蓝底）+ 字体 semibold + 每段 66pt；☾/✦ 改为填充 SF Symbol（`moon.fill`/`sun.max.fill`、`sparkles`）并 `labelColor` 着色；`refreshAppearanceIcon` 同步改为切图标
 - **方案 U1（演示者界面按钮语义统一）**：`FlatBigButton` 选中/激活态改为 **accent 蓝底白字 semibold**（与编辑工具栏分段一致）——HUD 的 画笔/激光/白画布/幕布 激活时生效；顶部演示工具栏与 HUD 图标换填充版 SF Symbol：`list.bullet.rectangle.fill`、`rectangle.grid.2x2.fill`、`rectangle.on.rectangle.fill`、`rectangle.inset.filled.and.person.filled`、`paintbrush.pointed.fill`、`smallcircle.filled.circle.fill`、`arrow.uturn.backward.circle.fill`；`SD_SMOKE_V3` 标题断言保持通过
 - 演示工具栏按钮加间距：`EditorToolbar.padded()` 给 `p.page/p.overview/p.curtain/p.audience` 的 custom-view 按钮各包一层左右 6pt 内边距容器（按钮不再贴在一起；实机 OCR 幕布→观众窗间距 83→103px）
-- 演讲者界面预览保持 16:9：`enterPresentationMode` 改为 `useCanvasLayout(true)`（不再铺满竖长列）；HUD 列改由 `splitHUDTrailing`（inner splitView 右边约束到 HUD 左边 −12）在**左右分栏和上下分栏都生效**，之前左右分栏时 previewPane 延伸到 HUD 下方导致冲突（fill 时 preview 仅 127 宽 / canvas 后 0x0）；`exitVerticalPresentationLayout` 恢复时同样回 splitHUDTrailing；左右分栏 editor 最大宽 = split−380 保证预览卡片可读（探针 SPLIT2_SIDE preview=303x171 16:9，HOLD 演示 preview=638x358 16:9）
 
 # v0.37.1 · 2026-12-21
 

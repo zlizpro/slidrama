@@ -776,19 +776,15 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         }
         sv.adjustSubviews()
         if restoringSidebar {
-            useCanvasLayout(true)
+            useCanvasLayout(false)
             previewTrailing?.isActive = false
             if let panel = hud {
-                splitRootTrailing?.isActive = false
-                if splitHUDTrailing == nil {
-                    splitHUDTrailing = sv.trailingAnchor.constraint(equalTo: panel.leadingAnchor, constant: -12)
-                }
-                splitHUDTrailing?.isActive = true
                 previewToHUDRight?.isActive = false
+                previewToHUDRight = preview.trailingAnchor.constraint(equalTo: panel.leadingAnchor, constant: -12)
+                previewToHUDRight?.isActive = true
             }
             applyPresentationResponsiveLayout()
-            // Keep the 16:9 preview card at a readable size in the side layout.
-            let target = min(max(savedSplitX, 180), max(200, sv.bounds.width - 380))
+            let target = min(max(savedSplitX, 180), max(200, sv.bounds.width - 260))
             sv.setPosition(target, ofDividerAt: 0)
             window?.contentView?.layoutSubtreeIfNeeded()
         }
@@ -4719,9 +4715,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         presentationMode = true
         preview.setEditingPreview(false)
         preview.setClickAdvance(true)
-        // Presenter preview always keeps the slide's screen aspect ratio (16:9
-        // canvas card) — never stretched to fill a tall/narrow column.
-        useCanvasLayout(true)
+        useCanvasLayout(false)
         suppressedMode = editorMode
         editorMode = .split
         leftPane?.isHidden = false
@@ -4819,15 +4813,11 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
                 ]
             }
             NSLayoutConstraint.activate(hudPaneConstraints)
-            // Reserve the HUD column from the inner split itself (both side-by-side
-            // and vertical presenter layouts) so the preview stage never runs under
-            // the HUD and the 16:9 canvas has clean room.
-            if splitHUDTrailing == nil {
-                splitHUDTrailing = sv.trailingAnchor.constraint(equalTo: panel.leadingAnchor, constant: -12)
+            if previewToHUDRight == nil {
+                previewToHUDRight = preview.trailingAnchor.constraint(equalTo: panel.leadingAnchor, constant: -12)
             }
-            splitRootTrailing?.isActive = false
-            splitHUDTrailing?.isActive = true
-            previewToHUDRight?.isActive = false
+            previewTrailing?.isActive = false
+            previewToHUDRight?.isActive = true
         }
         hud?.isHidden = false
         if isPDFMode {
