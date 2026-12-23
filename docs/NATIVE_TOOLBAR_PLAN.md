@@ -85,3 +85,8 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 ## 侧栏开关样式（09:52 哥反馈位置突兀）
 - 位置保持不变（`sidebarTrackingSeparator` 后第一位，Notes/Xcode/Finder 同款原生位置）；改为标准 `NSToolbarItem`（`isBordered = true` + `sidebar.left` SF Symbol + target/action），由系统绘制按钮与 hover/选中态，不再放自绘 NSButton 进 custom view
 - 探针 NS_HEADER：`… slidrama.sidebar slidrama.doc@300x32 …`（不再有 44/56 的自定义视图尺寸）；OCR 文档名起点左移（按钮不再占 56pt 白块）
+
+## 侧栏开关位置对齐备忘录（09:56）
+- 参考截图：备忘录的侧栏开关是无边框图标，位于侧栏列顶部（红绿灯右侧区域），不在内容工具栏首位
+- 实现：`.slidramaSidebar` 改 `isBordered = false`；item 顺序改为 `[.flexibleSpace, .slidramaSidebar, .sidebarTrackingSeparator, .slidramaDoc, …]`（flexibleSpace 把图标推到侧栏列右端）；演示态 `[.flexibleSpace, .slidramaPSidebar, .sidebarTrackingSeparator, .slidramaPPage, …]`
+- 验证：NS_HEADER 顺序；实机 OCR 文档名起点 332→299（右侧内容区不再被开关占用）

@@ -29,7 +29,9 @@ extension EditorWindowController: NSToolbarDelegate {
     // MARK: - item sets
 
     var editToolbarIdentifiers: [NSToolbarItem.Identifier] {
-        [.sidebarTrackingSeparator, .slidramaSidebar, .slidramaDoc,
+        // Notes-style: the sidebar toggle sits at the sidebar's top edge
+        // (left of the tracking separator, over the sidebar column).
+        [.flexibleSpace, .slidramaSidebar, .sidebarTrackingSeparator, .slidramaDoc,
          .flexibleSpace, .slidramaMode, .flexibleSpace, .slidramaAppearance, .slidramaQuick, .slidramaPresent]
     }
 
@@ -38,7 +40,7 @@ extension EditorWindowController: NSToolbarDelegate {
     }
 
     var presentationToolbarIdentifiers: [NSToolbarItem.Identifier] {
-        [.sidebarTrackingSeparator, .slidramaPSidebar, .slidramaPPage, .flexibleSpace,
+        [.flexibleSpace, .slidramaPSidebar, .sidebarTrackingSeparator, .slidramaPPage, .flexibleSpace,
          .slidramaPOverview, .slidramaPCurtain, .slidramaPAudience]
     }
 
@@ -200,7 +202,7 @@ extension EditorWindowController: NSToolbarDelegate {
             item.paletteLabel = item.label
             item.image = NSImage(systemSymbolName: "sidebar.left", accessibilityDescription: L10n.t("侧边栏", "Sidebar"))
                 ?? NSImage(systemSymbolName: "rectangle.split.3x1", accessibilityDescription: L10n.t("侧边栏", "Sidebar"))
-            item.isBordered = true
+            item.isBordered = false
             item.target = self
             item.action = #selector(toggleOutlineFromHeader)
             item.visibilityPriority = .high
