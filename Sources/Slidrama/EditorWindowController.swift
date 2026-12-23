@@ -60,6 +60,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
     private var leftPane: NSView?
     var presentTopBar: PresentationTopBar?
     private var previewStage: NSView?
+    private var scrollTopConstraint: NSLayoutConstraint?
+    private var stageTopInfoConstraint: NSLayoutConstraint?
+    private var stageTopTalkConstraint: NSLayoutConstraint?
     var presentButton: NSButton?
     var quickButton: NSButton?
     var pdfThumbButton: NSButton?
@@ -411,7 +414,6 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             deckScrollView.bottomAnchor.constraint(equalTo: side.bottomAnchor),
             deckScrollView.leadingAnchor.constraint(equalTo: side.leadingAnchor),
             deckScrollView.trailingAnchor.constraint(equalTo: side.trailingAnchor),
-            scroll.topAnchor.constraint(equalTo: left.safeAreaLayoutGuide.topAnchor, constant: 38),
             scroll.bottomAnchor.constraint(equalTo: statusLabel.topAnchor, constant: -4),
             scroll.leadingAnchor.constraint(equalTo: left.leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: left.trailingAnchor),
@@ -422,6 +424,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
             diag.centerYAnchor.constraint(equalTo: statusLabel.centerYAnchor),
             diag.heightAnchor.constraint(equalToConstant: 18),
         ])
+        let scrollTop = scroll.topAnchor.constraint(equalTo: left.safeAreaLayoutGuide.topAnchor, constant: 38)
+        scrollTopConstraint = scrollTop
+        scrollTop.isActive = true
 
         let right = NSView()
         previewPane = right
@@ -471,11 +476,15 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         NSLayoutConstraint.activate([
             info.topAnchor.constraint(equalTo: right.safeAreaLayoutGuide.topAnchor, constant: 6),
             info.trailingAnchor.constraint(equalTo: right.trailingAnchor, constant: -14),
-            stage.topAnchor.constraint(equalTo: info.bottomAnchor, constant: 6),
             stage.bottomAnchor.constraint(equalTo: right.bottomAnchor, constant: -10),
             stage.leadingAnchor.constraint(equalTo: right.leadingAnchor, constant: 10),
             stage.trailingAnchor.constraint(equalTo: right.trailingAnchor, constant: -10),
         ])
+        let stageTopInfo = stage.topAnchor.constraint(equalTo: info.bottomAnchor, constant: 6)
+        let stageTopTalk = stage.topAnchor.constraint(equalTo: right.safeAreaLayoutGuide.topAnchor, constant: 8)
+        stageTopInfoConstraint = stageTopInfo
+        stageTopTalkConstraint = stageTopTalk
+        stageTopInfo.isActive = true
         preview.translatesAutoresizingMaskIntoConstraints = false
         preview.wantsLayer = true
         preview.layer?.cornerRadius = 6
@@ -4754,6 +4763,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         // tool row (本页/新页/排版/插入/…) for the whole talk and show it again
         // when we come back to edit mode.
         refreshSlideSettingsBar()
+        applyPresentationContentInsets(true)
 
         let hudHost = window?.contentView ?? previewPane
         if hud == nil, let host = hudHost {
@@ -4849,6 +4859,16 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
 
     var isPresentationViewActive: Bool { presentationMode }
 
+    /// A: in presentation the editor tool row is hidden and the preview info
+    /// label is redundant — collapse both reserved top bands so content sits
+    /// flush under the toolbar instead of leaving empty strips.
+    private func applyPresentationContentInsets(_ presenting: Bool) {
+        scrollTopConstraint?.constant = presenting ? 6 : 38
+        previewInfo?.isHidden = presenting
+        stageTopInfoConstraint?.isActive = !presenting
+        stageTopTalkConstraint?.isActive = presenting
+    }
+
     /// Leave the presenter view but KEEP the talk running (audience stays).
     func exitPresentationModeKeepingTalk() {
         guard presentationMode else { return }
@@ -4880,6 +4900,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         AppModel.shared.presenterMoved(to: AppModel.shared.presentedIndex)
         updatePresentItem(presenting: true)
         if let m = suppressedMode { suppressedMode = nil; setEditorMode(m, persist: false) }
+        applyPresentationContentInsets(false)
         refreshSlideSettingsBar()
         window?.makeFirstResponder(textView)
     }
@@ -4912,6 +4933,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         }
         jumpToSlide(lastSlide)
         if let m = suppressedMode { suppressedMode = nil; setEditorMode(m, persist: false) }
+        applyPresentationContentInsets(false)
         refreshSlideSettingsBar()
     }
 
@@ -5063,7 +5085,9 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSOutl
         let bar = slideSettingsBar
         let lp = leftPane?.frame ?? .zero
         let sw = scrollView.frame.width
-        return "presenting=\(presentationMode) barExists=\(bar != nil) barHidden=\(bar?.isHidden ?? true) barW=\(Int(bar?.frame.width ?? 0)) barH=\(Int(bar?.frame.height ?? 0)) scrollW=\(Int(sw)) leftPaneW=\(Int(lp.width)) editorHidden=\(leftPane?.isHidden ?? true) segHidden=\(sidebarSegment?.isHidden ?? true) plusHidden=\(sidebarPlus?.isHidden ?? true) collapseHidden=\(sidebarCollapse?.isHidden ?? true) compactHeader=\(outlineTopCompact?.isActive ?? false) outlineVisible=\(outlineVisible) sideW=\(Int(sidebarThickness))"
+        let scrollTopGap = Int((scrollView.convert(scrollView.bounds, to: nil).maxY - (leftPane?.safeAreaInsets.top ?? 0)).rounded())
+        let stageTopGap = Int(((previewStage?.convert(previewStage?.bounds ?? .zero, to: nil).maxY ?? 0) - (window?.contentView?.bounds.height ?? 0) - (previewPane?.safeAreaInsets.top ?? 0)).rounded())
+        return "presenting=\(presentationMode) barExists=\(bar != nil) barHidden=\(bar?.isHidden ?? true) barW=\(Int(bar?.frame.width ?? 0)) barH=\(Int(bar?.frame.height ?? 0)) scrollW=\(Int(sw)) leftPaneW=\(Int(lp.width)) editorHidden=\(leftPane?.isHidden ?? true) scrollTopConst=\(Int(scrollTopConstraint?.constant ?? -1)) scrollGapTop=\(scrollTopGap) infoHidden=\(previewInfo?.isHidden ?? false) stageTopTalk=\(stageTopTalkConstraint?.isActive ?? false) scrollDocTop=\(Int((scrollView.convert(scrollView.bounds, to: previewPane).maxY).rounded())) previewTop=\(Int((preview.convert(preview.bounds, to: previewPane).maxY).rounded())) previewH=\(Int(preview.frame.height)) segHidden=\(sidebarSegment?.isHidden ?? true) plusHidden=\(sidebarPlus?.isHidden ?? true) collapseHidden=\(sidebarCollapse?.isHidden ?? true) compactHeader=\(outlineTopCompact?.isActive ?? false) outlineVisible=\(outlineVisible) sideW=\(Int(sidebarThickness))"
     }
 
     func debugResponsiveInfo() -> String {

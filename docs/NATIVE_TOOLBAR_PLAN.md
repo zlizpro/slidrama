@@ -110,3 +110,8 @@ window (fullSizeContentView, titlebarAppearsTransparent, titleVisibility hidden,
 - 问题：enter/exit 未调 `refreshSlideSettingsBar` → 演讲时工具行残留；`layoutEditorDock` 因 `!presentationMode` 早退 → 宽度停在旧值被裁切（「命令面…」截断）；toggleOutline 演讲展开侧栏时露出 幻灯片|演示库 ＋ ‹
 - 修复：进入/退出演讲（含 KeepingTalk）调用 `refreshSlideSettingsBar()`；`toggleOutline` 演讲分支隐藏侧栏头部控件并切 compact 表头
 - 验证：`SD_SMOKE_PRESENTBAR` IN `barHidden=true` → TOGGLED `barHidden=true segHidden=true plusHidden=true collapseHidden=true compactHeader=true` → AFTER_END `barHidden=false segHidden=false ...`（进入编辑态恢复）
+
+## 演讲态空白收紧（15:31 哥圈两处红框 → 15:34 选 A）
+- 左：`scroll.top` 38→6（工具行隐藏后不留 38pt 死空）；右：演讲隐藏 `previewInfo`，`stage.top` 切 `safeArea.top+8`（存 `stageTopInfo/stageTopTalk` 双约束）
+- `applyPresentationContentInsets(_:)` 在 enter/exit（两处）调用；退出后工具行 + info 行 + 38pt 全部恢复
+- 验证：`SD_SMOKE_PRESENTBAR` scrollTopConst 6↔38、infoHidden true↔false、stageTopTalk true↔false；HOLD OCR 无 info 行、预览标题 279→267；SPLIT2_VERTICAL preview 638x359、SIDE 127x710、AFTER_END 390x219
