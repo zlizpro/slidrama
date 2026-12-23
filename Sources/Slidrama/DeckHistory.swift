@@ -52,7 +52,16 @@ enum DeckHistory {
         if let newest = existing.first, let text = try? String(contentsOf: newest, encoding: .utf8), text == current {
             return
         }
-        let file = d.appendingPathComponent(stampString(Date()) + ".md")
+        // Two saves inside the same millisecond must not overwrite each other.
+        let base = stampString(Date())
+        var file = d.appendingPathComponent(base + ".md")
+        var n = 1
+        while FileManager.default.fileExists(atPath: file.path) {
+            // Suffix must sort *after* the plain name ("." < "b") so the
+            // newest-first ordering used by `snapshots(for:)` stays correct.
+            file = d.appendingPathComponent(base + "b\(n).md")
+            n += 1
+        }
         try? current.write(to: file, atomically: true, encoding: .utf8)
         prune(d)
     }
@@ -61,9 +70,9 @@ enum DeckHistory {
     /// DateFormatter allocation.
     private static func stampString(_ date: Date) -> String {
         let c = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond], from: date)
-        return String(format: "%04d%02d%02d-%02d%02d%02d-%03d",
+        return String(format: "%04d%02d%02d-%02d%02d%02d-%06d",
                       c.year ?? 0, c.month ?? 0, c.day ?? 0, c.hour ?? 0, c.minute ?? 0, c.second ?? 0,
-                      (c.nanosecond ?? 0) / 1_000_000)
+                      (c.nanosecond ?? 0) / 1_000)
     }
 
     /// Snapshots for a document, newest first.
