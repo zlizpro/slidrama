@@ -1,3 +1,13 @@
+## 2026-12-26
+
+# v0.39.0 · 2026-12-26
+
+## 发布摘要
+- 新增 **Sparkle 2 自动更新**：appcast 部署在 GitHub Pages（`appcast-arm64.xml` / `appcast-x86_64.xml` 按架构分 feed），更新包为 Release 的 zip（EdDSA `sparkle:edSignature` 签名）；「关于」页检查更新 / 启动时自动检查（`SUScheduledCheckInterval=86400`，默认开启可关）全部走 Sparkle 原生弹窗（版本说明 → 下载进度 → 安装并重启）
+- 稳定自签代码签名 `Slidrama Signing`（替代 ad-hoc，保证 Sparkle 更新校验与系统权限稳定）；`build_app.sh` 自动嵌入 Sparkle.framework、按架构写 `SUFeedURL` 并深签
+- 旧版（≤0.38.0）需手动安装一次本版，之后可自动更新
+- 其余功能与 v0.38.0 一致
+
 ## 2026-12-23
 
 # v0.38.0 · 2026-12-23

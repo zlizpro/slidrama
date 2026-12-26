@@ -5,5 +5,14 @@
         <link>https://zlizpro.github.io/slidrama/appcast-arm64.xml</link>
         <description>Most recent changes with links to updates.</description>
         <language>zh-CN</language>
+        <item>
+            <title>Version 0.39.0</title>
+            <pubDate>Sat, 26 Dec 2026 11:57:35 +0800</pubDate>
+            <sparkle:version>0.39.0</sparkle:version>
+            <sparkle:shortVersionString>0.39.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[幕演 v0.39.0 — Sparkle 2 自动更新：关于页检查更新/启动时自动检查改走 Sparkle 原生弹窗（appcast 托管 GitHub Pages，按 arm64/x86_64 分 feed，zip 用 EdDSA 签名）；稳定自签身份 Slidrama Signing；旧版需手动安装本版一次，之后自动更新]]></description>
+            <enclosure url="https://github.com/zlizpro/slidrama/releases/download/v0.39.0/Slidrama-0.39.0-arm64.zip" sparkle:edSignature="ZS+wun4ugV3LcVsDkqqJcztWsWlcVXiWVqW5MLhzxMXgUK2xHFApKzUiDolZKotTzLXybqXdgveCOFY3g2A4AA==" length="5925299" type="application/octet-stream" />
+        </item>
     </channel>
 </rss>
