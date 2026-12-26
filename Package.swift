@@ -14,6 +14,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/stackotter/swift-cmark-gfm.git", from: "1.0.2"),
         .package(url: "https://github.com/jpsim/Yams.git", from: "5.0.0"),
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.9.1"),
     ],
     targets: [
         .target(name: "FSEventsShim"),
@@ -25,6 +26,7 @@ let package = Package(
                 "SlidramaCore",
                 .product(name: "CMarkGFM", package: "swift-cmark-gfm"),
                 .product(name: "Yams", package: "Yams"),
+                .product(name: "Sparkle", package: "Sparkle"),
             ],
             swiftSettings: includeSmokeProbes ? [.define("SLIDRAMA_SMOKE")] : []
         ),

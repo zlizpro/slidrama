@@ -51,10 +51,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSMenu
 #if DEBUG || SLIDRAMA_SMOKE
         installDebugProbes()
 #endif
-        if SettingsStore.autoCheckUpdate &&
-            !ProcessInfo.processInfo.environment.keys.contains(where: { $0.hasPrefix("SD_SMOKE") }) {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-                AppModel.shared.checkForUpdates()
+        // Sparkle 2 自动更新：正常启动时启动 updater；烟雾/调试探针跑时不联网。
+        let isSmoke = ProcessInfo.processInfo.environment.keys.contains(where: { $0.hasPrefix("SD_SMOKE") })
+        if !isSmoke {
+            SparkleUpdater.shared.start()
+            SparkleUpdater.shared.automaticallyChecksForUpdates = SettingsStore.autoCheckUpdate
+            if ProcessInfo.processInfo.environment["SD_SPARKLE_CHECK"] == "1" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    SparkleUpdater.shared.checkForUpdates()
+                }
             }
         }
     }

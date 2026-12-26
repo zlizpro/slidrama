@@ -162,32 +162,8 @@ final class AppModel {
         }
     }
     func checkForUpdates() {
-        guard !updateChecking else { return }
-        updateState = .checking
-        NotificationCenter.default.post(name: .slidramaUpdateStateChanged, object: nil)
-        Task { [weak self] in
-            do {
-                let outcome = try await UpdateChecker.latestRelease()
-                guard let self else { return }
-                if outcome.hasUpdate {
-                    self.updateState = .available(latest: outcome.latestVersion,
-                                                  current: outcome.currentVersion,
-                                                  releaseURL: outcome.releaseURL)
-                } else {
-                    self.updateState = .upToDate(current: outcome.currentVersion)
-                }
-            } catch {
-                guard let self else { return }
-                let detail: String
-                if error is URLError {
-                    detail = L10n.t("网络不可用", "network unavailable")
-                } else {
-                    detail = error.localizedDescription
-                }
-                self.updateState = .failed(detail)
-            }
-            NotificationCenter.default.post(name: .slidramaUpdateStateChanged, object: nil)
-        }
+        // Sparkle 2 原生更新弹窗（appcast: https://zlizpro.github.io/slidrama/appcast.xml）
+        SparkleUpdater.shared.checkForUpdates()
     }
     private var newDeckSheet: NewDeckSheet?
     private var themeSheet: ThemeSheet?

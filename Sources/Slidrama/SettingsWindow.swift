@@ -418,6 +418,7 @@ final class SettingsWindowController: NSWindowController {
 
     @objc private func autoCheckChanged(_ sender: NSButton) {
         SettingsStore.autoCheckUpdate = sender.state == .on
+        SparkleUpdater.shared.automaticallyChecksForUpdates = sender.state == .on
     }
 
     func selectAboutTab() {
