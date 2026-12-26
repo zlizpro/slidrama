@@ -80,7 +80,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 	<key>NSHighResolutionCapable</key><true/>
 	<key>SUEnableAutomaticChecks</key><true/>
 	<key>SUScheduledCheckInterval</key><integer>86400</integer>
-	<key>SUFeedURL</key><string>https://zlizpro.github.io/slidrama/appcast.xml</string>
+	<key>SUFeedURL</key><string>https://zlizpro.github.io/slidrama/appcast-arm64.xml</string>
 	<key>SUPublicEDKey</key><string>MlxKe3a37erZ6Ai7+2mtMnNwPdq/msTyaFMLhS1ND4s=</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
@@ -107,6 +107,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
+# per-arch Sparkle feed (appcast-arm64.xml / appcast-x86_64.xml)
+/usr/libexec/PlistBuddy -c "Set :SUFeedURL https://zlizpro.github.io/slidrama/appcast-${ARCH}.xml" "$APP/Contents/Info.plist"
 
 echo "==> embed Sparkle.framework"
 FW_SRC="$(find "$SCRATCH/artifacts/sparkle/Sparkle/Sparkle.xcframework" "$PROJ/.build/artifacts/sparkle/Sparkle/Sparkle.xcframework" -maxdepth 2 -name 'Sparkle.framework' 2>/dev/null | head -1)"

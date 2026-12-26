@@ -2,7 +2,7 @@
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
     <channel>
         <title>Slidrama (幕演) Updates</title>
-        <link>https://zlizpro.github.io/slidrama/appcast.xml</link>
+        <link>https://zlizpro.github.io/slidrama/appcast-x86_64.xml</link>
         <description>Most recent changes with links to updates.</description>
         <language>zh-CN</language>
     </channel>
